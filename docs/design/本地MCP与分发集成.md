@@ -41,6 +41,8 @@ docs_search
 - `engine_search`：仅公共引擎；
 - `docs_search`：公共文档为主，可选择项目文档。
 
+全部检索工具要求调用方显式提交关闭的 `EvidenceRequirements`，并返回统一 `RetrievalResponse`，包括强类型 results、可验证 `relationship_paths`、规范化 `applied_evidence_requirements`、其 digest 与始终存在的 `evidence_assessment`。MCP 不从 query 猜测证据需求；工具只返回检索证据与机器可判定的 `evidence_status/answerable/reason_codes`，不在 MCP 层生成自然语言答案、拒答文案或推理链。调用方如需生成答案，必须自行尊重 `answerable=false`、冲突、freshness 与 completeness。
+
 ### 诊断
 
 ```text
