@@ -1,59 +1,65 @@
 # 本地 MCP、npm 分发与 DSH 集成
 
-## 17. 本地 stdio MCP 工具
+## 本地 stdio MCP 工具
 
-### 17.1 项目与配置
-
-```text
-unreal_detect_project
-unreal_get_project_config_template
-unreal_read_project_config
-unreal_preview_project_config_update
-unreal_apply_project_config_update
-```
-
-### 17.2 索引生命周期
+### 项目与配置
 
 ```text
-unreal_preview_project_index
-unreal_build_project_index
-unreal_get_index_task
-unreal_cancel_index_task
-unreal_get_project_index_status
-unreal_reconcile_project_index
+project_detect
+config_template
+config_read
+config_preview
+config_apply
 ```
 
-build 必须携带有效 receipt。cancel 的完整逐阶段语义、`pointer_prepared` 截止点和 `TASK_CANCEL_TOO_LATE` 以 [接口与错误契约](接口与错误契约.md) 第25.2节为唯一规范；只有在截止点前成功进入 `cancel_requested`，并且 worker 停止、晚返回被 fencing 丢弃、staging 清理或被明确保留用于诊断后，任务才进入终态 `cancelled`。reconcile 只调度后台任务，不在一个 MCP 请求内无限执行。
-
-### 17.3 检索
+### 索引生命周期
 
 ```text
-unreal_search
-unreal_find_symbol
-unreal_search_project
-unreal_search_engine
-unreal_search_docs
+index_preview
+index_build
+index_task_get
+index_task_cancel
+index_status
+index_reconcile
 ```
 
-- `unreal_search`：项目 + 对应公共引擎；
-- `unreal_find_symbol`：强类型 symbol；
-- `unreal_search_project`：仅项目；
-- `unreal_search_engine`：仅公共引擎；
-- `unreal_search_docs`：公共文档为主，可选择项目文档。
+build 必须携带有效 receipt。cancel 的完整逐阶段语义、`pointer_prepared` 截止点和 `TASK_CANCEL_TOO_LATE` 以 [接口与错误契约](接口与错误契约.md)中的“索引工具”与取消语义表为唯一规范；只有在截止点前成功进入 `cancel_requested`，并且 worker 停止、晚返回被 fencing 丢弃、staging 清理或被明确保留用于诊断后，任务才进入终态 `cancelled`。reconcile 只调度后台任务，不在一个 MCP 请求内无限执行。
 
-### 17.4 诊断
+### 检索
 
 ```text
-unreal_doctor
-unreal_get_query_trace
-unreal_get_runtime_status
+search
+symbol_find
+project_search
+engine_search
+docs_search
 ```
 
-诊断默认不泄漏查询正文、向量、源码和绝对路径。
+- `search`：项目 + 对应公共引擎；
+- `symbol_find`：强类型 symbol；
+- `project_search`：仅项目；
+- `engine_search`：仅公共引擎；
+- `docs_search`：公共文档为主，可选择项目文档。
 
-## 18. npm CLI 与 DSH 集成
+### 诊断
 
-### 18.1 CLI
+```text
+runtime_doctor
+query_trace_get
+runtime_status
+```
+
+### UE-MCP 资源状态
+
+`runtime_doctor` 和 `index_status` 必须报告：Editor 连接状态、当前项目匹配结果、UE-MCP 版本与协议、已发现能力、必需能力缺口、最近成功资源采集时间、资源 freshness、partial/unsupported 统计和安全诊断。它们不得启动 Editor、安装插件或尝试离线解析资产。
+
+UE-MCP 是唯一 UE 资源采集通道。Unreal RAG 只调用已发现且满足 `AssetExportContract` 的 UE-MCP 动作；不提供自研二进制读取工具，也不在 UE-MCP 不可用时切换到其他解析器。
+
+诊断默认不泄漏查询正文、向量、源码、UE-MCP 原始导出、资产敏感字段和绝对路径。
+
+## npm CLI 与 DSH 集成
+
+### CLI
 
 ```bash
 unreal-rag-mcp setup
@@ -68,7 +74,7 @@ unreal-rag-mcp host remove dsh
 
 `start` 是 MCP 宿主调用的稳定入口，负责定位 current runtime 并启动 stdio。
 
-### 18.2 DSH 工作流
+### DSH 工作流
 
 ```text
 host preview dsh
@@ -88,13 +94,13 @@ host preview dsh
 - DSH schema 不兼容时 fail-closed；
 - npm 安装不等于授权修改宿主配置。
 
-### 18.3 中心 origin 授权
+### 中心 origin 授权
 
 `settings.yaml` 的中心 origin 只能由本机 CLI `unreal-rag-mcp center preview|apply|remove` 管理，不提供项目配置或普通 MCP 写工具。`preview` 显示规范化 origin、DNS 解析地址、TLS/redirect/proxy策略和 SSRF 判定；`apply` 需要独立用户确认、receipt 和 idempotency key，原子替换后由 `doctor` 重读验证。任何项目仓库内容、查询参数或中心响应都不能改写 origin。
 
 管理员若要允许 RFC1918 LAN、企业 DNS 或自定义 CA，必须在本机设置中显式列出允许的 CIDR/主机名/CA 摘要；默认阻止 loopback、link-local、云 metadata 和未授权目标。此授权只影响客户端出站，不改变中心 8010 的入站策略。
 
-## 19. 发布、升级与卸载
+## 发布、升级与卸载
 
 发布拆为：
 
