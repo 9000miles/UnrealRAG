@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from .contracts.validation import ContractValidationError, validate_json_schema
+from .evidence import normalize_evidence_requirements
 from .relationship import path_identity, validate_relationship_locator
 
 
@@ -33,7 +34,10 @@ def load_benchmark_case(path: Path) -> dict[str, Any]:
 
 
 def _validate_semantics(value: dict[str, Any]) -> None:
-    requirements = cast(dict[str, Any], value["evidence_requirements"])
+    try:
+        requirements = normalize_evidence_requirements(cast(dict[str, Any], value["evidence_requirements"]))
+    except (TypeError, ValueError) as error:
+        raise BenchmarkCaseError(str(error)) from error
     claims = cast(list[dict[str, Any]], requirements["claims"])
     claims_by_key = {str(claim["claim_key"]): claim for claim in claims}
     if len(claims_by_key) != len(claims):
@@ -49,8 +53,10 @@ def _validate_semantics(value: dict[str, Any]) -> None:
         raise BenchmarkCaseError("expected claims must use canonical claim_key ordering")
 
     declared_paths: dict[str, tuple[str, tuple[str, ...]]] = {}
+    required_paths_by_claim: dict[str, list[dict[str, Any]]] = {}
     bindings_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     for claim_key, claim in claims_by_key.items():
+        required_paths_by_claim[claim_key] = cast(list[dict[str, Any]], claim["required_relationship_paths"])
         for binding in cast(list[dict[str, Any]], claim["evidence_bindings"]):
             binding_key = str(binding["binding_key"])
             owner = (claim_key, binding_key)
@@ -93,6 +99,21 @@ def _validate_semantics(value: dict[str, Any]) -> None:
             raise BenchmarkCaseError("expected relationship path was not declared")
         if declared != (claim_key, edge_ids):
             raise BenchmarkCaseError("expected relationship path ownership or ordered edge_ids mismatch")
+        required = required_paths_by_claim[claim_key]
+        matches = [
+            item
+            for item in required
+            if item.get("start_endpoint_key") == expected.get("start_endpoint_key")
+            and item.get("end_endpoint_key") == expected.get("end_endpoint_key")
+            and item.get("allowed_relation_types") == expected.get("allowed_relation_types")
+            and item.get("max_hops") == expected.get("max_hops")
+        ]
+        if len(matches) != 1:
+            raise BenchmarkCaseError(
+                "expected relationship path does not exactly match one claim required relationship path"
+            )
+        if len(edge_ids) > int(expected["max_hops"]):
+            raise BenchmarkCaseError("expected relationship path exceeds required max_hops")
 
     if set(declared_paths) != seen_expected:
         raise BenchmarkCaseError("every declared relationship path must have one expectation")
@@ -118,7 +139,18 @@ def _validate_semantics(value: dict[str, Any]) -> None:
             if not isinstance(embedded, dict):
                 raise BenchmarkCaseError("relationship expected evidence requires an embedded path")
             try:
-                validate_relationship_locator(locator, cast(dict[str, object], embedded))
+                edges_value = embedded.get("edges")
+                if not isinstance(edges_value, list):
+                    raise TypeError("relationship path requires edges")
+                edges = cast(list[dict[str, object]], edges_value)
+                edge_authority = {
+                    str(edge["edge_id"]): edge
+                    for edge in edges
+                    if edge.get("direction") == "forward" and isinstance(edge.get("edge_id"), str)
+                }
+                validate_relationship_locator(
+                    locator, cast(dict[str, object], embedded), edge_authority=edge_authority
+                )
             except (TypeError, ValueError) as error:
                 raise BenchmarkCaseError(str(error)) from error
             declared = declared_paths.get(str(locator["path_id"]))

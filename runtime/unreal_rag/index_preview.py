@@ -52,6 +52,18 @@ class PreviewRequestHandler:
         return self._service.create(project, scope)
 
 
+class PreviewRuntimeApplication:
+    """Minimal production runtime/MCP dispatcher with one index-preview route."""
+
+    def __init__(self, dependencies: PreviewDependencies) -> None:
+        self._preview = PreviewRequestHandler(PreviewService(dependencies))
+
+    def dispatch(self, method: str, request: Mapping[str, object]) -> Mapping[str, object]:
+        if method != "index.preview":
+            raise ValueError(f"unknown runtime method: {method}")
+        return self._preview.handle(request)
+
+
 def _configured_asset_types(effective: Mapping[str, object]) -> Sequence[str]:
     configured = effective.get("asset_types", ())
     if not isinstance(configured, Sequence) or isinstance(configured, (str, bytes)):
@@ -63,18 +75,3 @@ def validate_asset_scope(scope: str, configured_asset_types: Sequence[str]) -> N
     """Fail preview before participation can be projected to canonical_empty."""
     if scope in {"assets", "all"} and not configured_asset_types:
         raise AssetScopeDisabledError()
-
-
-def create_index_preview[T](
-    *,
-    scope: str,
-    load_effective_config: Callable[[], Mapping[str, object]],
-    create_receipt: Callable[[], T],
-    project_canonical_empty: Callable[[], object],
-    schedule_build: Callable[[], object],
-    persist_task: Callable[[], object],
-) -> T:
-    """Legacy preview-only adapter; production requests use PreviewRequestHandler."""
-    effective = load_effective_config()
-    validate_asset_scope(scope, _configured_asset_types(effective))
-    return create_receipt()

@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url";
 
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { ErrorObject } from "ajv";
+import formatsModule from "ajv-formats";
 
+import type { CrossLanguageFixture } from "../src/contracts/generated/cross-language-fixture.js";
 import { ERROR_DEFINITIONS } from "../src/errors/generated.js";
 
 function canonicalJson(value: unknown): string {
@@ -38,37 +40,33 @@ for (const [code, [httpStatus, retryable, detailFields]] of Object.entries(autho
   assert.deepEqual([...actual.detailFields].sort(), [...detailFields].sort(), code);
 }
 
-const mcpSchema = JSON.parse(readFileSync(join(root, "contracts", "mcp-tools.schema.json"), "utf8")) as {
-  properties: { evidence_requirements: object };
-};
+const schema = JSON.parse(readFileSync(join(root, "tests", "fixtures", "contracts", "cross-language.schema.json"), "utf8"));
 const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
-const validateEvidenceRequirementsSchema = ajv.compile(mcpSchema.properties.evidence_requirements);
-function validateEvidenceRequirements(value: unknown): void {
-  if (!validateEvidenceRequirementsSchema(value)) {
-    const details = (validateEvidenceRequirementsSchema.errors ?? []).map((error: ErrorObject) => `${error.instancePath} ${error.message}`).join("; ");
+const addFormats = "default" in formatsModule ? formatsModule.default : formatsModule;
+addFormats(ajv);
+const validate = ajv.compile(schema);
+function validateContract(value: unknown): asserts value is CrossLanguageFixture {
+  if (!validate(value)) {
+    const details = (validate.errors ?? []).map((error: ErrorObject) => `${error.instancePath} ${error.message}`).join("; ");
     throw new Error(details);
   }
 }
 
-const roundtrip = JSON.parse(readFileSync(join(root, "tests", "fixtures", "contracts", "python-ts-roundtrip.json"), "utf8")) as {
+const roundtrip = JSON.parse(readFileSync(join(root, "tests", "fixtures", "contracts", "cross-language-roundtrip.json"), "utf8")) as {
   value: unknown;
   canonical_sha256: string;
   invalid_values: Record<string, unknown>;
   expected_failure_set: string[];
 };
-const encoded = canonicalJson(roundtrip.value);
+validateContract(roundtrip.value);
+const typed: CrossLanguageFixture = roundtrip.value;
+const encoded = canonicalJson(typed);
 const decoded: unknown = JSON.parse(encoded);
-validateEvidenceRequirements(decoded);
+validateContract(decoded);
 assert.equal(canonicalJson(decoded), encoded);
-const digest = createHash("sha256").update(encoded, "utf8").digest("hex");
-assert.equal(digest, roundtrip.canonical_sha256);
-const failures: string[] = [];
-for (const [name, value] of Object.entries(roundtrip.invalid_values)) {
-  try {
-    validateEvidenceRequirements(value);
-  } catch {
-    failures.push(name);
-  }
-}
+assert.equal(createHash("sha256").update(encoded, "utf8").digest("hex"), roundtrip.canonical_sha256);
+const failures = Object.entries(roundtrip.invalid_values).flatMap(([name, value]) => {
+  try { validateContract(value); return []; } catch { return [name]; }
+});
 assert.deepEqual(failures.sort(), [...roundtrip.expected_failure_set].sort());
-console.log(`contracts: ${Object.keys(authority).length} error mappings + shared decode/validate/encode/RFC8785/failure-set passed`);
+console.log(`contracts: ${Object.keys(authority).length} error mappings + root/$ref/format/generated-type roundtrip passed`);

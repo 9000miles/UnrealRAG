@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unreal-rag.local/contracts/cross-language-fixture.schema.json",
+  "title": "CrossLanguageFixture",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "published_at": {"type": "string", "format": "date-time"},
+    "payload": {"$ref": "#/$defs/Payload"}
+  },
+  "required": ["schema_version", "published_at", "payload"],
+  "$defs": {
+    "Payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {"const": "claim_support"},
+        "claim_key": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["profile", "claim_key", "digest"]
+    }
+  }
+}

@@ -226,3 +226,34 @@
 - `corepack pnpm --filter unreal-rag-mcp test` → 实际 Node `v22.23.5`；`contracts: 35 error mappings + shared decode/validate/encode/RFC8785/failure-set passed`。
 - `uv run pytest tests/contracts/test_type_generator_complete.py::test_cli_generates_python_and_typescript_and_is_stable -q` → `1 passed`。
 - `git diff --check` → exit 0。
+
+---
+
+# Fix Round 4（完整证据语义、relationship authority、真实跨语言与生产 wiring）
+
+## 修复摘要
+- benchmark 生产 loader 统一调用 `normalize_evidence_requirements`：claim-support 禁止 `__discovery__`，binding kind 必须属于 claim 的 `required_evidence_kinds`；relationship expectation 必须与 claim 的 required path 在 start/end/allowed types/max_hops 上完整且唯一匹配，并在 locator 比较前验证完整 embedded path。
+- relationship authority 现在先重算每个 endpoint/source-location/edge/path 身份，再验证 hop_count、首尾、连续性、path/edge 上下文一致；冻结 `calls→called_by`、`references|depends_on→referenced_by`，严格验证 endpoint swap、SourceLocation/来源字段继承、forward 禁止派生字段及 derived reverse 不得二次派生。
+- Python/TypeScript 共享独立正式 cross-language fixture schema，以完整 root 验证本地 `$ref/$defs` 与 `date-time` format；Python 经 `SchemaRegistry` 注册并导入生成 TypedDict，TS 导入生成 interface，锁定 `ajv@8.17.1` 与 `ajv-formats@3.0.1`，两侧验证相同正反 fixture。
+- 新增最小真实 `PreviewRuntimeApplication.dispatch`，唯一 `index.preview` route 构造并调用 `PreviewRequestHandler`；删除可绕过的旧 adapter，测试从 dispatcher 证明 fail-fast 前零 canonical/schedule/persist/receipt，成功严格按完整顺序执行。
+- 删除由被测 schema 自动生成的 4787 行 manifest。`schema-authority.json` 为人工从 Task 3 brief 与设计冻结、独立 review 的 authority fixture；逐个真实 schema node 检查 required/closed/enum/const/union/条件/format/pattern/min/max，并在完整 root/真实 node 上执行正反实例，覆盖 PreviewReceipt scope、EvidenceRequirements profile、SourceLocation/EvidenceItem union、错误 details 与 IndexTask 条件。
+
+## RED / GREEN 证据
+- dispatcher 首次 RED：`ImportError: cannot import name 'PreviewRuntimeApplication' from 'unreal_rag.index_preview'`。
+- Node 真实格式实现首次 RED：`TS2349 ... ajv-formats ... has no call signatures`；按 NodeNext interop 使用模块 default 后 GREEN。
+- 全量首轮 RED：旧测试仍导入已删除 `create_index_preview`；改为 production dispatcher 后又暴露 receipt 三参签名、CRLF fixture 与 staged deletion provenance 三项，逐项修复。
+- 聚焦 relationship/benchmark/preview：`9 passed`；authority + cross-language：`4 passed`。
+- 回归探针包含 `ACCEPTED_REQUIRED_KIND_MISMATCH_AND_NON_DISCOVERY_CLAIM`，以及 forged endpoint/hop/path/reverse mapping/swap/location/二次派生。
+
+## 人工 authority 来源与 review
+- 来源：`.superpowers/sdd/2026-11-28-Unreal-RAG完整实施计划/task-3-brief.md`、`docs/design/接口与错误契约.md`、`docs/design/发布信任与质量评测.md`、`docs/design/引擎身份与检索契约.md`、`docs/design/验收与工程治理.md`。
+- fixture 手工撰写，不调用 schema walker/generator，不由被测 schema 导出；测试只解析 fixture 后定位真实 schema node，并以真实 validator 运行完整正反实例。
+- review 对照 12 个冻结 schema、所有列出的对象路径、四类关键 conditional/union 场景和约束类别；确认生产 schema 数仍为 12，cross-language schema 仅作为注册的独立测试 authority，不扩张 Task 3 生产 registry。
+
+## 最终验证
+- `uv run pytest -q` → `98 passed`。
+- `uv run ruff check .` → `All checks passed!`。
+- `uv run mypy runtime tests tools` → `Success: no issues found in 37 source files`。
+- `corepack pnpm --filter unreal-rag-mcp test` → 实际 Node `v22.23.5`；`35 error mappings + root/$ref/format/generated-type roundtrip passed`。
+- `uv run pytest tests/contracts/test_type_generator_complete.py::test_cli_generates_python_and_typescript_and_is_stable -q` → `1 passed`，12 Python + 12 TypeScript 生产 schema 输出稳定。
+- `git diff --check` 与 `git diff --cached --check` → exit 0。

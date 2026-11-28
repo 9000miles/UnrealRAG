@@ -35,12 +35,19 @@ def normalize_evidence_requirements(value: Mapping[str, object]) -> dict[str, An
     for claim in claims:
         if not isinstance(claim, dict):
             raise TypeError("claim must be an object")
+        if claim.get("claim_key") == "__discovery__":
+            raise ValueError("claim_support forbids the __discovery__ claim")
+        required_kinds = claim.get("required_evidence_kinds")
+        if not isinstance(required_kinds, list) or not required_kinds:
+            raise ValueError("claim_support requires required_evidence_kinds")
         bindings = claim.get("evidence_bindings")
         if not isinstance(bindings, list) or not bindings:
             raise ValueError("claim_support requires evidence_bindings")
         for binding in bindings:
             if not isinstance(binding, dict):
                 raise TypeError("binding must be an object")
+            if binding.get("evidence_kind") not in required_kinds:
+                raise ValueError("binding evidence_kind must be a required evidence kind")
             canonical = binding.get("canonical_value")
             if not (canonical is None or isinstance(canonical, (str, int, float, bool))) or isinstance(canonical, (list, dict)):
                 raise ValueError("canonical_value must be a JSON scalar")
@@ -147,7 +154,17 @@ def assess_evidence(
                     locator = item.get("locator")
                     if not isinstance(locator, Mapping):
                         raise TypeError("relationship evidence requires locator")
-                    validate_relationship_locator(locator, embedded_path)
+                    edge_values = embedded_path.get("edges")
+                    if not isinstance(edge_values, list):
+                        raise TypeError("relationship path requires edges")
+                    edge_authority = {
+                        str(edge["edge_id"]): edge
+                        for edge in edge_values
+                        if isinstance(edge, Mapping)
+                        and edge.get("direction") == "forward"
+                        and isinstance(edge.get("edge_id"), str)
+                    }
+                    validate_relationship_locator(locator, embedded_path, edge_authority=edge_authority)
                     validate_relationship_paths(required_paths, [embedded_path], expected_context)
                 except (TypeError, ValueError):
                     reasons.append("CONTENT_DIGEST_MISMATCH")
@@ -298,7 +315,17 @@ def validate_relationship_paths(
 ) -> None:
     """Validate ordered path evidence against requirements and applied identity context."""
     for path in paths:
-        validate_relationship_identity(path)
+        edges_value = path.get("edges")
+        if not isinstance(edges_value, list):
+            raise TypeError("relationship path requires edges")
+        edge_authority = {
+            str(edge["edge_id"]): edge
+            for edge in edges_value
+            if isinstance(edge, Mapping)
+            and edge.get("direction") == "forward"
+            and isinstance(edge.get("edge_id"), str)
+        }
+        validate_relationship_identity(path, edge_authority=edge_authority)
         edges = path.get("edges")
         if not isinstance(edges, list) or not edges:
             raise ValueError("relationship path requires edges")

@@ -1,0 +1,39 @@
+{
+  "source": "Manually frozen from task-3-brief.md and docs/design; reviewed independently from schema traversal.",
+  "schema_files": [
+    "asset-export.schema.json",
+    "benchmark-case.schema.json",
+    "center-catalog.schema.json",
+    "center-search.schema.json",
+    "common-envelope.schema.json",
+    "error.schema.json",
+    "index-task.schema.json",
+    "mcp-tools.schema.json",
+    "preview-receipt.schema.json",
+    "project-config.schema.json",
+    "release-manifest.schema.json",
+    "retrieval-result.schema.json"
+  ],
+  "nodes": [
+    {"schema":"project-config.schema.json","pointer":"","required":["schema_version","profile","asset_types"],"closed":true,"constraints":{"/properties/schema_version/const":1,"/properties/profile/enum":["default","strict"],"/properties/asset_types/minItems":1,"/properties/asset_types/uniqueItems":true}},
+    {"schema":"asset-export.schema.json","pointer":"/$defs/CapabilityInventory","required":["schema_version","raw_engine_identity","capabilities","asset_type_requirements","guarantees"],"closed":true},
+    {"schema":"asset-export.schema.json","pointer":"/$defs/CapabilityDescriptor","required":["capability_id","version","asset_types"],"closed":true,"constraints":{"/properties/asset_types/minItems":1,"/properties/asset_types/uniqueItems":true}},
+    {"schema":"asset-export.schema.json","pointer":"/$defs/Guarantees","closed":true,"constraints":{"/properties/pagination/enum":["snapshot_cursor_count_digest"],"/properties/ordering/enum":["stable_unique_key_asc"],"/properties/snapshot/enum":["editor_session_project"],"/properties/dependency_consistency/enum":["same_snapshot"]}},
+    {"schema":"benchmark-case.schema.json","pointer":"/$defs/RelationshipEndpoint","union":{"keyword":"oneOf","branches":2,"discriminant":"endpoint_kind"}},
+    {"schema":"benchmark-case.schema.json","pointer":"/$defs/SourceLocation","union":{"keyword":"oneOf","branches":2,"discriminant":"location_kind"}},
+    {"schema":"benchmark-case.schema.json","pointer":"/$defs/EvidenceLocator","union":{"keyword":"oneOf","branches":3,"discriminant":"locator_kind"}},
+    {"schema":"benchmark-case.schema.json","pointer":"/$defs/ExpectedEvidence","closed":true,"conditional":"relationship_path requires relationship_path"},
+    {"schema":"center-catalog.schema.json","pointer":"","closed":true,"required":["schema_version","catalog_generation","contract_ids","indexes","generated_at"]},
+    {"schema":"center-search.schema.json","pointer":"/properties/evidence_requirements","closed":true,"conditional":"runtime normalizer enforces discovery uses only __discovery__ without bindings; claim_support uses non-discovery claims with bindings"},
+    {"schema":"common-envelope.schema.json","pointer":"","union":{"keyword":"oneOf","branches":2,"discriminant":"ok"}},
+    {"schema":"error.schema.json","pointer":"/properties/error","union":{"keyword":"oneOf","branches":35,"discriminant":"code"},"conditional":"each code freezes retryable and closed details fields"},
+    {"schema":"index-task.schema.json","pointer":"","closed":true,"conditional":"activating requires activation_state; other statuses forbid it"},
+    {"schema":"mcp-tools.schema.json","pointer":"","closed":true,"conditional":"mode requires query fields; evidence_kind selects locator branch"},
+    {"schema":"preview-receipt.schema.json","pointer":"","closed":true,"conditional":"scope all/text/assets fixes rebuild and carry-forward participation"},
+    {"schema":"release-manifest.schema.json","pointer":"/properties/published_at","constraints":{"/format":"date-time"}},
+    {"schema":"retrieval-result.schema.json","pointer":"/$defs/Result","union":{"keyword":"oneOf","branches":5,"discriminant":"result_type"}},
+    {"schema":"retrieval-result.schema.json","pointer":"/$defs/EvidenceLocator","union":{"keyword":"oneOf","branches":3,"discriminant":"locator_kind"}},
+    {"schema":"retrieval-result.schema.json","pointer":"/$defs/RelationshipEndpoint","union":{"keyword":"oneOf","branches":2,"discriminant":"endpoint_kind"}},
+    {"schema":"retrieval-result.schema.json","pointer":"/$defs/SourceLocation","union":{"keyword":"oneOf","branches":2,"discriminant":"location_kind"}}
+  ]
+}

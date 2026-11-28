@@ -199,6 +199,24 @@ def test_benchmark_expected_evidence_is_closed_owned_sorted_and_path_bound(tmp_p
     locator_mismatch = deepcopy(value)
     locator_mismatch["expected_evidence"][0]["locator"]["edge_ids"] = ["f" * 64]  # type: ignore[index]
     mutations.append(locator_mismatch)
+    required_kind_mismatch = deepcopy(value)
+    required_kind_mismatch["evidence_requirements"]["claims"][0]["required_evidence_kinds"] = ["text_span"]  # type: ignore[index]
+    mutations.append(required_kind_mismatch)
+    non_discovery_claim = deepcopy(value)
+    non_discovery_claim["evidence_requirements"]["claims"][0]["claim_key"] = "__discovery__"  # type: ignore[index]
+    non_discovery_claim["expected_claims"][0]["claim_key"] = "__discovery__"  # type: ignore[index]
+    non_discovery_claim["expected_evidence"][0]["claim_key"] = "__discovery__"  # type: ignore[index]
+    non_discovery_claim["expected_relationship_paths"][0]["claim_key"] = "__discovery__"  # type: ignore[index]
+    mutations.append(non_discovery_claim)
+    required_path_mismatch = deepcopy(value)
+    required_path_mismatch["expected_relationship_paths"][0]["max_hops"] = 2  # type: ignore[index]
+    mutations.append(required_path_mismatch)
+    forged_embedded_endpoint = deepcopy(value)
+    forged_embedded_endpoint["expected_evidence"][0]["relationship_path"]["end_endpoint_key"] = "forged"  # type: ignore[index]
+    mutations.append(forged_embedded_endpoint)
+    forged_embedded_hop = deepcopy(value)
+    forged_embedded_hop["expected_evidence"][0]["relationship_path"]["hop_count"] = 2  # type: ignore[index]
+    mutations.append(forged_embedded_hop)
     for invalid in mutations:
         with pytest.raises(BenchmarkCaseError):
             load(invalid)

@@ -4,6 +4,9 @@ from collections.abc import Mapping, Sequence
 
 from .contracts.canonical import sha256_hex
 
+REVERSE_RELATION = {"calls": "called_by", "references": "referenced_by", "depends_on": "referenced_by"}
+FORWARD_ONLY_RELATIONS = {"inherits", "overrides", "declared_in", "implemented_in"}
+
 
 def endpoint_key(endpoint: object) -> str:
     """Return the frozen RelationshipEndpoint RFC8785/SHA-256 identity."""
@@ -36,33 +39,89 @@ def path_identity(relationship_contract_id: str, edge_ids: Sequence[str]) -> str
     return sha256_hex({"relationship_contract_id": relationship_contract_id, "edge_ids": list(edge_ids)})
 
 
-def validate_relationship_identity(path: Mapping[str, object]) -> None:
+def validate_relationship_identity(
+    path: Mapping[str, object], *, edge_authority: Mapping[str, Mapping[str, object]] | None = None
+) -> None:
     contract_id = path.get("relationship_contract_id")
     edges = path.get("edges")
     if not isinstance(contract_id, str) or not contract_id:
         raise ValueError("relationship contract identity is required")
     if not isinstance(edges, list) or not edges:
         raise ValueError("relationship path requires edges")
+    if path.get("hop_count") != len(edges):
+        raise ValueError("relationship path hop_count mismatch")
     edge_ids: list[str] = []
+    previous_target: object | None = None
     for edge in edges:
         if not isinstance(edge, Mapping):
             raise TypeError("relationship edge must be an object")
         source = edge.get("source_endpoint")
         target = edge.get("target_endpoint")
+        location = edge.get("source_location")
         if edge.get("source_endpoint_key") != endpoint_key(source):
             raise ValueError("relationship source endpoint key identity mismatch")
         if edge.get("target_endpoint_key") != endpoint_key(target):
             raise ValueError("relationship target endpoint key identity mismatch")
+        if not isinstance(location, Mapping):
+            raise TypeError("relationship edge requires source location")
+        direction = edge.get("direction")
+        derived_from = edge.get("derived_from_edge_id")
+        relation = edge.get("relation_type")
+        if direction == "forward":
+            if derived_from is not None:
+                raise ValueError("forward relationship edge forbids derived_from_edge_id")
+            if relation not in REVERSE_RELATION and relation not in FORWARD_ONLY_RELATIONS:
+                raise ValueError("invalid forward relationship relation type")
+        elif direction == "derived_reverse":
+            if not isinstance(derived_from, str) or not derived_from:
+                raise ValueError("derived reverse relationship edge requires derived_from_edge_id")
+            forward = (edge_authority or {}).get(derived_from)
+            if not isinstance(forward, Mapping):
+                raise ValueError("derived reverse relationship edge requires forward authority")
+            if forward.get("direction") != "forward" or forward.get("derived_from_edge_id") is not None:
+                raise ValueError("derived reverse relationship edge cannot be derived twice")
+            if forward.get("edge_id") != derived_from or edge_identity(contract_id, forward) != derived_from:
+                raise ValueError("derived reverse relationship source identity mismatch")
+            if REVERSE_RELATION.get(str(forward.get("relation_type"))) != relation:
+                raise ValueError("derived reverse relationship mapping mismatch")
+            if source != forward.get("target_endpoint") or target != forward.get("source_endpoint"):
+                raise ValueError("derived reverse relationship endpoints are not swapped")
+            inherited = (
+                "source_location", "source_identity", "generation_id", "raw_engine_identity",
+                "parser_contract_id", "asset_export_contract_id", "capability_id", "content_sha256", "source_digest",
+            )
+            if any(edge.get(field) != forward.get(field) for field in inherited):
+                raise ValueError("derived reverse relationship provenance mismatch")
+        else:
+            raise ValueError("invalid relationship direction")
         expected_edge_id = edge_identity(contract_id, edge)
         if edge.get("edge_id") != expected_edge_id:
             raise ValueError("relationship edge identity mismatch")
+        if previous_target is not None and edge.get("source_endpoint_key") != previous_target:
+            raise ValueError("relationship path edges are not continuous")
+        for field in ("source_identity", "generation_id", "raw_engine_identity"):
+            if path.get(field) != edge.get(field):
+                raise ValueError(f"relationship path {field} mismatch")
+        previous_target = edge.get("target_endpoint_key")
         edge_ids.append(expected_edge_id)
+    first = edges[0]
+    last = edges[-1]
+    assert isinstance(first, Mapping) and isinstance(last, Mapping)
+    if path.get("start_endpoint_key") != first.get("source_endpoint_key") or path.get("end_endpoint_key") != last.get(
+        "target_endpoint_key"
+    ):
+        raise ValueError("relationship path endpoints mismatch")
     if path.get("path_id") != path_identity(contract_id, edge_ids):
         raise ValueError("relationship path identity mismatch")
 
 
-def validate_relationship_locator(locator: Mapping[str, object], path: Mapping[str, object]) -> None:
-    validate_relationship_identity(path)
+def validate_relationship_locator(
+    locator: Mapping[str, object],
+    path: Mapping[str, object],
+    *,
+    edge_authority: Mapping[str, Mapping[str, object]] | None = None,
+) -> None:
+    validate_relationship_identity(path, edge_authority=edge_authority)
     edges = path.get("edges")
     assert isinstance(edges, list)
     edge_ids = [edge.get("edge_id") for edge in edges if isinstance(edge, Mapping)]
