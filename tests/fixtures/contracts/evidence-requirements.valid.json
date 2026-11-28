@@ -1,0 +1,27 @@
+{
+  "profile": "claim_support",
+  "claims": [
+    {
+      "claim_key": "answer",
+      "required_evidence_kinds": ["text"],
+      "evidence_bindings": [
+        {
+          "binding_key": "b1",
+          "evidence_kind": "text",
+          "locator_selector": {
+            "locator_kind": "text",
+            "source_identity": "project:p",
+            "generation_id": "g1",
+            "contract_ids": ["retrieval-v1"],
+            "relative_path": "Source/A.cpp",
+            "line_start": 1,
+            "line_end": 2,
+            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "canonical_value": true
+        }
+      ],
+      "required_relationship_paths": []
+    }
+  ]
+}

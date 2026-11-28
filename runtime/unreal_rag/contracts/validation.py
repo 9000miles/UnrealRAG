@@ -65,13 +65,17 @@ def validate_envelope(
 
 
 def validate_json_schema(
-    schema: Schema,
+    schema: Schema | bool,
     value: object,
     *,
     root: Schema | None = None,
     path: str = "",
 ) -> None:
     """Validate the strict JSON Schema subset used by the frozen contracts."""
+    if schema is False:
+        raise ContractValidationError("INVALID_REQUEST", path, "value is forbidden")
+    if schema is True:
+        return
     document = root or schema
     if "$ref" in schema:
         reference = schema["$ref"]
@@ -102,6 +106,25 @@ def validate_json_schema(
             raise ContractValidationError("INVALID_REQUEST", path, "must match exactly one union branch")
         return
 
+    all_of = schema.get("allOf")
+    if isinstance(all_of, list):
+        for branch in all_of:
+            if not isinstance(branch, dict):
+                raise TypeError("allOf branch must be an object")
+            validate_json_schema(branch, value, root=document, path=path)
+
+    any_of = schema.get("anyOf")
+    if isinstance(any_of, list) and not any(_branch_matches(branch, value, document, path) for branch in any_of):
+        raise ContractValidationError("INVALID_REQUEST", path, "must match at least one union branch")
+
+    condition = schema.get("if")
+    if isinstance(condition, dict):
+        selected = schema.get("then") if _branch_matches(condition, value, document, path) else schema.get("else")
+        if selected is False:
+            raise ContractValidationError("INVALID_REQUEST", path, "conditional branch forbids value")
+        if isinstance(selected, dict):
+            validate_json_schema(selected, value, root=document, path=path)
+
     if "const" in schema and not _json_equal(value, schema["const"]):
         raise ContractValidationError("INVALID_REQUEST", path, "constant does not match")
     enum = schema.get("enum")
@@ -109,15 +132,20 @@ def validate_json_schema(
         raise ContractValidationError("INVALID_REQUEST", path, "value is not in the closed enum")
 
     expected = schema.get("type")
-    valid_type = not isinstance(expected, str) or {
-        "null": value is None,
-        "boolean": isinstance(value, bool),
-        "integer": isinstance(value, int) and not isinstance(value, bool),
-        "number": isinstance(value, (int, float)) and not isinstance(value, bool),
-        "string": isinstance(value, str),
-        "array": isinstance(value, list),
-        "object": isinstance(value, dict),
-    }.get(expected, True)
+    expected_types = [expected] if isinstance(expected, str) else expected if isinstance(expected, list) else []
+    valid_type = not expected_types or any(
+        {
+            "null": value is None,
+            "boolean": isinstance(value, bool),
+            "integer": isinstance(value, int) and not isinstance(value, bool),
+            "number": isinstance(value, (int, float)) and not isinstance(value, bool),
+            "string": isinstance(value, str),
+            "array": isinstance(value, list),
+            "object": isinstance(value, dict),
+        }.get(item, True)
+        for item in expected_types
+        if isinstance(item, str)
+    )
     if not valid_type:
         raise ContractValidationError("INVALID_REQUEST", path, f"must be {expected}")
 
@@ -134,8 +162,11 @@ def validate_json_schema(
             if unknown:
                 raise ContractValidationError("INVALID_REQUEST", path + _pointer(unknown[0]), "unknown field")
         for name, child in properties.items():
-            if name in value and isinstance(child, dict):
-                validate_json_schema(child, value[name], root=document, path=path + _pointer(str(name)))
+            if name in value:
+                if child is False:
+                    raise ContractValidationError("INVALID_REQUEST", path + _pointer(str(name)), "field is forbidden")
+                if isinstance(child, dict):
+                    validate_json_schema(child, value[name], root=document, path=path + _pointer(str(name)))
 
     if isinstance(value, list):
         minimum = schema.get("minItems")
@@ -149,6 +180,16 @@ def validate_json_schema(
         if isinstance(items, dict):
             for index, item in enumerate(value):
                 validate_json_schema(items, item, root=document, path=f"{path}/{index}")
+
+
+def _branch_matches(schema: object, value: object, root: Schema, path: str) -> bool:
+    if not isinstance(schema, dict):
+        return False
+    try:
+        validate_json_schema(schema, value, root=root, path=path)
+    except ContractValidationError:
+        return False
+    return True
 
 
 def _validate_property(key: str, value: object, schema: Schema) -> None:

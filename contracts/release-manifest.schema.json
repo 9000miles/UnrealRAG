@@ -6,23 +6,150 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "type": "integer",
       "const": 1
     },
-    "version": {
-      "type": "string"
+    "manifest_schema": {
+      "const": "unreal-rag-release-v1"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "channel": {
+      "enum": [
+        "stable",
+        "beta",
+        "nightly"
+      ]
+    },
+    "cli_compatibility": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "python_compatibility": {
+      "type": "string",
+      "minLength": 1
     },
     "contract_ids": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       },
+      "minItems": 1,
       "uniqueItems": true
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "runtime",
+              "model",
+              "tokenizer"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "const": "windows-x64"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contract_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "minimum_disk_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "backends": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "cpu",
+                "cuda"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "artifact_id",
+          "kind",
+          "version",
+          "platform",
+          "url",
+          "bytes",
+          "sha256",
+          "revision",
+          "contract_ids",
+          "minimum_disk_bytes",
+          "backends"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signing_key_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [
     "schema_version",
-    "version",
-    "contract_ids"
+    "manifest_schema",
+    "sequence",
+    "channel",
+    "cli_compatibility",
+    "runtime_version",
+    "python_compatibility",
+    "contract_ids",
+    "artifacts",
+    "published_at",
+    "signing_key_id",
+    "signature"
   ]
 }

@@ -6,24 +6,484 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "type": "integer",
       "const": 1
     },
-    "query_text": {
+    "raw_engine_identity": {
       "type": "string"
     },
     "mode": {
-      "type": "string",
       "enum": [
         "hybrid",
         "lexical",
         "dense",
         "symbol"
       ]
+    },
+    "query_text": {
+      "type": "string"
+    },
+    "query_vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 1
+    },
+    "symbol_query": {
+      "type": "string"
+    },
+    "limit": {
+      "type": "integer"
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result_type": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "language": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "source_kind": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "path_prefix": {
+          "type": "string"
+        },
+        "symbol_kind": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "doc_locale": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "asset_type": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "object_path_prefix": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "strict": {
+      "type": "boolean"
+    },
+    "evidence_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "enum": [
+            "discovery",
+            "claim_support"
+          ]
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "claim_key": {
+                "type": "string"
+              },
+              "required_evidence_kinds": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "text",
+                    "asset",
+                    "relationship_path"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "evidence_bindings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "binding_key": {
+                      "type": "string"
+                    },
+                    "evidence_kind": {
+                      "enum": [
+                        "text",
+                        "asset",
+                        "relationship_path"
+                      ]
+                    },
+                    "locator_selector": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "locator_kind": {
+                              "const": "text"
+                            },
+                            "source_identity": {
+                              "type": "string"
+                            },
+                            "generation_id": {
+                              "type": "string"
+                            },
+                            "contract_ids": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "minItems": 1,
+                              "uniqueItems": true
+                            },
+                            "relative_path": {
+                              "type": "string"
+                            },
+                            "line_start": {
+                              "type": "integer"
+                            },
+                            "line_end": {
+                              "type": "integer"
+                            },
+                            "content_sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "locator_kind",
+                            "source_identity",
+                            "generation_id",
+                            "contract_ids",
+                            "relative_path",
+                            "line_start",
+                            "line_end",
+                            "content_sha256"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "locator_kind": {
+                              "const": "asset"
+                            },
+                            "source_identity": {
+                              "type": "string"
+                            },
+                            "generation_id": {
+                              "type": "string"
+                            },
+                            "contract_ids": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "minItems": 1,
+                              "uniqueItems": true
+                            },
+                            "asset_identity": {
+                              "type": "string"
+                            },
+                            "object_path": {
+                              "type": "string"
+                            },
+                            "semantic_section": {
+                              "type": "string"
+                            },
+                            "asset_export_contract_id": {
+                              "type": "string"
+                            },
+                            "source_digest": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "asset_completeness": {
+                              "enum": [
+                                "complete",
+                                "partial",
+                                "unsupported"
+                              ]
+                            },
+                            "asset_snapshot_proof_sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "locator_kind",
+                            "source_identity",
+                            "generation_id",
+                            "contract_ids",
+                            "asset_identity",
+                            "object_path",
+                            "semantic_section",
+                            "asset_export_contract_id",
+                            "source_digest",
+                            "asset_completeness",
+                            "asset_snapshot_proof_sha256"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "locator_kind": {
+                              "const": "relationship_path"
+                            },
+                            "source_identity": {
+                              "type": "string"
+                            },
+                            "generation_id": {
+                              "type": "string"
+                            },
+                            "contract_ids": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "minItems": 1,
+                              "uniqueItems": true
+                            },
+                            "path_id": {
+                              "type": "string"
+                            },
+                            "edge_ids": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "minItems": 1,
+                              "uniqueItems": true
+                            }
+                          },
+                          "required": [
+                            "locator_kind",
+                            "source_identity",
+                            "generation_id",
+                            "contract_ids",
+                            "path_id",
+                            "edge_ids"
+                          ]
+                        }
+                      ]
+                    },
+                    "canonical_value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "binding_key",
+                    "evidence_kind",
+                    "locator_selector",
+                    "canonical_value"
+                  ]
+                }
+              },
+              "required_relationship_paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "start_endpoint_key": {
+                      "type": "string"
+                    },
+                    "end_endpoint_key": {
+                      "type": "string"
+                    },
+                    "allowed_relation_types": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "calls",
+                          "inherits",
+                          "implements",
+                          "references",
+                          "depends_on",
+                          "contains"
+                        ]
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "max_hops": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "start_endpoint_key",
+                    "end_endpoint_key",
+                    "allowed_relation_types",
+                    "max_hops"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "claim_key",
+              "required_evidence_kinds",
+              "evidence_bindings",
+              "required_relationship_paths"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "profile",
+        "claims"
+      ]
+    },
+    "embedding_contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retrieval_contract_id": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [
     "schema_version",
-    "mode"
+    "raw_engine_identity",
+    "mode",
+    "limit",
+    "filters",
+    "strict",
+    "evidence_requirements",
+    "embedding_contract_id",
+    "retrieval_contract_id"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "hybrid",
+              "lexical",
+              "symbol"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "query_text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "hybrid",
+              "dense"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "query_vector"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "symbol"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "symbol_query"
+        ]
+      }
+    }
   ]
 }

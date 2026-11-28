@@ -6,14 +6,21 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "type": "integer",
       "const": 1
     },
     "task_id": {
       "type": "string"
     },
+    "task_type": {
+      "enum": [
+        "index_build",
+        "index_reconcile"
+      ]
+    },
+    "project_identity": {
+      "type": "string"
+    },
     "status": {
-      "type": "string",
       "enum": [
         "queued",
         "running",
@@ -24,11 +31,183 @@
         "cancelled",
         "failed"
       ]
+    },
+    "phase": {
+      "enum": [
+        "queued",
+        "inventory",
+        "indexing_text",
+        "exporting_assets",
+        "indexing_assets",
+        "validating",
+        "activating",
+        "cancelling",
+        "completed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "completed": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "completed",
+        "total"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "started_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cancel_requested": {
+      "type": "boolean"
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_generation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidate_generation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "text",
+        "assets"
+      ]
+    },
+    "baseline_generation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "participation": {
+          "enum": [
+            "rebuild",
+            "carry_forward",
+            "canonical_empty"
+          ]
+        },
+        "source_generation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "participation",
+        "source_generation"
+      ]
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "participation": {
+          "enum": [
+            "rebuild",
+            "carry_forward",
+            "canonical_empty"
+          ]
+        },
+        "source_generation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "participation",
+        "source_generation"
+      ]
+    },
+    "activation_state": {
+      "enum": [
+        "sealed",
+        "storage_closed",
+        "pointer_prepared",
+        "pointer_replaced",
+        "pointer_reread_verified",
+        "journal_completed"
+      ]
     }
   },
   "required": [
     "schema_version",
     "task_id",
-    "status"
+    "task_type",
+    "project_identity",
+    "status",
+    "phase",
+    "progress",
+    "created_at",
+    "started_at",
+    "finished_at",
+    "cancel_requested",
+    "error_code",
+    "current_generation",
+    "candidate_generation",
+    "scope",
+    "baseline_generation",
+    "text",
+    "assets"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "activating"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "activation_state"
+        ]
+      },
+      "else": {
+        "properties": {
+          "activation_state": false
+        }
+      }
+    }
   ]
 }

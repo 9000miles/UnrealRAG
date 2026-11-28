@@ -6,18 +6,87 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "type": "integer",
       "const": 1
+    },
+    "catalog_generation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
     },
     "indexes": {
       "type": "array",
       "items": {
-        "type": "object"
-      }
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "raw_engine_identity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "storage_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "generation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "contract_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown",
+              "unavailable"
+            ]
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "raw_engine_identity",
+          "storage_key",
+          "generation_id",
+          "manifest_sha256",
+          "contract_ids",
+          "freshness",
+          "published_at"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [
     "schema_version",
-    "indexes"
+    "catalog_generation",
+    "contract_ids",
+    "indexes",
+    "generated_at"
   ]
 }
