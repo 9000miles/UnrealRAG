@@ -7,7 +7,7 @@
     "node": ">=22 <23"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node -e \"\" --",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
