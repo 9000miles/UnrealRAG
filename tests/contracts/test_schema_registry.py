@@ -76,6 +76,45 @@ def test_validation_const_uses_strict_json_type_equality() -> None:
     assert caught.value.path == "/name"
 
 
+@pytest.mark.parametrize(
+    ("constant", "actual"),
+    [
+        ({"nested": 1}, {"nested": True}),
+        ([{"nested": 1}], [{"nested": True}]),
+    ],
+)
+def test_validation_const_recursively_distinguishes_boolean_from_number(
+    constant: object, actual: object
+) -> None:
+    schema = _schema(title="Request")
+    schema["properties"] = {
+        "schema_version": {"const": 1},
+        "name": {"const": constant},
+    }
+    registry = SchemaRegistry({"request": schema})
+
+    with pytest.raises(ContractValidationError) as caught:
+        validate_envelope(registry, "request", {"schema_version": 1, "name": actual})
+
+    assert caught.value.code == "INVALID_REQUEST"
+    assert caught.value.path == "/name"
+
+
+def test_validation_const_treats_nested_integer_and_float_as_equal_json_numbers() -> None:
+    schema = _schema(title="Request")
+    schema["properties"] = {
+        "schema_version": {"const": 1},
+        "name": {"const": {"items": [1, {"value": 2.0}]}},
+    }
+    registry = SchemaRegistry({"request": schema})
+
+    validate_envelope(
+        registry,
+        "request",
+        {"schema_version": 1, "name": {"items": [1.0, {"value": 2}]}},
+    )
+
+
 def test_validation_rejects_non_string_object_key_with_stable_error() -> None:
     registry = SchemaRegistry({"request": _schema(title="Request")})
 

@@ -38,17 +38,18 @@ def _serialize(value: object) -> str:
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):
             raise TypeError("JSON object keys must be strings")
+        for key in value:
+            _validate_string(key)
         ordered = sorted(value.items(), key=lambda item: item[0].encode("utf-16-be"))
         return "{" + ",".join(f"{_quote(key)}:{_serialize(item)}" for key, item in ordered) + "}"
     raise TypeError(f"unsupported JSON value: {type(value).__name__}")
 
 
 def _quote(value: str) -> str:
+    _validate_string(value)
     pieces = ['"']
     for character in value:
         codepoint = ord(character)
-        if 0xD800 <= codepoint <= 0xDFFF:
-            raise ValueError("RFC 8785 strings cannot contain lone surrogates")
         if character == '"':
             pieces.append('\\"')
         elif character == "\\":
@@ -69,6 +70,11 @@ def _quote(value: str) -> str:
             pieces.append(character)
     pieces.append('"')
     return "".join(pieces)
+
+
+def _validate_string(value: str) -> None:
+    if any(0xD800 <= ord(character) <= 0xDFFF for character in value):
+        raise ValueError("RFC 8785 strings cannot contain lone surrogates")
 
 
 def _serialize_float(value: float) -> str:

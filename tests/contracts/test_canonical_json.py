@@ -57,6 +57,11 @@ def test_rfc8785_rejects_lone_surrogates() -> None:
         canonical_json_bytes("\ud800")
 
 
+def test_rfc8785_rejects_lone_surrogate_object_keys_with_same_error() -> None:
+    with pytest.raises(ValueError, match="RFC 8785 strings cannot contain lone surrogates"):
+        canonical_json_bytes({"\ud800": "value"})
+
+
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
 def test_rfc8785_rejects_non_finite_numbers(value: float) -> None:
     with pytest.raises(ValueError, match="finite"):
