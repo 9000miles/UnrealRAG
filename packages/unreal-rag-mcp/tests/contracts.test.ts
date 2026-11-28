@@ -35,7 +35,35 @@ for (const [code, [httpStatus, retryable, detailFields]] of Object.entries(autho
   assert.deepEqual([...actual.detailFields].sort(), [...detailFields].sort(), code);
 }
 
-const roundtrip = JSON.parse(readFileSync(join(root, "tests", "fixtures", "contracts", "python-ts-roundtrip.json"), "utf8")) as { value: unknown; canonical_sha256: string };
-const digest = createHash("sha256").update(canonicalJson(roundtrip.value), "utf8").digest("hex");
+function validateEvidenceRequirements(value: unknown): void {
+  assert.equal(typeof value, "object");
+  assert.notEqual(value, null);
+  assert.equal(Array.isArray(value), false);
+  const record = value as Record<string, unknown>;
+  assert.deepEqual(Object.keys(record).sort(), ["claims", "profile"]);
+  assert.ok(record.profile === "claim_support" || record.profile === "discovery");
+  assert.ok(Array.isArray(record.claims));
+}
+
+const roundtrip = JSON.parse(readFileSync(join(root, "tests", "fixtures", "contracts", "python-ts-roundtrip.json"), "utf8")) as {
+  value: unknown;
+  canonical_sha256: string;
+  invalid_values: Record<string, unknown>;
+  expected_failure_set: string[];
+};
+const encoded = canonicalJson(roundtrip.value);
+const decoded: unknown = JSON.parse(encoded);
+validateEvidenceRequirements(decoded);
+assert.equal(canonicalJson(decoded), encoded);
+const digest = createHash("sha256").update(encoded, "utf8").digest("hex");
 assert.equal(digest, roundtrip.canonical_sha256);
-console.log(`contracts: ${Object.keys(authority).length} error mappings + shared RFC8785 fixture passed`);
+const failures: string[] = [];
+for (const [name, value] of Object.entries(roundtrip.invalid_values)) {
+  try {
+    validateEvidenceRequirements(value);
+  } catch {
+    failures.push(name);
+  }
+}
+assert.deepEqual(failures.sort(), [...roundtrip.expected_failure_set].sort());
+console.log(`contracts: ${Object.keys(authority).length} error mappings + shared decode/validate/encode/RFC8785/failure-set passed`);

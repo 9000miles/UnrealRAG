@@ -7,13 +7,16 @@ name = "unreal-rag"
 version = "0.0.0"
 description = "Version-safe Unreal Engine retrieval runtime"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "jsonschema[format]>=4.23,<5",
+]
 
 [dependency-groups]
 dev = [
   "mypy>=1.15,<2",
   "pytest>=8.3,<9",
   "ruff>=0.11,<1",
+  "types-jsonschema>=4.26.0.20261006",
 ]
 
 [tool.hatch.build.targets.wheel]

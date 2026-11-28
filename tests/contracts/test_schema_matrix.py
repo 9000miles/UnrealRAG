@@ -163,7 +163,7 @@ def test_benchmark_claim_evidence_and_path_ownership() -> None:
         "query": "where",
         "evidence_requirements": json.loads((ROOT / "tests/fixtures/contracts/evidence-requirements.valid.json").read_text(encoding="utf-8")),
         "expected_claims": [{"claim_key": "answer", "canonical_values": [True]}],
-        "expected_relationship_paths": [{"claim_key": "answer", "start_endpoint_key": "s", "end_endpoint_key": "e", "allowed_relation_types": ["calls"], "max_hops": 1}],
+        "expected_relationship_paths": [{"claim_key": "answer", "start_endpoint_key": "s", "end_endpoint_key": "e", "allowed_relation_types": ["calls"], "max_hops": 1, "path_id": "p1", "edge_ids": ["e1"]}],
     }
     validate_json_schema(schema, value)
     invalid = deepcopy(value)

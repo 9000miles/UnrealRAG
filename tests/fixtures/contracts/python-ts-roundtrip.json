@@ -30,5 +30,19 @@
       }
     ]
   },
-  "canonical_sha256": "58d746644df34962b829b56008797875f1495bf76b0479470f651bbb202ed5dc"
+  "canonical_sha256": "58d746644df34962b829b56008797875f1495bf76b0479470f651bbb202ed5dc",
+  "invalid_values": {
+    "missing_profile": {
+      "claims": []
+    },
+    "unknown_field": {
+      "profile": "discovery",
+      "claims": [],
+      "surprise": true
+    }
+  },
+  "expected_failure_set": [
+    "missing_profile",
+    "unknown_field"
+  ]
 }

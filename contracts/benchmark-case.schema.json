@@ -342,7 +342,21 @@
             "uniqueItems": true
           },
           "max_hops": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
+          },
+          "path_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edge_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         },
         "required": [
@@ -350,7 +364,9 @@
           "start_endpoint_key",
           "end_endpoint_key",
           "allowed_relation_types",
-          "max_hops"
+          "max_hops",
+          "path_id",
+          "edge_ids"
         ]
       }
     }

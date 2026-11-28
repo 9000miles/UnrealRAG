@@ -7,7 +7,7 @@
     "node": ">=22 <23"
   },
   "scripts": {
-    "test": "node --version && node -e \"require('node:fs').rmSync('.contract-test-dist',{recursive:true,force:true})\" && node ./node_modules/typescript/bin/tsc --outDir .contract-test-dist --noEmit false --rootDir . && node .contract-test-dist/tests/contracts.test.js && node -e \"require('node:fs').rmSync('.contract-test-dist',{recursive:true,force:true})\" --",
+    "test": "corepack pnpm dlx node@22 --version && corepack pnpm dlx node@22 -e \"require('node:fs').rmSync('.contract-test-dist',{recursive:true,force:true})\" && corepack pnpm dlx node@22 ./node_modules/typescript/bin/tsc --outDir .contract-test-dist --noEmit false --rootDir . && corepack pnpm dlx node@22 .contract-test-dist/tests/contracts.test.js && corepack pnpm dlx node@22 -e \"require('node:fs').rmSync('.contract-test-dist',{recursive:true,force:true})\" --",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },

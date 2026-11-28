@@ -136,6 +136,16 @@ def assess_evidence(
 
         freshness = item.get("freshness")
         kind = item.get("evidence_kind")
+        if kind == "relationship_path" and profile == "claim_support":
+            embedded_path = item.get("relationship_path")
+            required_paths = claims.get(claim_key, {}).get("required_relationship_paths", [])
+            if not isinstance(embedded_path, Mapping) or not isinstance(required_paths, list):
+                reasons.append("RELATIONSHIP_PATH_INCOMPLETE")
+            else:
+                try:
+                    validate_relationship_paths(required_paths, [embedded_path], expected_context)
+                except (TypeError, ValueError):
+                    reasons.append("CONTENT_DIGEST_MISMATCH")
         if kind == "text" and freshness != "fresh":
             reasons.append("TEXT_NOT_FRESH")
         if kind == "asset":
@@ -204,8 +214,10 @@ def assess_evidence(
     else:
         status, answerable, reasons = "sufficient", True, ["EVIDENCE_SUFFICIENT"]
 
+    conflict_claims = {str(conflict["claim_key"]) for conflict in conflicts}
+    partition_support = [group for group in support_groups if str(group["claim_key"]) not in conflict_claims]
     validate_evidence_references(
-        [str(item.get("evidence_id", "")) for item in items], support_groups, conflicts, excluded
+        [str(item.get("evidence_id", "")) for item in items], partition_support, conflicts, excluded
     )
     return {
         "evidence_status": status,
@@ -242,6 +254,14 @@ def validate_evidence_references(
         raise ValueError("dangling evidence reference")
     if set(valid) & set(excluded_ids):
         raise ValueError("evidence cannot be both valid and excluded")
+    valid_counts: dict[str, int] = {}
+    for evidence_id_value in valid:
+        valid_counts[evidence_id_value] = valid_counts.get(evidence_id_value, 0) + 1
+    if any(count != 1 for count in valid_counts.values()):
+        raise ValueError("evidence cannot belong to multiple valid groups")
+    classified = set(valid) | set(excluded_ids)
+    if known - classified:
+        raise ValueError("orphan evidence item")
 
 
 def _all_groups(
@@ -266,6 +286,81 @@ def _selector_locator(selector: Mapping[str, object]) -> dict[str, object]:
     return {str(key): value for key, value in selector.items() if key not in context_fields}
 
 
+def validate_relationship_paths(
+    required_paths: Sequence[Mapping[str, object]],
+    paths: Sequence[Mapping[str, object]],
+    context: Mapping[str, object],
+) -> None:
+    """Validate ordered path evidence against requirements and applied identity context."""
+    for path in paths:
+        edges = path.get("edges")
+        if not isinstance(edges, list) or not edges:
+            raise ValueError("relationship path requires edges")
+        if path.get("hop_count") != len(edges):
+            raise ValueError("relationship path hop_count mismatch")
+        if path.get("start_endpoint_key") != edges[0].get("source_endpoint_key") or path.get(
+            "end_endpoint_key"
+        ) != edges[-1].get("target_endpoint_key"):
+            raise ValueError("relationship path endpoints mismatch")
+        expected_engine = context.get("raw_engine_identity")
+        expected_generation = context.get("project_generation")
+        expected_sources = context.get("source_identities")
+        previous_target: object | None = None
+        for edge in edges:
+            if not isinstance(edge, Mapping):
+                raise TypeError("relationship edge must be an object")
+            if previous_target is not None and edge.get("source_endpoint_key") != previous_target:
+                raise ValueError("relationship path edges are not continuous")
+            previous_target = edge.get("target_endpoint_key")
+            if expected_engine is not None and edge.get("raw_engine_identity") != expected_engine:
+                raise ValueError("relationship edge engine identity mismatch")
+            if expected_generation is not None and edge.get("generation_id") != expected_generation:
+                raise ValueError("relationship edge generation mismatch")
+            if isinstance(expected_sources, list) and edge.get("source_identity") not in expected_sources:
+                raise ValueError("relationship edge source identity mismatch")
+            location = edge.get("source_location")
+            if not isinstance(location, Mapping):
+                raise TypeError("relationship edge requires source location")
+            _validate_asset_source_location(location, context)
+
+    for required in required_paths:
+        allowed = required.get("allowed_relation_types")
+        max_hops = required.get("max_hops")
+        matched = False
+        for path in paths:
+            edges = path.get("edges")
+            if not isinstance(edges, list):
+                continue
+            relation_types = [edge.get("relation_type") for edge in edges if isinstance(edge, Mapping)]
+            matched = (
+                path.get("start_endpoint_key") == required.get("start_endpoint_key")
+                and path.get("end_endpoint_key") == required.get("end_endpoint_key")
+                and isinstance(max_hops, int)
+                and len(edges) <= max_hops
+                and isinstance(allowed, list)
+                and all(relation in allowed for relation in relation_types)
+            )
+            if matched:
+                break
+        if not matched:
+            raise ValueError("required relationship path is not satisfied")
+
+
+def _validate_asset_source_location(location: Mapping[str, object], context: Mapping[str, object]) -> None:
+    if location.get("location_kind") != "asset":
+        return
+    manifest = context.get("asset_manifest")
+    asset_identity = location.get("asset_identity")
+    if not isinstance(manifest, Mapping) or asset_identity not in manifest:
+        raise ValueError("asset source location is absent from applied manifest")
+    expected = manifest[asset_identity]
+    if not isinstance(expected, Mapping):
+        raise TypeError("asset manifest entry must be an object")
+    for field in ("asset_export_contract_id", "source_digest", "snapshot_proof_sha256"):
+        if location.get(field) != expected.get(field):
+            raise ValueError(f"asset source location {field} mismatch")
+
+
 def _paths_satisfied(paths: list[object], items: list[dict[str, object]]) -> bool:
     if not paths:
         return True
@@ -276,9 +371,11 @@ def _paths_satisfied(paths: list[object], items: list[dict[str, object]]) -> boo
         matched = False
         for item in relationship_items:
             locator = item.get("locator")
+            embedded_path = item.get("relationship_path")
             if not isinstance(locator, Mapping):
                 continue
-            if all(locator.get(key) == required.get(key) for key in ("start_endpoint_key", "end_endpoint_key")):
+            candidate = embedded_path if isinstance(embedded_path, Mapping) else locator
+            if all(candidate.get(key) == required.get(key) for key in ("start_endpoint_key", "end_endpoint_key")):
                 matched = True
                 break
         if not matched:

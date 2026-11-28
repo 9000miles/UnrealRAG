@@ -36,6 +36,16 @@ def test_generator_supports_defs_refs_unions_literals_null_objects_and_arrays(tm
             "maybe": {"type": ["string", "null"]},
             "items": {"type": "array", "items": {"$ref": "#/$defs/Nested"}},
             "choice": {"oneOf": [{"const": "a"}, {"type": "integer"}]},
+            "inline": {
+                "type": "object", "additionalProperties": False, "required": ["id"],
+                "properties": {"id": {"type": "string"}, "note": {"type": ["string", "null"]}},
+            },
+            "inline_items": {
+                "type": "array", "items": {
+                    "type": "object", "additionalProperties": False, "required": ["value"],
+                    "properties": {"value": {"type": "integer"}, "tag": {"enum": ["a", "b"]}},
+                },
+            },
             "mode": {"enum": ["x", "y"]},
         },
         "$defs": {
@@ -56,13 +66,33 @@ def test_generator_supports_defs_refs_unions_literals_null_objects_and_arrays(tm
     assert "maybe: str | None" in py
     assert "items: list[Nested]" in py
     assert "choice: Literal['a'] | int" in py
+    assert "class CompleteInline(TypedDict):" in py
+    assert "inline: NotRequired[CompleteInline]" in py
+    assert "class CompleteInlineItemsItem(TypedDict):" in py
+    assert "inline_items: NotRequired[list[CompleteInlineItemsItem]]" in py
+    assert "dict[str, object]" not in py
     assert "mode: NotRequired[Literal['x', 'y']]" in py
     assert "export interface Nested" in ts
     assert 'nested: Nested;' in ts
     assert 'maybe: string | null;' in ts
     assert 'items: Nested[];' in ts
     assert 'choice: "a" | number;' in ts
+    assert "export interface CompleteInline" in ts
+    assert "inline?: CompleteInline;" in ts
+    assert "export interface CompleteInlineItemsItem" in ts
+    assert "inline_items?: CompleteInlineItemsItem[];" in ts
     assert 'mode?: "x" | "y";' in ts
+    subprocess.run([sys.executable, "-m", "py_compile", str(python_dir / "complete.py")], check=True)
+    tsconfig = tmp_path / "tsconfig.json"
+    tsconfig.write_text(json.dumps({
+        "compilerOptions": {"strict": True, "noEmit": True, "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext"},
+        "files": [str(ts_dir / "complete.ts")],
+    }), encoding="utf-8")
+    subprocess.run([
+        str(Path("C:/Program Files/nodejs/corepack.cmd")), "pnpm", "dlx", "node@22",
+        str(ROOT / "packages/unreal-rag-mcp/node_modules/typescript/bin/tsc"),
+        "--project", str(tsconfig),
+    ], cwd=ROOT, check=True)
 
 
 def test_cli_generates_python_and_typescript_and_is_stable(tmp_path: Path) -> None:
