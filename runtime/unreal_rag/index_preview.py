@@ -29,9 +29,27 @@ class PreviewService:
         effective = self._dependencies.load_effective_config(project)
         configured = _configured_asset_types(effective)
         validate_asset_scope(scope, configured)
-        # Preview deliberately ends at receipt construction. Build/task boundaries are
-        # dependencies of the production service so ordering remains integration-testable.
+        # All production preview work remains strictly after the scope gate.
+        self._dependencies.project_canonical_empty(project)
+        self._dependencies.schedule_build(project)
+        self._dependencies.persist_task(project)
         return self._dependencies.build_receipt(project, scope, effective)
+
+
+class PreviewRequestHandler:
+    """Production application entry for an index-preview wire request."""
+
+    def __init__(self, service: PreviewService) -> None:
+        self._service = service
+
+    def handle(self, request: Mapping[str, object]) -> Mapping[str, object]:
+        project = request.get("project")
+        scope = request.get("scope")
+        if not isinstance(project, str) or not project:
+            raise ValueError("preview request project must be a non-empty string")
+        if not isinstance(scope, str) or scope not in {"all", "text", "assets"}:
+            raise ValueError("preview request scope is invalid")
+        return self._service.create(project, scope)
 
 
 def _configured_asset_types(effective: Mapping[str, object]) -> Sequence[str]:
@@ -56,15 +74,7 @@ def create_index_preview[T](
     schedule_build: Callable[[], object],
     persist_task: Callable[[], object],
 ) -> T:
-    """Compatibility adapter over the production PreviewService ordering."""
-    service = PreviewService(
-        PreviewDependencies(
-            load_effective_config=lambda _project: load_effective_config(),
-            build_receipt=lambda _project, _scope, _config: {"value": create_receipt()},
-            project_canonical_empty=lambda _project: project_canonical_empty(),
-            schedule_build=lambda _project: schedule_build(),
-            persist_task=lambda _project: persist_task(),
-        )
-    )
-    receipt = service.create("", scope)
-    return cast(T, receipt["value"])
+    """Legacy preview-only adapter; production requests use PreviewRequestHandler."""
+    effective = load_effective_config()
+    validate_asset_scope(scope, _configured_asset_types(effective))
+    return create_receipt()

@@ -163,11 +163,18 @@ def test_benchmark_claim_evidence_and_path_ownership() -> None:
         "query": "where",
         "evidence_requirements": json.loads((ROOT / "tests/fixtures/contracts/evidence-requirements.valid.json").read_text(encoding="utf-8")),
         "expected_claims": [{"claim_key": "answer", "canonical_values": [True]}],
-        "expected_relationship_paths": [{"claim_key": "answer", "start_endpoint_key": "s", "end_endpoint_key": "e", "allowed_relation_types": ["calls"], "max_hops": 1, "path_id": "p1", "edge_ids": ["e1"]}],
+        "expected_evidence": [{
+            "evidence_id": "e" * 64, "evidence_kind": "text", "source": "project",
+            "source_identity": "project:p", "raw_engine_identity": "UE_5.8", "generation_id": "g1",
+            "contract_ids": ["retrieval-v1"], "freshness": "fresh", "claim_key": "answer",
+            "binding_key": "b1", "canonical_value_sha256": "f" * 64,
+            "locator": {"locator_kind": "text", "relative_path": "Source/A.cpp", "line_start": 1, "line_end": 2, "content_sha256": "a" * 64},
+        }],
+        "expected_relationship_paths": [],
     }
     validate_json_schema(schema, value)
     invalid = deepcopy(value)
-    cast(list[dict[str, object]], invalid["expected_relationship_paths"])[0]["claim_key"] = "other"
+    cast(list[dict[str, object]], invalid["expected_evidence"])[0]["claim_key"] = "other"
     # JSON Schema validates each branch structurally; ownership to an existing expected
     # claim is a response-level semantic invariant checked by the benchmark consumer.
     validate_json_schema(schema, invalid)

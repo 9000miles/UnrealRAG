@@ -4,6 +4,9 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { Ajv2020 } from "ajv/dist/2020.js";
+import type { ErrorObject } from "ajv";
+
 import { ERROR_DEFINITIONS } from "../src/errors/generated.js";
 
 function canonicalJson(value: unknown): string {
@@ -35,14 +38,16 @@ for (const [code, [httpStatus, retryable, detailFields]] of Object.entries(autho
   assert.deepEqual([...actual.detailFields].sort(), [...detailFields].sort(), code);
 }
 
+const mcpSchema = JSON.parse(readFileSync(join(root, "contracts", "mcp-tools.schema.json"), "utf8")) as {
+  properties: { evidence_requirements: object };
+};
+const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
+const validateEvidenceRequirementsSchema = ajv.compile(mcpSchema.properties.evidence_requirements);
 function validateEvidenceRequirements(value: unknown): void {
-  assert.equal(typeof value, "object");
-  assert.notEqual(value, null);
-  assert.equal(Array.isArray(value), false);
-  const record = value as Record<string, unknown>;
-  assert.deepEqual(Object.keys(record).sort(), ["claims", "profile"]);
-  assert.ok(record.profile === "claim_support" || record.profile === "discovery");
-  assert.ok(Array.isArray(record.claims));
+  if (!validateEvidenceRequirementsSchema(value)) {
+    const details = (validateEvidenceRequirementsSchema.errors ?? []).map((error: ErrorObject) => `${error.instancePath} ${error.message}`).join("; ");
+    throw new Error(details);
+  }
 }
 
 const roundtrip = JSON.parse(readFileSync(join(root, "tests", "fixtures", "contracts", "python-ts-roundtrip.json"), "utf8")) as {

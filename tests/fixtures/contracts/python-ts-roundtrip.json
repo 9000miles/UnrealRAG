@@ -32,17 +32,619 @@
   },
   "canonical_sha256": "58d746644df34962b829b56008797875f1495bf76b0479470f651bbb202ed5dc",
   "invalid_values": {
-    "missing_profile": {
-      "claims": []
+    "root_missing_profile": {
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
     },
-    "unknown_field": {
-      "profile": "discovery",
-      "claims": [],
+    "root_unknown_field": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ],
       "surprise": true
+    },
+    "profile_enum": {
+      "profile": "invalid",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "claim_missing_claim_key": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "claim_unknown_field": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": [],
+          "surprise": true
+        }
+      ]
+    },
+    "evidence_kind_enum": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "invalid"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "binding_missing_key": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "binding_unknown_field": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true,
+              "surprise": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "locator_missing_nested": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "locator_unknown_nested": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "surprise": true
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "locator_cross_union": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "asset",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "locator_pattern": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "not-a-digest"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "locator_minimum": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 0,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "binding_locator_constraint": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "asset",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": []
+        }
+      ]
+    },
+    "relationship_missing_nested": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": [
+            {
+              "start_endpoint_key": "a",
+              "allowed_relation_types": [
+                "calls"
+              ],
+              "max_hops": 1
+            }
+          ]
+        }
+      ]
+    },
+    "relationship_unknown_nested": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": [
+            {
+              "start_endpoint_key": "a",
+              "end_endpoint_key": "b",
+              "allowed_relation_types": [
+                "calls"
+              ],
+              "max_hops": 1,
+              "surprise": true
+            }
+          ]
+        }
+      ]
+    },
+    "relationship_enum": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": [
+            {
+              "start_endpoint_key": "a",
+              "end_endpoint_key": "b",
+              "allowed_relation_types": [
+                "contains"
+              ],
+              "max_hops": 1
+            }
+          ]
+        }
+      ]
+    },
+    "relationship_minimum": {
+      "profile": "claim_support",
+      "claims": [
+        {
+          "claim_key": "answer",
+          "required_evidence_kinds": [
+            "text"
+          ],
+          "evidence_bindings": [
+            {
+              "binding_key": "b1",
+              "evidence_kind": "text",
+              "locator_selector": {
+                "locator_kind": "text",
+                "source_identity": "project:p",
+                "generation_id": "g1",
+                "contract_ids": [
+                  "retrieval-v1"
+                ],
+                "relative_path": "Source/A.cpp",
+                "line_start": 1,
+                "line_end": 2,
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "canonical_value": true
+            }
+          ],
+          "required_relationship_paths": [
+            {
+              "start_endpoint_key": "a",
+              "end_endpoint_key": "b",
+              "allowed_relation_types": [
+                "calls"
+              ],
+              "max_hops": 0
+            }
+          ]
+        }
+      ]
     }
   },
   "expected_failure_set": [
-    "missing_profile",
-    "unknown_field"
+    "root_missing_profile",
+    "root_unknown_field",
+    "profile_enum",
+    "claim_missing_claim_key",
+    "claim_unknown_field",
+    "evidence_kind_enum",
+    "binding_missing_key",
+    "binding_unknown_field",
+    "locator_missing_nested",
+    "locator_unknown_nested",
+    "locator_cross_union",
+    "locator_pattern",
+    "locator_minimum",
+    "binding_locator_constraint",
+    "relationship_missing_nested",
+    "relationship_unknown_nested",
+    "relationship_enum",
+    "relationship_minimum"
   ]
 }

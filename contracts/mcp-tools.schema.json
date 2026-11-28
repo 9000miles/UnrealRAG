@@ -212,10 +212,12 @@
                               "type": "string"
                             },
                             "line_start": {
-                              "type": "integer"
+                              "type": "integer",
+                              "minimum": 1
                             },
                             "line_end": {
-                              "type": "integer"
+                              "type": "integer",
+                              "minimum": 1
                             },
                             "content_sha256": {
                               "type": "string",
@@ -354,6 +356,35 @@
                     "evidence_kind",
                     "locator_selector",
                     "canonical_value"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {"evidence_kind": {"const": "text"}},
+                        "required": ["evidence_kind"]
+                      },
+                      "then": {
+                        "properties": {"locator_selector": {"type": "object", "properties": {"locator_kind": {"const": "text"}}}}
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {"evidence_kind": {"const": "asset"}},
+                        "required": ["evidence_kind"]
+                      },
+                      "then": {
+                        "properties": {"locator_selector": {"type": "object", "properties": {"locator_kind": {"const": "asset"}}}}
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {"evidence_kind": {"const": "relationship_path"}},
+                        "required": ["evidence_kind"]
+                      },
+                      "then": {
+                        "properties": {"locator_selector": {"type": "object", "properties": {"locator_kind": {"const": "relationship_path"}}}}
+                      }
+                    }
                   ]
                 }
               },
@@ -374,18 +405,22 @@
                       "items": {
                         "enum": [
                           "calls",
+                          "called_by",
                           "inherits",
-                          "implements",
+                          "overrides",
+                          "declared_in",
+                          "implemented_in",
                           "references",
                           "depends_on",
-                          "contains"
+                          "referenced_by"
                         ]
                       },
                       "minItems": 1,
                       "uniqueItems": true
                     },
                     "max_hops": {
-                      "type": "integer"
+                      "type": "integer",
+                      "minimum": 1
                     }
                   },
                   "required": [

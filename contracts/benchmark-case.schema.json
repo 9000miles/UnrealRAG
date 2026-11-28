@@ -250,11 +250,14 @@
                       "items": {
                         "enum": [
                           "calls",
+                          "called_by",
                           "inherits",
-                          "implements",
+                          "overrides",
+                          "declared_in",
+                          "implemented_in",
                           "references",
                           "depends_on",
-                          "contains"
+                          "referenced_by"
                         ]
                       },
                       "minItems": 1,
@@ -336,7 +339,17 @@
           "allowed_relation_types": {
             "type": "array",
             "items": {
-              "type": "string"
+              "enum": [
+                "calls",
+                "called_by",
+                "inherits",
+                "overrides",
+                "declared_in",
+                "implemented_in",
+                "references",
+                "depends_on",
+                "referenced_by"
+              ]
             },
             "minItems": 1,
             "uniqueItems": true
@@ -357,6 +370,10 @@
             },
             "minItems": 1,
             "uniqueItems": true
+          },
+          "relationship_contract_id": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -365,10 +382,18 @@
           "end_endpoint_key",
           "allowed_relation_types",
           "max_hops",
+          "relationship_contract_id",
           "path_id",
           "edge_ids"
         ]
       }
+    },
+    "expected_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExpectedEvidence"
+      },
+      "minItems": 1
     }
   },
   "required": [
@@ -377,6 +402,643 @@
     "query",
     "evidence_requirements",
     "expected_claims",
+    "expected_evidence",
     "expected_relationship_paths"
-  ]
+  ],
+  "$defs": {
+    "RelationshipEndpoint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint_kind": {
+              "const": "text_symbol"
+            },
+            "source_identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "canonical_locator": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "relative_path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "line_start": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "line_end": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "relative_path",
+                "line_start",
+                "line_end"
+              ]
+            },
+            "semantic_identity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "qualified_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signature": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "language",
+                "qualified_name",
+                "signature"
+              ]
+            }
+          },
+          "required": [
+            "endpoint_kind",
+            "source_identity",
+            "canonical_locator",
+            "semantic_identity"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint_kind": {
+              "const": "asset"
+            },
+            "source_identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "canonical_locator": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "asset_type": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "object_path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "semantic_section": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "asset_type",
+                "object_path",
+                "semantic_section"
+              ]
+            },
+            "semantic_identity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "asset_identity": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "asset_identity"
+              ]
+            }
+          },
+          "required": [
+            "endpoint_kind",
+            "source_identity",
+            "canonical_locator",
+            "semantic_identity"
+          ]
+        }
+      ]
+    },
+    "SourceLocation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "location_kind": {
+              "const": "text"
+            },
+            "source_identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "relative_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "line_start": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "line_end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "parser_contract_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "content_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "location_kind",
+            "source_identity",
+            "relative_path",
+            "line_start",
+            "line_end",
+            "parser_contract_id",
+            "content_sha256"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "location_kind": {
+              "const": "asset"
+            },
+            "source_identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "asset_identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "object_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "semantic_section": {
+              "type": "string",
+              "minLength": 1
+            },
+            "asset_export_contract_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capability_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "snapshot_proof_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "location_kind",
+            "source_identity",
+            "asset_identity",
+            "object_path",
+            "semantic_section",
+            "asset_export_contract_id",
+            "capability_id",
+            "source_digest",
+            "snapshot_proof_sha256"
+          ]
+        }
+      ]
+    },
+    "RelationshipEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edge_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation_type": {
+          "enum": [
+            "calls",
+            "called_by",
+            "inherits",
+            "overrides",
+            "declared_in",
+            "implemented_in",
+            "references",
+            "depends_on",
+            "referenced_by"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "derived_reverse"
+          ]
+        },
+        "source_endpoint": {
+          "$ref": "#/$defs/RelationshipEndpoint"
+        },
+        "target_endpoint": {
+          "$ref": "#/$defs/RelationshipEndpoint"
+        },
+        "source_endpoint_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_endpoint_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_location": {
+          "$ref": "#/$defs/SourceLocation"
+        },
+        "generation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_engine_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parser_contract_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_export_contract_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "derived_from_edge_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "edge_id",
+        "relation_type",
+        "direction",
+        "source_endpoint",
+        "target_endpoint",
+        "source_endpoint_key",
+        "target_endpoint_key",
+        "source_location",
+        "generation_id",
+        "source_identity",
+        "raw_engine_identity"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "direction": {
+                "const": "forward"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "derived_from_edge_id"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "direction": {
+                "const": "derived_reverse"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "derived_from_edge_id"
+            ]
+          }
+        }
+      ]
+    },
+    "RelationshipPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relationship_contract_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_endpoint_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end_endpoint_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/RelationshipEdge"
+          }
+        },
+        "hop_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_engine_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path_id",
+        "relationship_contract_id",
+        "start_endpoint_key",
+        "end_endpoint_key",
+        "edges",
+        "hop_count",
+        "generation_id",
+        "source_identity",
+        "raw_engine_identity"
+      ]
+    },
+    "EvidenceLocator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "locator_kind": {
+              "const": "text"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "relative_path": {
+              "type": "string"
+            },
+            "line_start": {
+              "type": "integer"
+            },
+            "line_end": {
+              "type": "integer"
+            },
+            "content_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "locator_kind",
+            "relative_path",
+            "line_start",
+            "line_end",
+            "content_sha256"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "locator_kind": {
+              "const": "asset"
+            },
+            "asset_identity": {
+              "type": "string"
+            },
+            "object_path": {
+              "type": "string"
+            },
+            "semantic_section": {
+              "type": "string"
+            },
+            "asset_export_contract_id": {
+              "type": "string"
+            },
+            "source_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "asset_completeness": {
+              "enum": [
+                "complete",
+                "partial",
+                "unsupported"
+              ]
+            },
+            "asset_snapshot_proof_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "locator_kind",
+            "asset_identity",
+            "object_path",
+            "semantic_section",
+            "asset_export_contract_id",
+            "source_digest",
+            "asset_completeness",
+            "asset_snapshot_proof_sha256"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "locator_kind": {
+              "const": "relationship_path"
+            },
+            "path_id": {
+              "type": "string"
+            },
+            "edge_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "start_endpoint_key": {
+              "type": "string"
+            },
+            "end_endpoint_key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "locator_kind",
+            "path_id",
+            "edge_ids",
+            "start_endpoint_key",
+            "end_endpoint_key"
+          ]
+        }
+      ]
+    },
+    "ExpectedEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_kind": {
+          "enum": [
+            "text",
+            "asset",
+            "relationship_path"
+          ]
+        },
+        "source": {
+          "enum": [
+            "project",
+            "project_asset",
+            "engine_source",
+            "official_docs"
+          ]
+        },
+        "source_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_engine_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "freshness": {
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "claim_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_value_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "locator": {
+          "$ref": "#/$defs/EvidenceLocator"
+        },
+        "relationship_path": {
+          "$ref": "#/$defs/RelationshipPath"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "evidence_kind",
+        "source",
+        "source_identity",
+        "raw_engine_identity",
+        "generation_id",
+        "contract_ids",
+        "freshness",
+        "claim_key",
+        "binding_key",
+        "canonical_value_sha256",
+        "locator"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evidence_kind": {
+                "const": "relationship_path"
+              }
+            },
+            "required": [
+              "evidence_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "relationship_path"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "relationship_path"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
 }

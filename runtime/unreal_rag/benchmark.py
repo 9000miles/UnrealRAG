@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from .contracts.validation import ContractValidationError, validate_json_schema
+from .relationship import path_identity, validate_relationship_locator
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,13 +39,24 @@ def _validate_semantics(value: dict[str, Any]) -> None:
     if len(claims_by_key) != len(claims):
         raise BenchmarkCaseError("claim_key values must be unique")
 
-    for expected in cast(list[dict[str, Any]], value["expected_claims"]):
+    expected_claims = cast(list[dict[str, Any]], value["expected_claims"])
+    for expected in expected_claims:
         if str(expected["claim_key"]) not in claims_by_key:
             raise BenchmarkCaseError("expected claim references a nonexistent claim")
+    if [str(item["claim_key"]) for item in expected_claims] != sorted(
+        (str(item["claim_key"]) for item in expected_claims), key=lambda item: item.encode("utf-8")
+    ):
+        raise BenchmarkCaseError("expected claims must use canonical claim_key ordering")
 
     declared_paths: dict[str, tuple[str, tuple[str, ...]]] = {}
+    bindings_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     for claim_key, claim in claims_by_key.items():
         for binding in cast(list[dict[str, Any]], claim["evidence_bindings"]):
+            binding_key = str(binding["binding_key"])
+            owner = (claim_key, binding_key)
+            if owner in bindings_by_key:
+                raise BenchmarkCaseError("binding_key values must be unique within a claim")
+            bindings_by_key[owner] = binding
             selector = cast(dict[str, Any], binding["locator_selector"])
             locator_kind = selector.get("locator_kind")
             if binding.get("evidence_kind") != locator_kind:
@@ -57,7 +69,14 @@ def _validate_semantics(value: dict[str, Any]) -> None:
                 declared_paths[path_id] = (claim_key, edge_ids)
 
     seen_expected: set[str] = set()
-    for expected in cast(list[dict[str, Any]], value["expected_relationship_paths"]):
+    expected_paths = cast(list[dict[str, Any]], value["expected_relationship_paths"])
+    canonical_path_order = sorted(
+        expected_paths,
+        key=lambda item: (len(cast(list[object], item["edge_ids"])), tuple(str(edge).encode("utf-8") for edge in cast(list[object], item["edge_ids"]))),
+    )
+    if expected_paths != canonical_path_order:
+        raise BenchmarkCaseError("expected relationship paths must use canonical ordering")
+    for expected in expected_paths:
         claim_key = str(expected["claim_key"])
         if claim_key not in claims_by_key:
             raise BenchmarkCaseError("relationship path references a nonexistent claim")
@@ -66,6 +85,9 @@ def _validate_semantics(value: dict[str, Any]) -> None:
             raise BenchmarkCaseError("expected relationship path_id must be unique")
         seen_expected.add(path_id)
         edge_ids = _edge_ids(expected.get("edge_ids"))
+        expected_identity = path_identity(str(expected["relationship_contract_id"]), edge_ids)
+        if path_id != expected_identity:
+            raise BenchmarkCaseError("expected relationship path_id identity mismatch")
         declared = declared_paths.get(path_id)
         if declared is None:
             raise BenchmarkCaseError("expected relationship path was not declared")
@@ -74,6 +96,43 @@ def _validate_semantics(value: dict[str, Any]) -> None:
 
     if set(declared_paths) != seen_expected:
         raise BenchmarkCaseError("every declared relationship path must have one expectation")
+
+    evidence = cast(list[dict[str, Any]], value["expected_evidence"])
+    evidence_keys: list[tuple[bytes, bytes, bytes]] = []
+    seen_evidence: set[str] = set()
+    for item in evidence:
+        claim_key = str(item["claim_key"])
+        binding_key = str(item["binding_key"])
+        matched_binding = bindings_by_key.get((claim_key, binding_key))
+        if matched_binding is None:
+            raise BenchmarkCaseError("expected evidence references a nonexistent claim binding")
+        if item.get("evidence_kind") != matched_binding.get("evidence_kind"):
+            raise BenchmarkCaseError("expected evidence kind does not match its binding")
+        evidence_id = str(item["evidence_id"])
+        if evidence_id in seen_evidence:
+            raise BenchmarkCaseError("expected evidence_id must be unique")
+        seen_evidence.add(evidence_id)
+        locator = cast(dict[str, Any], item["locator"])
+        if item.get("evidence_kind") == "relationship_path":
+            embedded = item.get("relationship_path")
+            if not isinstance(embedded, dict):
+                raise BenchmarkCaseError("relationship expected evidence requires an embedded path")
+            try:
+                validate_relationship_locator(locator, cast(dict[str, object], embedded))
+            except (TypeError, ValueError) as error:
+                raise BenchmarkCaseError(str(error)) from error
+            declared = declared_paths.get(str(locator["path_id"]))
+            if declared != (claim_key, _edge_ids(locator.get("edge_ids"))):
+                raise BenchmarkCaseError("expected evidence relationship path ownership mismatch")
+        evidence_keys.append((claim_key.encode("utf-8"), str(item["evidence_kind"]).encode("utf-8"), _canonical_bytes(locator)))
+    if evidence_keys != sorted(evidence_keys) or len(evidence_keys) != len(set(evidence_keys)):
+        raise BenchmarkCaseError("expected evidence must be canonically sorted and unique")
+
+
+def _canonical_bytes(value: object) -> bytes:
+    from .contracts.canonical import canonical_json_bytes
+
+    return canonical_json_bytes(value)
 
 
 def _edge_ids(value: object) -> tuple[str, ...]:

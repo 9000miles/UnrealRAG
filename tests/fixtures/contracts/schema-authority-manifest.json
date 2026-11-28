@@ -1,0 +1,4787 @@
+{
+  "constraints": {
+    "asset-export.schema.json#/$defs/AssetDocument/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "asset-export.schema.json#/$defs/AssetDocument/properties/semantic_sections": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "asset-export.schema.json#/$defs/AssetDocument/properties/snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "asset-export.schema.json#/$defs/AssetDocument/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "asset-export.schema.json#/$defs/AssetSnapshotProof/properties/documents_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "asset-export.schema.json#/$defs/AssetTypeRequirement/properties/required_capability_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "asset-export.schema.json#/$defs/CapabilityDescriptor/properties/asset_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "asset-export.schema.json#/$defs/CapabilityInventory/properties/asset_type_requirements": {
+      "minItems": 1
+    },
+    "asset-export.schema.json#/$defs/CapabilityInventory/properties/capabilities": {
+      "minItems": 1
+    },
+    "asset-export.schema.json#/$defs/CapabilityInventory/properties/schema_version": {
+      "const": 1
+    },
+    "asset-export.schema.json#/$defs/Guarantees/properties/dependency_consistency": {
+      "enum": [
+        "same_snapshot"
+      ]
+    },
+    "asset-export.schema.json#/$defs/Guarantees/properties/ordering": {
+      "enum": [
+        "stable_unique_key_asc"
+      ]
+    },
+    "asset-export.schema.json#/$defs/Guarantees/properties/pagination": {
+      "enum": [
+        "snapshot_cursor_count_digest"
+      ]
+    },
+    "asset-export.schema.json#/$defs/Guarantees/properties/snapshot": {
+      "enum": [
+        "editor_session_project"
+      ]
+    },
+    "asset-export.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/0/properties/locator_kind": {
+      "const": "text"
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/asset_completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/asset_snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/locator_kind": {
+      "const": "asset"
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/2/properties/edge_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/2/properties/locator_kind": {
+      "const": "relationship_path"
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/allOf/0/if/properties/evidence_kind": {
+      "const": "relationship_path"
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/binding_key": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/canonical_value_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/claim_key": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/contract_ids/items": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/evidence_id": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/evidence_kind": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/generation_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/raw_engine_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/source": {
+      "enum": [
+        "project",
+        "project_asset",
+        "engine_source",
+        "official_docs"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/allOf/0/if/properties/direction": {
+      "const": "forward"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/allOf/1/if/properties/direction": {
+      "const": "derived_reverse"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/asset_export_contract_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/capability_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/derived_from_edge_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/direction": {
+      "enum": [
+        "forward",
+        "derived_reverse"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/edge_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/generation_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/parser_contract_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/raw_engine_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/relation_type": {
+      "enum": [
+        "calls",
+        "called_by",
+        "inherits",
+        "overrides",
+        "declared_in",
+        "implemented_in",
+        "references",
+        "depends_on",
+        "referenced_by"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/source_endpoint_key": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge/properties/target_endpoint_key": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator/properties/line_end": {
+      "minimum": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator/properties/line_start": {
+      "minimum": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator/properties/relative_path": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/endpoint_kind": {
+      "const": "text_symbol"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/semantic_identity/properties/language": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/semantic_identity/properties/qualified_name": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator/properties/asset_type": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator/properties/object_path": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator/properties/semantic_section": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/endpoint_kind": {
+      "const": "asset"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/semantic_identity/properties/asset_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/edges": {
+      "minItems": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/end_endpoint_key": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/generation_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/hop_count": {
+      "minimum": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/path_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/raw_engine_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/relationship_contract_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath/properties/start_endpoint_key": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/line_end": {
+      "minimum": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/line_start": {
+      "minimum": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/location_kind": {
+      "const": "text"
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/parser_contract_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/relative_path": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/asset_export_contract_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/asset_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/capability_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/location_kind": {
+      "const": "asset"
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/object_path": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/semantic_section": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1/properties/source_identity": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims": {
+      "minItems": 1
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/evidence_kind": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/locator_kind": {
+      "const": "text"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/asset_completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/asset_snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/locator_kind": {
+      "const": "asset"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/edge_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/locator_kind": {
+      "const": "relationship_path"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_evidence_kinds": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_evidence_kinds/items": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types/items": {
+      "enum": [
+        "calls",
+        "called_by",
+        "inherits",
+        "overrides",
+        "declared_in",
+        "implemented_in",
+        "references",
+        "depends_on",
+        "referenced_by"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/profile": {
+      "enum": [
+        "discovery",
+        "claim_support"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/expected_claims": {
+      "minItems": 1
+    },
+    "benchmark-case.schema.json#/properties/expected_claims/items/properties/canonical_values": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/expected_evidence": {
+      "minItems": 1
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/allowed_relation_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/allowed_relation_types/items": {
+      "enum": [
+        "calls",
+        "called_by",
+        "inherits",
+        "overrides",
+        "declared_in",
+        "implemented_in",
+        "references",
+        "depends_on",
+        "referenced_by"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/edge_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/edge_ids/items": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/max_hops": {
+      "minimum": 1
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/path_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items/properties/relationship_contract_id": {
+      "minLength": 1
+    },
+    "benchmark-case.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "center-catalog.schema.json#/properties/catalog_generation": {
+      "minLength": 1
+    },
+    "center-catalog.schema.json#/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-catalog.schema.json#/properties/contract_ids/items": {
+      "minLength": 1
+    },
+    "center-catalog.schema.json#/properties/indexes": {
+      "uniqueItems": true
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/contract_ids/items": {
+      "minLength": 1
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/generation_id": {
+      "minLength": 1
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/manifest_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/raw_engine_identity": {
+      "minLength": 1
+    },
+    "center-catalog.schema.json#/properties/indexes/items/properties/storage_key": {
+      "minLength": 1
+    },
+    "center-catalog.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "center-search.schema.json#/allOf/0/if/properties/mode": {
+      "enum": [
+        "hybrid",
+        "lexical",
+        "symbol"
+      ]
+    },
+    "center-search.schema.json#/allOf/1/if/properties/mode": {
+      "enum": [
+        "hybrid",
+        "dense"
+      ]
+    },
+    "center-search.schema.json#/allOf/2/if/properties/mode": {
+      "const": "symbol"
+    },
+    "center-search.schema.json#/properties/embedding_contract_id": {
+      "minLength": 1
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims": {
+      "minItems": 1
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/evidence_kind": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/locator_kind": {
+      "const": "text"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/asset_completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/asset_snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/locator_kind": {
+      "const": "asset"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/edge_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/locator_kind": {
+      "const": "relationship_path"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_evidence_kinds": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_evidence_kinds/items": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types/items": {
+      "enum": [
+        "calls",
+        "inherits",
+        "implements",
+        "references",
+        "depends_on",
+        "contains"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/profile": {
+      "enum": [
+        "discovery",
+        "claim_support"
+      ]
+    },
+    "center-search.schema.json#/properties/filters/properties/asset_type/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/filters/properties/doc_locale/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/filters/properties/language/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/filters/properties/result_type/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/filters/properties/source_kind/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/filters/properties/symbol_kind/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "center-search.schema.json#/properties/mode": {
+      "enum": [
+        "hybrid",
+        "lexical",
+        "dense",
+        "symbol"
+      ]
+    },
+    "center-search.schema.json#/properties/query_vector": {
+      "minItems": 1
+    },
+    "center-search.schema.json#/properties/retrieval_contract_id": {
+      "minLength": 1
+    },
+    "center-search.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "common-envelope.schema.json#/oneOf/0/properties/ok": {
+      "const": true
+    },
+    "common-envelope.schema.json#/oneOf/0/properties/schema_version": {
+      "const": 1
+    },
+    "common-envelope.schema.json#/oneOf/0/properties/trace_id": {
+      "minLength": 1
+    },
+    "common-envelope.schema.json#/oneOf/1/properties/error/properties/code": {
+      "minLength": 1
+    },
+    "common-envelope.schema.json#/oneOf/1/properties/ok": {
+      "const": false
+    },
+    "common-envelope.schema.json#/oneOf/1/properties/schema_version": {
+      "const": 1
+    },
+    "common-envelope.schema.json#/oneOf/1/properties/trace_id": {
+      "minLength": 1
+    },
+    "error.schema.json#/properties/error/oneOf/0/properties/code": {
+      "const": "INVALID_REQUEST"
+    },
+    "error.schema.json#/properties/error/oneOf/0/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/1/properties/code": {
+      "const": "UNSUPPORTED_SCHEMA_VERSION"
+    },
+    "error.schema.json#/properties/error/oneOf/1/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/10/properties/code": {
+      "const": "UE_MCP_CAPABILITY_MISSING"
+    },
+    "error.schema.json#/properties/error/oneOf/10/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/11/properties/code": {
+      "const": "ASSET_EXPORT_PARTIAL"
+    },
+    "error.schema.json#/properties/error/oneOf/11/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/12/properties/code": {
+      "const": "ASSET_TYPE_UNSUPPORTED"
+    },
+    "error.schema.json#/properties/error/oneOf/12/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/13/properties/code": {
+      "const": "ASSET_SCOPE_DISABLED"
+    },
+    "error.schema.json#/properties/error/oneOf/13/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/14/properties/code": {
+      "const": "EDITOR_UNSAVED_CHANGES"
+    },
+    "error.schema.json#/properties/error/oneOf/14/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/15/properties/code": {
+      "const": "PROJECT_CONFIG_MISSING"
+    },
+    "error.schema.json#/properties/error/oneOf/15/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/16/properties/code": {
+      "const": "PROJECT_CONFIG_INVALID"
+    },
+    "error.schema.json#/properties/error/oneOf/16/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/17/properties/code": {
+      "const": "CONFIG_RECEIPT_STALE"
+    },
+    "error.schema.json#/properties/error/oneOf/17/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/18/properties/code": {
+      "const": "PREVIEW_STALE"
+    },
+    "error.schema.json#/properties/error/oneOf/18/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/19/properties/code": {
+      "const": "PROJECT_INDEX_MISSING"
+    },
+    "error.schema.json#/properties/error/oneOf/19/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/2/properties/code": {
+      "const": "PROJECT_NOT_FOUND"
+    },
+    "error.schema.json#/properties/error/oneOf/2/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/20/properties/code": {
+      "const": "PROJECT_INDEX_INCOMPATIBLE"
+    },
+    "error.schema.json#/properties/error/oneOf/20/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/21/properties/code": {
+      "const": "PROJECT_OWNER_BUSY"
+    },
+    "error.schema.json#/properties/error/oneOf/21/properties/retryable": {
+      "const": true
+    },
+    "error.schema.json#/properties/error/oneOf/22/properties/code": {
+      "const": "PROJECT_OWNER_RECOVERY_REQUIRED"
+    },
+    "error.schema.json#/properties/error/oneOf/22/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/23/properties/code": {
+      "const": "PROJECT_TASK_CONFLICT"
+    },
+    "error.schema.json#/properties/error/oneOf/23/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/24/properties/code": {
+      "const": "TASK_NOT_FOUND"
+    },
+    "error.schema.json#/properties/error/oneOf/24/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/25/properties/code": {
+      "const": "TASK_CANCEL_TOO_LATE"
+    },
+    "error.schema.json#/properties/error/oneOf/25/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/26/properties/code": {
+      "const": "ENGINE_INDEX_NOT_FOUND"
+    },
+    "error.schema.json#/properties/error/oneOf/26/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/27/properties/code": {
+      "const": "ENGINE_IDENTITY_CORRUPT"
+    },
+    "error.schema.json#/properties/error/oneOf/27/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/28/properties/code": {
+      "const": "ENGINE_CONTRACT_MISMATCH"
+    },
+    "error.schema.json#/properties/error/oneOf/28/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/29/properties/code": {
+      "const": "CENTER_UNAVAILABLE"
+    },
+    "error.schema.json#/properties/error/oneOf/29/properties/retryable": {
+      "const": true
+    },
+    "error.schema.json#/properties/error/oneOf/3/properties/code": {
+      "const": "PROJECT_AMBIGUOUS"
+    },
+    "error.schema.json#/properties/error/oneOf/3/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/30/properties/code": {
+      "const": "CENTER_TIMEOUT"
+    },
+    "error.schema.json#/properties/error/oneOf/30/properties/retryable": {
+      "const": true
+    },
+    "error.schema.json#/properties/error/oneOf/31/properties/code": {
+      "const": "RESOURCE_LIMIT_EXCEEDED"
+    },
+    "error.schema.json#/properties/error/oneOf/31/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/32/properties/code": {
+      "const": "IDEMPOTENCY_KEY_CONFLICT"
+    },
+    "error.schema.json#/properties/error/oneOf/32/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/33/properties/code": {
+      "const": "RUNTIME_INDEX_INCOMPATIBLE"
+    },
+    "error.schema.json#/properties/error/oneOf/33/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/34/properties/code": {
+      "const": "INTERNAL_ERROR"
+    },
+    "error.schema.json#/properties/error/oneOf/34/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/4/properties/code": {
+      "const": "UPROJECT_INVALID"
+    },
+    "error.schema.json#/properties/error/oneOf/4/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/5/properties/code": {
+      "const": "ENGINE_IDENTITY_MISSING"
+    },
+    "error.schema.json#/properties/error/oneOf/5/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/6/properties/code": {
+      "const": "ENGINE_IDENTITY_INVALID"
+    },
+    "error.schema.json#/properties/error/oneOf/6/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/7/properties/code": {
+      "const": "ENGINE_IDENTITY_CHANGED"
+    },
+    "error.schema.json#/properties/error/oneOf/7/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/error/oneOf/8/properties/code": {
+      "const": "UE_MCP_UNAVAILABLE"
+    },
+    "error.schema.json#/properties/error/oneOf/8/properties/retryable": {
+      "const": true
+    },
+    "error.schema.json#/properties/error/oneOf/9/properties/code": {
+      "const": "UE_MCP_PROJECT_MISMATCH"
+    },
+    "error.schema.json#/properties/error/oneOf/9/properties/retryable": {
+      "const": false
+    },
+    "error.schema.json#/properties/ok": {
+      "const": false
+    },
+    "error.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "index-task.schema.json#/allOf/0/if/properties/status": {
+      "const": "activating"
+    },
+    "index-task.schema.json#/properties/activation_state": {
+      "enum": [
+        "sealed",
+        "storage_closed",
+        "pointer_prepared",
+        "pointer_replaced",
+        "pointer_reread_verified",
+        "journal_completed"
+      ]
+    },
+    "index-task.schema.json#/properties/assets/properties/participation": {
+      "enum": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ]
+    },
+    "index-task.schema.json#/properties/phase": {
+      "enum": [
+        "queued",
+        "inventory",
+        "indexing_text",
+        "exporting_assets",
+        "indexing_assets",
+        "validating",
+        "activating",
+        "cancelling",
+        "completed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "index-task.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "index-task.schema.json#/properties/scope": {
+      "enum": [
+        "all",
+        "text",
+        "assets"
+      ]
+    },
+    "index-task.schema.json#/properties/status": {
+      "enum": [
+        "queued",
+        "running",
+        "validating",
+        "activating",
+        "cancel_requested",
+        "completed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "index-task.schema.json#/properties/task_type": {
+      "enum": [
+        "index_build",
+        "index_reconcile"
+      ]
+    },
+    "index-task.schema.json#/properties/text/properties/participation": {
+      "enum": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ]
+    },
+    "mcp-tools.schema.json#/allOf/0/if/properties/mode": {
+      "enum": [
+        "hybrid",
+        "lexical",
+        "symbol"
+      ]
+    },
+    "mcp-tools.schema.json#/allOf/1/if/properties/mode": {
+      "enum": [
+        "hybrid",
+        "dense"
+      ]
+    },
+    "mcp-tools.schema.json#/allOf/2/if/properties/mode": {
+      "const": "symbol"
+    },
+    "mcp-tools.schema.json#/properties/embedding_contract_id": {
+      "minLength": 1
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims": {
+      "minItems": 1
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/0/if/properties/evidence_kind": {
+      "const": "text"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/0/then/properties/locator_selector/properties/locator_kind": {
+      "const": "text"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/1/if/properties/evidence_kind": {
+      "const": "asset"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/1/then/properties/locator_selector/properties/locator_kind": {
+      "const": "asset"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/2/if/properties/evidence_kind": {
+      "const": "relationship_path"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/2/then/properties/locator_selector/properties/locator_kind": {
+      "const": "relationship_path"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/evidence_kind": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/line_end": {
+      "minimum": 1
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/line_start": {
+      "minimum": 1
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0/properties/locator_kind": {
+      "const": "text"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/asset_completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/asset_snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/locator_kind": {
+      "const": "asset"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/edge_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2/properties/locator_kind": {
+      "const": "relationship_path"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_evidence_kinds": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_evidence_kinds/items": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types/items": {
+      "enum": [
+        "calls",
+        "called_by",
+        "inherits",
+        "overrides",
+        "declared_in",
+        "implemented_in",
+        "references",
+        "depends_on",
+        "referenced_by"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items/properties/max_hops": {
+      "minimum": 1
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/profile": {
+      "enum": [
+        "discovery",
+        "claim_support"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/asset_type/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/doc_locale/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/language/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/result_type/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/source_kind/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/symbol_kind/oneOf/1": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "mcp-tools.schema.json#/properties/mode": {
+      "enum": [
+        "hybrid",
+        "lexical",
+        "dense",
+        "symbol"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/query_vector": {
+      "minItems": 1
+    },
+    "mcp-tools.schema.json#/properties/retrieval_contract_id": {
+      "minLength": 1
+    },
+    "mcp-tools.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "preview-receipt.schema.json#/allOf/0/if/properties/scope": {
+      "const": "all"
+    },
+    "preview-receipt.schema.json#/allOf/0/then/properties/assets/properties/participation": {
+      "const": "rebuild"
+    },
+    "preview-receipt.schema.json#/allOf/0/then/properties/text/properties/participation": {
+      "const": "rebuild"
+    },
+    "preview-receipt.schema.json#/allOf/1/if/properties/scope": {
+      "const": "text"
+    },
+    "preview-receipt.schema.json#/allOf/1/then/properties/assets/properties/participation": {
+      "enum": [
+        "carry_forward",
+        "canonical_empty"
+      ]
+    },
+    "preview-receipt.schema.json#/allOf/1/then/properties/text/properties/participation": {
+      "const": "rebuild"
+    },
+    "preview-receipt.schema.json#/allOf/2/if/properties/scope": {
+      "const": "assets"
+    },
+    "preview-receipt.schema.json#/allOf/2/then/properties/assets/properties/participation": {
+      "const": "rebuild"
+    },
+    "preview-receipt.schema.json#/allOf/2/then/properties/text/properties/participation": {
+      "enum": [
+        "carry_forward",
+        "canonical_empty"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/assets/properties/completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/assets/properties/component_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "preview-receipt.schema.json#/properties/assets/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "preview-receipt.schema.json#/properties/assets/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/assets/properties/participation": {
+      "enum": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/config_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "preview-receipt.schema.json#/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "preview-receipt.schema.json#/properties/excluded/properties/reason_codes": {
+      "uniqueItems": true
+    },
+    "preview-receipt.schema.json#/properties/inventory_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "preview-receipt.schema.json#/properties/mode": {
+      "enum": [
+        "initial",
+        "reconcile",
+        "rebuild"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "preview-receipt.schema.json#/properties/scope": {
+      "enum": [
+        "all",
+        "text",
+        "assets"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/text/properties/completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/text/properties/component_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "preview-receipt.schema.json#/properties/text/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "preview-receipt.schema.json#/properties/text/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/text/properties/participation": {
+      "enum": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ]
+    },
+    "project-config.schema.json#/properties/asset_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "project-config.schema.json#/properties/profile": {
+      "enum": [
+        "default",
+        "strict"
+      ]
+    },
+    "project-config.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "release-manifest.schema.json#/properties/artifacts": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/artifact_id": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/backends": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/backends/items": {
+      "enum": [
+        "cpu",
+        "cuda"
+      ]
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/bytes": {
+      "minimum": 1
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/contract_ids/items": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/kind": {
+      "enum": [
+        "runtime",
+        "model",
+        "tokenizer"
+      ]
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/minimum_disk_bytes": {
+      "minimum": 1
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/platform": {
+      "const": "windows-x64"
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/revision": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/url": {
+      "pattern": "^https://"
+    },
+    "release-manifest.schema.json#/properties/artifacts/items/properties/version": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/channel": {
+      "enum": [
+        "stable",
+        "beta",
+        "nightly"
+      ]
+    },
+    "release-manifest.schema.json#/properties/cli_compatibility": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "release-manifest.schema.json#/properties/contract_ids/items": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/manifest_schema": {
+      "const": "unreal-rag-release-v1"
+    },
+    "release-manifest.schema.json#/properties/python_compatibility": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/runtime_version": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "release-manifest.schema.json#/properties/sequence": {
+      "minimum": 1
+    },
+    "release-manifest.schema.json#/properties/signature": {
+      "minLength": 1
+    },
+    "release-manifest.schema.json#/properties/signing_key_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims": {
+      "minItems": 1
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/evidence_bindings/items/properties/canonical_value_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/evidence_bindings/items/properties/evidence_kind": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/required_evidence_kinds": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/required_evidence_kinds/items": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/required_relationship_paths/items/properties/allowed_relation_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/profile": {
+      "enum": [
+        "discovery",
+        "claim_support"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/source_identities": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceAssessment/properties/evidence_status": {
+      "enum": [
+        "sufficient",
+        "partial",
+        "insufficient",
+        "conflicting"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceAssessment/properties/reason_codes": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceAssessment/properties/reason_codes/items": {
+      "enum": [
+        "EVIDENCE_REQUIREMENTS_INVALID",
+        "ENGINE_IDENTITY_MISMATCH",
+        "SOURCE_IDENTITY_MISMATCH",
+        "GENERATION_MISMATCH",
+        "CONTRACT_MISMATCH",
+        "CONTENT_DIGEST_MISMATCH",
+        "TEXT_NOT_FRESH",
+        "ASSET_NOT_FRESH",
+        "ASSET_NOT_COMPLETE",
+        "RELATIONSHIP_PATH_INCOMPLETE",
+        "REQUIRED_CLAIM_MISSING",
+        "REQUIRED_EVIDENCE_MISSING",
+        "NO_VALID_EVIDENCE",
+        "VALID_EVIDENCE_CONFLICT",
+        "EVIDENCE_PARTIAL",
+        "EVIDENCE_INSUFFICIENT",
+        "EVIDENCE_SUFFICIENT"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceConflict/properties/groups": {
+      "minItems": 2
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceConflict/properties/reason_code": {
+      "const": "VALID_EVIDENCE_CONFLICT"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceGroup/properties/canonical_value_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceGroup/properties/evidence_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceGroup/properties/required_evidence_kinds": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceGroup/properties/required_evidence_kinds/items": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem/properties/canonical_value_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem/properties/evidence_id": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem/properties/evidence_kind": {
+      "enum": [
+        "text",
+        "asset",
+        "relationship_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem/properties/source": {
+      "enum": [
+        "project",
+        "project_asset",
+        "engine_source",
+        "official_docs"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/0/properties/locator_kind": {
+      "const": "text"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/asset_completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/asset_snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/locator_kind": {
+      "const": "asset"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/2/properties/edge_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/2/properties/locator_kind": {
+      "const": "relationship_path"
+    },
+    "retrieval-result.schema.json#/$defs/ExcludedEvidence/properties/evidence_id": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/ExcludedEvidence/properties/reason_codes": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/ExcludedEvidence/properties/reason_codes/items": {
+      "enum": [
+        "EVIDENCE_REQUIREMENTS_INVALID",
+        "ENGINE_IDENTITY_MISMATCH",
+        "SOURCE_IDENTITY_MISMATCH",
+        "GENERATION_MISMATCH",
+        "CONTRACT_MISMATCH",
+        "CONTENT_DIGEST_MISMATCH",
+        "TEXT_NOT_FRESH",
+        "ASSET_NOT_FRESH",
+        "ASSET_NOT_COMPLETE",
+        "RELATIONSHIP_PATH_INCOMPLETE",
+        "REQUIRED_CLAIM_MISSING",
+        "REQUIRED_EVIDENCE_MISSING",
+        "NO_VALID_EVIDENCE",
+        "VALID_EVIDENCE_CONFLICT",
+        "EVIDENCE_PARTIAL",
+        "EVIDENCE_INSUFFICIENT",
+        "EVIDENCE_SUFFICIENT"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/allOf/0/if/properties/direction": {
+      "const": "forward"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/allOf/1/if/properties/direction": {
+      "const": "derived_reverse"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/asset_export_contract_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/capability_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/derived_from_edge_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/direction": {
+      "enum": [
+        "forward",
+        "derived_reverse"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/edge_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/generation_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/parser_contract_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/raw_engine_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/relation_type": {
+      "enum": [
+        "calls",
+        "called_by",
+        "inherits",
+        "overrides",
+        "declared_in",
+        "implemented_in",
+        "references",
+        "depends_on",
+        "referenced_by"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/source_endpoint_key": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/source_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge/properties/target_endpoint_key": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator/properties/line_end": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator/properties/line_start": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator/properties/relative_path": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/endpoint_kind": {
+      "const": "text_symbol"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/semantic_identity/properties/language": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/semantic_identity/properties/qualified_name": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/source_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator/properties/asset_type": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator/properties/object_path": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator/properties/semantic_section": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/endpoint_kind": {
+      "const": "asset"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/semantic_identity/properties/asset_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/source_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/edges": {
+      "minItems": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/end_endpoint_key": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/generation_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/hop_count": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/path_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/raw_engine_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/relationship_contract_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/source_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath/properties/start_endpoint_key": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/RequiredRelationshipPath/properties/allowed_relation_types": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/0/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/0/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/0/properties/result_type": {
+      "const": "code"
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/0/properties/source": {
+      "enum": [
+        "project",
+        "engine_source"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/definition_location/properties/column": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/definition_location/properties/line": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/definition_location/properties/relative_path": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/result_type": {
+      "const": "symbol"
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/source": {
+      "enum": [
+        "project",
+        "engine_source"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/2/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/2/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/2/properties/result_type": {
+      "const": "documentation"
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/2/properties/source": {
+      "enum": [
+        "project",
+        "official_docs"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/3/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/3/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/3/properties/result_type": {
+      "const": "configuration"
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/3/properties/source": {
+      "enum": [
+        "project"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/4/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/4/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/4/properties/result_type": {
+      "const": "asset"
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/4/properties/source": {
+      "enum": [
+        "project_asset"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/content_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/line_end": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/line_start": {
+      "minimum": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/location_kind": {
+      "const": "text"
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/parser_contract_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/relative_path": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0/properties/source_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/asset_export_contract_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/asset_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/capability_id": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/location_kind": {
+      "const": "asset"
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/object_path": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/semantic_section": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/snapshot_proof_sha256": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/source_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1/properties/source_identity": {
+      "minLength": 1
+    },
+    "retrieval-result.schema.json#/properties/asset_completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "retrieval-result.schema.json#/properties/asset_freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/properties/asset_reason_codes": {
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/properties/contract_ids": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/properties/degraded_reasons": {
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/properties/evidence_requirements_digest": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval-result.schema.json#/properties/freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/properties/schema_version": {
+      "const": 1
+    },
+    "retrieval-result.schema.json#/properties/searched_sources": {
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "retrieval-result.schema.json#/properties/text_freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "retrieval-result.schema.json#/properties/text_reason_codes": {
+      "uniqueItems": true
+    }
+  },
+  "objects": {
+    "asset-export.schema.json#": {
+      "closed": true,
+      "properties": [
+        "capability_inventory",
+        "documents",
+        "schema_version",
+        "snapshot_proof"
+      ],
+      "required": [
+        "capability_inventory",
+        "documents",
+        "schema_version",
+        "snapshot_proof"
+      ]
+    },
+    "asset-export.schema.json#/$defs/AssetDocument": {
+      "closed": true,
+      "properties": [
+        "asset_identity",
+        "asset_type",
+        "class_path",
+        "contract_ids",
+        "object_path",
+        "semantic_sections",
+        "snapshot_proof_sha256",
+        "source_digest"
+      ],
+      "required": [
+        "asset_identity",
+        "asset_type",
+        "class_path",
+        "contract_ids",
+        "object_path",
+        "semantic_sections",
+        "snapshot_proof_sha256",
+        "source_digest"
+      ]
+    },
+    "asset-export.schema.json#/$defs/AssetSnapshotProof": {
+      "closed": true,
+      "properties": [
+        "completed_at",
+        "document_count",
+        "documents_sha256",
+        "project_identity",
+        "raw_engine_identity",
+        "snapshot_id",
+        "started_at"
+      ],
+      "required": [
+        "completed_at",
+        "document_count",
+        "documents_sha256",
+        "project_identity",
+        "raw_engine_identity",
+        "snapshot_id",
+        "started_at"
+      ]
+    },
+    "asset-export.schema.json#/$defs/AssetTypeRequirement": {
+      "closed": true,
+      "properties": [
+        "asset_type",
+        "required_capability_ids"
+      ],
+      "required": [
+        "asset_type",
+        "required_capability_ids"
+      ]
+    },
+    "asset-export.schema.json#/$defs/CapabilityDescriptor": {
+      "closed": true,
+      "properties": [
+        "asset_types",
+        "capability_id",
+        "version"
+      ],
+      "required": [
+        "asset_types",
+        "capability_id",
+        "version"
+      ]
+    },
+    "asset-export.schema.json#/$defs/CapabilityInventory": {
+      "closed": true,
+      "properties": [
+        "asset_type_requirements",
+        "capabilities",
+        "guarantees",
+        "raw_engine_identity",
+        "schema_version"
+      ],
+      "required": [
+        "asset_type_requirements",
+        "capabilities",
+        "guarantees",
+        "raw_engine_identity",
+        "schema_version"
+      ]
+    },
+    "asset-export.schema.json#/$defs/Guarantees": {
+      "closed": true,
+      "properties": [
+        "dependency_consistency",
+        "ordering",
+        "pagination",
+        "snapshot"
+      ],
+      "required": [
+        "dependency_consistency",
+        "ordering",
+        "pagination",
+        "snapshot"
+      ]
+    },
+    "benchmark-case.schema.json#": {
+      "closed": true,
+      "properties": [
+        "case_id",
+        "evidence_requirements",
+        "expected_claims",
+        "expected_evidence",
+        "expected_relationship_paths",
+        "query",
+        "schema_version"
+      ],
+      "required": [
+        "case_id",
+        "evidence_requirements",
+        "expected_claims",
+        "expected_evidence",
+        "expected_relationship_paths",
+        "query",
+        "schema_version"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "symbol"
+      ],
+      "required": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest"
+      ],
+      "required": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/EvidenceLocator/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "edge_ids",
+        "end_endpoint_key",
+        "locator_kind",
+        "path_id",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "edge_ids",
+        "end_endpoint_key",
+        "locator_kind",
+        "path_id",
+        "start_endpoint_key"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/ExpectedEvidence": {
+      "closed": true,
+      "properties": [
+        "binding_key",
+        "canonical_value_sha256",
+        "claim_key",
+        "contract_ids",
+        "evidence_id",
+        "evidence_kind",
+        "freshness",
+        "generation_id",
+        "locator",
+        "raw_engine_identity",
+        "relationship_path",
+        "source",
+        "source_identity"
+      ],
+      "required": [
+        "binding_key",
+        "canonical_value_sha256",
+        "claim_key",
+        "contract_ids",
+        "evidence_id",
+        "evidence_kind",
+        "freshness",
+        "generation_id",
+        "locator",
+        "raw_engine_identity",
+        "source",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEdge": {
+      "closed": true,
+      "properties": [
+        "asset_export_contract_id",
+        "capability_id",
+        "content_sha256",
+        "derived_from_edge_id",
+        "direction",
+        "edge_id",
+        "generation_id",
+        "parser_contract_id",
+        "raw_engine_identity",
+        "relation_type",
+        "source_digest",
+        "source_endpoint",
+        "source_endpoint_key",
+        "source_identity",
+        "source_location",
+        "target_endpoint",
+        "target_endpoint_key"
+      ],
+      "required": [
+        "direction",
+        "edge_id",
+        "generation_id",
+        "raw_engine_identity",
+        "relation_type",
+        "source_endpoint",
+        "source_endpoint_key",
+        "source_identity",
+        "source_location",
+        "target_endpoint",
+        "target_endpoint_key"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ],
+      "required": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator": {
+      "closed": true,
+      "properties": [
+        "line_end",
+        "line_start",
+        "relative_path"
+      ],
+      "required": [
+        "line_end",
+        "line_start",
+        "relative_path"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/semantic_identity": {
+      "closed": true,
+      "properties": [
+        "language",
+        "qualified_name",
+        "signature"
+      ],
+      "required": [
+        "language",
+        "qualified_name",
+        "signature"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ],
+      "required": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator": {
+      "closed": true,
+      "properties": [
+        "asset_type",
+        "object_path",
+        "semantic_section"
+      ],
+      "required": [
+        "asset_type",
+        "object_path",
+        "semantic_section"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/semantic_identity": {
+      "closed": true,
+      "properties": [
+        "asset_identity"
+      ],
+      "required": [
+        "asset_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipPath": {
+      "closed": true,
+      "properties": [
+        "edges",
+        "end_endpoint_key",
+        "generation_id",
+        "hop_count",
+        "path_id",
+        "raw_engine_identity",
+        "relationship_contract_id",
+        "source_identity",
+        "start_endpoint_key",
+        "truncated"
+      ],
+      "required": [
+        "edges",
+        "end_endpoint_key",
+        "generation_id",
+        "hop_count",
+        "path_id",
+        "raw_engine_identity",
+        "relationship_contract_id",
+        "source_identity",
+        "start_endpoint_key"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "location_kind",
+        "parser_contract_id",
+        "relative_path",
+        "source_identity"
+      ],
+      "required": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "location_kind",
+        "parser_contract_id",
+        "relative_path",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_export_contract_id",
+        "asset_identity",
+        "capability_id",
+        "location_kind",
+        "object_path",
+        "semantic_section",
+        "snapshot_proof_sha256",
+        "source_digest",
+        "source_identity"
+      ],
+      "required": [
+        "asset_export_contract_id",
+        "asset_identity",
+        "capability_id",
+        "location_kind",
+        "object_path",
+        "semantic_section",
+        "snapshot_proof_sha256",
+        "source_digest",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements": {
+      "closed": true,
+      "properties": [
+        "claims",
+        "profile"
+      ],
+      "required": [
+        "claims",
+        "profile"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items": {
+      "closed": true,
+      "properties": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ],
+      "required": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items": {
+      "closed": true,
+      "properties": [
+        "binding_key",
+        "canonical_value",
+        "evidence_kind",
+        "locator_selector"
+      ],
+      "required": [
+        "binding_key",
+        "canonical_value",
+        "evidence_kind",
+        "locator_selector"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "contract_ids",
+        "generation_id",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "source_identity"
+      ],
+      "required": [
+        "content_sha256",
+        "contract_ids",
+        "generation_id",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "contract_ids",
+        "generation_id",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest",
+        "source_identity"
+      ],
+      "required": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "contract_ids",
+        "generation_id",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "contract_ids",
+        "edge_ids",
+        "generation_id",
+        "locator_kind",
+        "path_id",
+        "source_identity"
+      ],
+      "required": [
+        "contract_ids",
+        "edge_ids",
+        "generation_id",
+        "locator_kind",
+        "path_id",
+        "source_identity"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items": {
+      "closed": true,
+      "properties": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/expected_claims/items": {
+      "closed": true,
+      "properties": [
+        "canonical_values",
+        "claim_key"
+      ],
+      "required": [
+        "canonical_values",
+        "claim_key"
+      ]
+    },
+    "benchmark-case.schema.json#/properties/expected_relationship_paths/items": {
+      "closed": true,
+      "properties": [
+        "allowed_relation_types",
+        "claim_key",
+        "edge_ids",
+        "end_endpoint_key",
+        "max_hops",
+        "path_id",
+        "relationship_contract_id",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "allowed_relation_types",
+        "claim_key",
+        "edge_ids",
+        "end_endpoint_key",
+        "max_hops",
+        "path_id",
+        "relationship_contract_id",
+        "start_endpoint_key"
+      ]
+    },
+    "center-catalog.schema.json#": {
+      "closed": true,
+      "properties": [
+        "catalog_generation",
+        "contract_ids",
+        "generated_at",
+        "indexes",
+        "schema_version"
+      ],
+      "required": [
+        "catalog_generation",
+        "contract_ids",
+        "generated_at",
+        "indexes",
+        "schema_version"
+      ]
+    },
+    "center-catalog.schema.json#/properties/indexes/items": {
+      "closed": true,
+      "properties": [
+        "contract_ids",
+        "freshness",
+        "generation_id",
+        "manifest_sha256",
+        "published_at",
+        "raw_engine_identity",
+        "storage_key"
+      ],
+      "required": [
+        "contract_ids",
+        "freshness",
+        "generation_id",
+        "manifest_sha256",
+        "published_at",
+        "raw_engine_identity",
+        "storage_key"
+      ]
+    },
+    "center-search.schema.json#": {
+      "closed": true,
+      "properties": [
+        "embedding_contract_id",
+        "evidence_requirements",
+        "filters",
+        "limit",
+        "mode",
+        "query_text",
+        "query_vector",
+        "raw_engine_identity",
+        "retrieval_contract_id",
+        "schema_version",
+        "strict",
+        "symbol_query"
+      ],
+      "required": [
+        "embedding_contract_id",
+        "evidence_requirements",
+        "filters",
+        "limit",
+        "mode",
+        "raw_engine_identity",
+        "retrieval_contract_id",
+        "schema_version",
+        "strict"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements": {
+      "closed": true,
+      "properties": [
+        "claims",
+        "profile"
+      ],
+      "required": [
+        "claims",
+        "profile"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items": {
+      "closed": true,
+      "properties": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ],
+      "required": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items": {
+      "closed": true,
+      "properties": [
+        "binding_key",
+        "canonical_value",
+        "evidence_kind",
+        "locator_selector"
+      ],
+      "required": [
+        "binding_key",
+        "canonical_value",
+        "evidence_kind",
+        "locator_selector"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "contract_ids",
+        "generation_id",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "source_identity"
+      ],
+      "required": [
+        "content_sha256",
+        "contract_ids",
+        "generation_id",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "source_identity"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "contract_ids",
+        "generation_id",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest",
+        "source_identity"
+      ],
+      "required": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "contract_ids",
+        "generation_id",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest",
+        "source_identity"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "contract_ids",
+        "edge_ids",
+        "generation_id",
+        "locator_kind",
+        "path_id",
+        "source_identity"
+      ],
+      "required": [
+        "contract_ids",
+        "edge_ids",
+        "generation_id",
+        "locator_kind",
+        "path_id",
+        "source_identity"
+      ]
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items": {
+      "closed": true,
+      "properties": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ]
+    },
+    "center-search.schema.json#/properties/filters": {
+      "closed": true,
+      "properties": [
+        "asset_type",
+        "doc_locale",
+        "language",
+        "object_path_prefix",
+        "path_prefix",
+        "result_type",
+        "source_kind",
+        "symbol_kind"
+      ],
+      "required": []
+    },
+    "common-envelope.schema.json#/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "data",
+        "ok",
+        "schema_version",
+        "trace_id"
+      ],
+      "required": [
+        "data",
+        "ok",
+        "schema_version",
+        "trace_id"
+      ]
+    },
+    "common-envelope.schema.json#/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "error",
+        "ok",
+        "schema_version",
+        "trace_id"
+      ],
+      "required": [
+        "error",
+        "ok",
+        "schema_version",
+        "trace_id"
+      ]
+    },
+    "common-envelope.schema.json#/oneOf/1/properties/error": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#": {
+      "closed": true,
+      "properties": [
+        "error",
+        "ok",
+        "schema_version",
+        "trace_id"
+      ],
+      "required": [
+        "error",
+        "ok",
+        "schema_version",
+        "trace_id"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/0/properties/details": {
+      "closed": true,
+      "properties": [
+        "field",
+        "reason"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/1/properties/details": {
+      "closed": true,
+      "properties": [
+        "received_version",
+        "supported_versions"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/10": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/10/properties/details": {
+      "closed": true,
+      "properties": [
+        "capability_ids"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/11": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/11/properties/details": {
+      "closed": true,
+      "properties": [
+        "asset_types",
+        "reason_codes"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/12": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/12/properties/details": {
+      "closed": true,
+      "properties": [
+        "asset_types"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/13": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/13/properties/details": {
+      "closed": true,
+      "properties": [
+        "scope"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/14": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/14/properties/details": {
+      "closed": true,
+      "properties": [
+        "object_paths"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/15": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/15/properties/details": {
+      "closed": true,
+      "properties": [
+        "config_relative_path"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/16": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/16/properties/details": {
+      "closed": true,
+      "properties": [
+        "field",
+        "reason"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/17": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/17/properties/details": {
+      "closed": true,
+      "properties": [
+        "receipt_id"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/18": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/18/properties/details": {
+      "closed": true,
+      "properties": [
+        "reason",
+        "receipt_id"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/19": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/19/properties/details": {
+      "closed": true,
+      "properties": [
+        "project_identity"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/2/properties/details": {
+      "closed": true,
+      "properties": [
+        "project_root"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/20": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/20/properties/details": {
+      "closed": true,
+      "properties": [
+        "contract_ids"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/21": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/21/properties/details": {
+      "closed": true,
+      "properties": [
+        "retry_after_seconds"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/22": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/22/properties/details": {
+      "closed": true,
+      "properties": [
+        "journal_state"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/23": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/23/properties/details": {
+      "closed": true,
+      "properties": [
+        "task_id"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/24": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/24/properties/details": {
+      "closed": true,
+      "properties": [
+        "task_id"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/25": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/25/properties/details": {
+      "closed": true,
+      "properties": [
+        "task"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/26": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/26/properties/details": {
+      "closed": true,
+      "properties": [
+        "raw_engine_identity"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/27": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/27/properties/details": {
+      "closed": true,
+      "properties": [
+        "reason"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/28": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/28/properties/details": {
+      "closed": true,
+      "properties": [
+        "actual_contract_ids",
+        "expected_contract_ids"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/29": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/29/properties/details": {
+      "closed": true,
+      "properties": [
+        "state"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/3": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/3/properties/details": {
+      "closed": true,
+      "properties": [
+        "candidates"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/30": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/30/properties/details": {
+      "closed": true,
+      "properties": [
+        "deadline_ms"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/31": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/31/properties/details": {
+      "closed": true,
+      "properties": [
+        "actual",
+        "limit"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/32": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/32/properties/details": {
+      "closed": true,
+      "properties": [
+        "idempotency_key"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/33": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/33/properties/details": {
+      "closed": true,
+      "properties": [
+        "index_contract_ids",
+        "runtime_contract_ids"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/34": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/34/properties/details": {
+      "closed": true,
+      "properties": [
+        "incident_id"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/4": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/4/properties/details": {
+      "closed": true,
+      "properties": [
+        "reason",
+        "uproject_relative_path"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/5": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/5/properties/details": {
+      "closed": true,
+      "properties": [
+        "association_file"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/6": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/6/properties/details": {
+      "closed": true,
+      "properties": [
+        "reason"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/7": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/7/properties/details": {
+      "closed": true,
+      "properties": [
+        "actual_identity",
+        "expected_identity"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/8": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/8/properties/details": {
+      "closed": true,
+      "properties": [
+        "state"
+      ],
+      "required": []
+    },
+    "error.schema.json#/properties/error/oneOf/9": {
+      "closed": true,
+      "properties": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ],
+      "required": [
+        "code",
+        "details",
+        "message",
+        "retryable"
+      ]
+    },
+    "error.schema.json#/properties/error/oneOf/9/properties/details": {
+      "closed": true,
+      "properties": [
+        "actual_project_identity",
+        "expected_project_identity"
+      ],
+      "required": []
+    },
+    "index-task.schema.json#": {
+      "closed": true,
+      "properties": [
+        "activation_state",
+        "assets",
+        "baseline_generation",
+        "cancel_requested",
+        "candidate_generation",
+        "created_at",
+        "current_generation",
+        "error_code",
+        "finished_at",
+        "phase",
+        "progress",
+        "project_identity",
+        "schema_version",
+        "scope",
+        "started_at",
+        "status",
+        "task_id",
+        "task_type",
+        "text"
+      ],
+      "required": [
+        "assets",
+        "baseline_generation",
+        "cancel_requested",
+        "candidate_generation",
+        "created_at",
+        "current_generation",
+        "error_code",
+        "finished_at",
+        "phase",
+        "progress",
+        "project_identity",
+        "schema_version",
+        "scope",
+        "started_at",
+        "status",
+        "task_id",
+        "task_type",
+        "text"
+      ]
+    },
+    "index-task.schema.json#/properties/assets": {
+      "closed": true,
+      "properties": [
+        "participation",
+        "source_generation"
+      ],
+      "required": [
+        "participation",
+        "source_generation"
+      ]
+    },
+    "index-task.schema.json#/properties/progress": {
+      "closed": true,
+      "properties": [
+        "completed",
+        "total"
+      ],
+      "required": [
+        "completed",
+        "total"
+      ]
+    },
+    "index-task.schema.json#/properties/text": {
+      "closed": true,
+      "properties": [
+        "participation",
+        "source_generation"
+      ],
+      "required": [
+        "participation",
+        "source_generation"
+      ]
+    },
+    "mcp-tools.schema.json#": {
+      "closed": true,
+      "properties": [
+        "embedding_contract_id",
+        "evidence_requirements",
+        "filters",
+        "limit",
+        "mode",
+        "project_root",
+        "query_text",
+        "query_vector",
+        "retrieval_contract_id",
+        "schema_version",
+        "strict",
+        "symbol_query"
+      ],
+      "required": [
+        "embedding_contract_id",
+        "evidence_requirements",
+        "filters",
+        "limit",
+        "mode",
+        "retrieval_contract_id",
+        "schema_version",
+        "strict"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements": {
+      "closed": true,
+      "properties": [
+        "claims",
+        "profile"
+      ],
+      "required": [
+        "claims",
+        "profile"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items": {
+      "closed": true,
+      "properties": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ],
+      "required": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items": {
+      "closed": true,
+      "properties": [
+        "binding_key",
+        "canonical_value",
+        "evidence_kind",
+        "locator_selector"
+      ],
+      "required": [
+        "binding_key",
+        "canonical_value",
+        "evidence_kind",
+        "locator_selector"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "contract_ids",
+        "generation_id",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "source_identity"
+      ],
+      "required": [
+        "content_sha256",
+        "contract_ids",
+        "generation_id",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "source_identity"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "contract_ids",
+        "generation_id",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest",
+        "source_identity"
+      ],
+      "required": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "contract_ids",
+        "generation_id",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest",
+        "source_identity"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "contract_ids",
+        "edge_ids",
+        "generation_id",
+        "locator_kind",
+        "path_id",
+        "source_identity"
+      ],
+      "required": [
+        "contract_ids",
+        "edge_ids",
+        "generation_id",
+        "locator_kind",
+        "path_id",
+        "source_identity"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/required_relationship_paths/items": {
+      "closed": true,
+      "properties": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ]
+    },
+    "mcp-tools.schema.json#/properties/filters": {
+      "closed": true,
+      "properties": [
+        "asset_type",
+        "doc_locale",
+        "language",
+        "object_path_prefix",
+        "path_prefix",
+        "result_type",
+        "source_kind",
+        "symbol_kind"
+      ],
+      "required": []
+    },
+    "preview-receipt.schema.json#": {
+      "closed": true,
+      "properties": [
+        "assets",
+        "baseline_generation",
+        "baseline_manifest_sha256",
+        "config_sha256",
+        "contract_ids",
+        "created_at",
+        "estimate",
+        "excluded",
+        "expires_at",
+        "inventory_sha256",
+        "mode",
+        "nonce",
+        "project_identity",
+        "raw_engine_identity",
+        "receipt_id",
+        "root_file_id",
+        "schema_version",
+        "scope",
+        "signature",
+        "text"
+      ],
+      "required": [
+        "assets",
+        "baseline_generation",
+        "baseline_manifest_sha256",
+        "config_sha256",
+        "contract_ids",
+        "created_at",
+        "estimate",
+        "excluded",
+        "expires_at",
+        "inventory_sha256",
+        "mode",
+        "nonce",
+        "project_identity",
+        "raw_engine_identity",
+        "receipt_id",
+        "root_file_id",
+        "schema_version",
+        "scope",
+        "signature",
+        "text"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/assets": {
+      "closed": true,
+      "properties": [
+        "completeness",
+        "component_sha256",
+        "configured",
+        "contract_ids",
+        "freshness",
+        "indexed_epoch",
+        "inventory_schema_version",
+        "observed_epoch",
+        "participation",
+        "source_generation",
+        "source_manifest_sha256"
+      ],
+      "required": [
+        "completeness",
+        "component_sha256",
+        "configured",
+        "contract_ids",
+        "freshness",
+        "indexed_epoch",
+        "inventory_schema_version",
+        "observed_epoch",
+        "participation",
+        "source_generation",
+        "source_manifest_sha256"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/estimate": {
+      "closed": true,
+      "properties": [
+        "bytes",
+        "documents"
+      ],
+      "required": [
+        "bytes",
+        "documents"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/excluded": {
+      "closed": true,
+      "properties": [
+        "count",
+        "reason_codes"
+      ],
+      "required": [
+        "count",
+        "reason_codes"
+      ]
+    },
+    "preview-receipt.schema.json#/properties/text": {
+      "closed": true,
+      "properties": [
+        "completeness",
+        "component_sha256",
+        "configured",
+        "contract_ids",
+        "freshness",
+        "indexed_epoch",
+        "inventory_schema_version",
+        "observed_epoch",
+        "participation",
+        "source_generation",
+        "source_manifest_sha256"
+      ],
+      "required": [
+        "completeness",
+        "component_sha256",
+        "configured",
+        "contract_ids",
+        "freshness",
+        "indexed_epoch",
+        "inventory_schema_version",
+        "observed_epoch",
+        "participation",
+        "source_generation",
+        "source_manifest_sha256"
+      ]
+    },
+    "project-config.schema.json#": {
+      "closed": true,
+      "properties": [
+        "asset_types",
+        "profile",
+        "schema_version"
+      ],
+      "required": [
+        "asset_types",
+        "profile",
+        "schema_version"
+      ]
+    },
+    "release-manifest.schema.json#": {
+      "closed": true,
+      "properties": [
+        "artifacts",
+        "channel",
+        "cli_compatibility",
+        "contract_ids",
+        "manifest_schema",
+        "published_at",
+        "python_compatibility",
+        "runtime_version",
+        "schema_version",
+        "sequence",
+        "signature",
+        "signing_key_id"
+      ],
+      "required": [
+        "artifacts",
+        "channel",
+        "cli_compatibility",
+        "contract_ids",
+        "manifest_schema",
+        "published_at",
+        "python_compatibility",
+        "runtime_version",
+        "schema_version",
+        "sequence",
+        "signature",
+        "signing_key_id"
+      ]
+    },
+    "release-manifest.schema.json#/properties/artifacts/items": {
+      "closed": true,
+      "properties": [
+        "artifact_id",
+        "backends",
+        "bytes",
+        "contract_ids",
+        "kind",
+        "minimum_disk_bytes",
+        "platform",
+        "revision",
+        "sha256",
+        "url",
+        "version"
+      ],
+      "required": [
+        "artifact_id",
+        "backends",
+        "bytes",
+        "contract_ids",
+        "kind",
+        "minimum_disk_bytes",
+        "platform",
+        "revision",
+        "sha256",
+        "url",
+        "version"
+      ]
+    },
+    "retrieval-result.schema.json#": {
+      "closed": true,
+      "properties": [
+        "applied_evidence_requirements",
+        "asset_completeness",
+        "asset_freshness",
+        "asset_indexed_epoch",
+        "asset_observed_epoch",
+        "asset_reason_codes",
+        "contract_ids",
+        "degraded",
+        "degraded_reasons",
+        "engine_generation",
+        "evidence_assessment",
+        "evidence_items",
+        "evidence_requirements_digest",
+        "freshness",
+        "indexed_epoch",
+        "observed_epoch",
+        "partial",
+        "pending_asset_changes",
+        "pending_changes",
+        "project_generation",
+        "relationship_paths",
+        "results",
+        "schema_version",
+        "searched_sources",
+        "text_freshness",
+        "text_reason_codes",
+        "trace_id"
+      ],
+      "required": [
+        "applied_evidence_requirements",
+        "asset_completeness",
+        "asset_freshness",
+        "asset_indexed_epoch",
+        "asset_observed_epoch",
+        "asset_reason_codes",
+        "contract_ids",
+        "degraded",
+        "degraded_reasons",
+        "engine_generation",
+        "evidence_assessment",
+        "evidence_items",
+        "evidence_requirements_digest",
+        "freshness",
+        "indexed_epoch",
+        "observed_epoch",
+        "partial",
+        "pending_asset_changes",
+        "pending_changes",
+        "project_generation",
+        "relationship_paths",
+        "results",
+        "schema_version",
+        "searched_sources",
+        "text_freshness",
+        "text_reason_codes",
+        "trace_id"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements": {
+      "closed": true,
+      "properties": [
+        "claims",
+        "engine_generation",
+        "profile",
+        "project_generation",
+        "raw_engine_identity",
+        "retrieval_contract_id",
+        "source_identities"
+      ],
+      "required": [
+        "claims",
+        "engine_generation",
+        "profile",
+        "project_generation",
+        "raw_engine_identity",
+        "retrieval_contract_id",
+        "source_identities"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items": {
+      "closed": true,
+      "properties": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ],
+      "required": [
+        "claim_key",
+        "evidence_bindings",
+        "required_evidence_kinds",
+        "required_relationship_paths"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/evidence_bindings/items": {
+      "closed": true,
+      "properties": [
+        "binding_key",
+        "canonical_value",
+        "canonical_value_sha256",
+        "evidence_kind",
+        "locator_selector"
+      ],
+      "required": [
+        "binding_key",
+        "canonical_value",
+        "canonical_value_sha256",
+        "evidence_kind",
+        "locator_selector"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/AppliedEvidenceRequirements/properties/claims/items/properties/required_relationship_paths/items": {
+      "closed": true,
+      "properties": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceAssessment": {
+      "closed": true,
+      "properties": [
+        "answerable",
+        "conflicts",
+        "evidence_status",
+        "excluded_evidence",
+        "reason_codes",
+        "support_groups"
+      ],
+      "required": [
+        "answerable",
+        "conflicts",
+        "evidence_status",
+        "excluded_evidence",
+        "reason_codes",
+        "support_groups"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceConflict": {
+      "closed": true,
+      "properties": [
+        "claim_key",
+        "groups",
+        "reason_code"
+      ],
+      "required": [
+        "claim_key",
+        "groups",
+        "reason_code"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceGroup": {
+      "closed": true,
+      "properties": [
+        "canonical_value_sha256",
+        "claim_key",
+        "evidence_ids",
+        "required_evidence_kinds",
+        "required_relationship_paths",
+        "satisfied"
+      ],
+      "required": [
+        "canonical_value_sha256",
+        "claim_key",
+        "evidence_ids",
+        "required_evidence_kinds",
+        "required_relationship_paths",
+        "satisfied"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceItem": {
+      "closed": true,
+      "properties": [
+        "binding_key",
+        "canonical_value_sha256",
+        "claim_key",
+        "contract_ids",
+        "evidence_id",
+        "evidence_kind",
+        "freshness",
+        "generation_id",
+        "locator",
+        "raw_engine_identity",
+        "relationship_path_id",
+        "result_id",
+        "source",
+        "source_identity"
+      ],
+      "required": [
+        "binding_key",
+        "canonical_value_sha256",
+        "claim_key",
+        "contract_ids",
+        "evidence_id",
+        "evidence_kind",
+        "freshness",
+        "generation_id",
+        "locator",
+        "source",
+        "source_identity"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path",
+        "symbol"
+      ],
+      "required": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "locator_kind",
+        "relative_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest"
+      ],
+      "required": [
+        "asset_completeness",
+        "asset_export_contract_id",
+        "asset_identity",
+        "asset_snapshot_proof_sha256",
+        "locator_kind",
+        "object_path",
+        "semantic_section",
+        "source_digest"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "edge_ids",
+        "end_endpoint_key",
+        "locator_kind",
+        "path_id",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "edge_ids",
+        "end_endpoint_key",
+        "locator_kind",
+        "path_id",
+        "start_endpoint_key"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/ExcludedEvidence": {
+      "closed": true,
+      "properties": [
+        "evidence_id",
+        "reason_codes"
+      ],
+      "required": [
+        "evidence_id",
+        "reason_codes"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEdge": {
+      "closed": true,
+      "properties": [
+        "asset_export_contract_id",
+        "capability_id",
+        "content_sha256",
+        "derived_from_edge_id",
+        "direction",
+        "edge_id",
+        "generation_id",
+        "parser_contract_id",
+        "raw_engine_identity",
+        "relation_type",
+        "source_digest",
+        "source_endpoint",
+        "source_endpoint_key",
+        "source_identity",
+        "source_location",
+        "target_endpoint",
+        "target_endpoint_key"
+      ],
+      "required": [
+        "direction",
+        "edge_id",
+        "generation_id",
+        "raw_engine_identity",
+        "relation_type",
+        "source_endpoint",
+        "source_endpoint_key",
+        "source_identity",
+        "source_location",
+        "target_endpoint",
+        "target_endpoint_key"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ],
+      "required": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/canonical_locator": {
+      "closed": true,
+      "properties": [
+        "line_end",
+        "line_start",
+        "relative_path"
+      ],
+      "required": [
+        "line_end",
+        "line_start",
+        "relative_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/0/properties/semantic_identity": {
+      "closed": true,
+      "properties": [
+        "language",
+        "qualified_name",
+        "signature"
+      ],
+      "required": [
+        "language",
+        "qualified_name",
+        "signature"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ],
+      "required": [
+        "canonical_locator",
+        "endpoint_kind",
+        "semantic_identity",
+        "source_identity"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/canonical_locator": {
+      "closed": true,
+      "properties": [
+        "asset_type",
+        "object_path",
+        "semantic_section"
+      ],
+      "required": [
+        "asset_type",
+        "object_path",
+        "semantic_section"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint/oneOf/1/properties/semantic_identity": {
+      "closed": true,
+      "properties": [
+        "asset_identity"
+      ],
+      "required": [
+        "asset_identity"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipPath": {
+      "closed": true,
+      "properties": [
+        "edges",
+        "end_endpoint_key",
+        "generation_id",
+        "hop_count",
+        "path_id",
+        "raw_engine_identity",
+        "relationship_contract_id",
+        "source_identity",
+        "start_endpoint_key",
+        "truncated"
+      ],
+      "required": [
+        "edges",
+        "end_endpoint_key",
+        "generation_id",
+        "hop_count",
+        "path_id",
+        "raw_engine_identity",
+        "relationship_contract_id",
+        "source_identity",
+        "start_endpoint_key"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/RequiredRelationshipPath": {
+      "closed": true,
+      "properties": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ],
+      "required": [
+        "allowed_relation_types",
+        "end_endpoint_key",
+        "max_hops",
+        "start_endpoint_key"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "containing_symbol",
+        "contract_ids",
+        "freshness",
+        "generation_id",
+        "language",
+        "line_end",
+        "line_start",
+        "region",
+        "relative_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "snippet",
+        "source",
+        "title"
+      ],
+      "required": [
+        "contract_ids",
+        "freshness",
+        "generation_id",
+        "language",
+        "line_end",
+        "line_start",
+        "region",
+        "relative_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "snippet",
+        "source",
+        "title"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/0/properties/scores": {
+      "closed": true,
+      "properties": [
+        "dense",
+        "fused",
+        "lexical",
+        "rerank",
+        "symbol"
+      ],
+      "required": [
+        "fused"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "contract_ids",
+        "definition_location",
+        "freshness",
+        "generation_id",
+        "language",
+        "name",
+        "qualified_name",
+        "relative_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "signature",
+        "snippet",
+        "source",
+        "symbol_kind",
+        "title"
+      ],
+      "required": [
+        "contract_ids",
+        "definition_location",
+        "freshness",
+        "generation_id",
+        "language",
+        "name",
+        "qualified_name",
+        "relative_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "signature",
+        "snippet",
+        "source",
+        "symbol_kind",
+        "title"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/definition_location": {
+      "closed": true,
+      "properties": [
+        "column",
+        "line",
+        "relative_path"
+      ],
+      "required": [
+        "line",
+        "relative_path"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/1/properties/scores": {
+      "closed": true,
+      "properties": [
+        "dense",
+        "fused",
+        "lexical",
+        "rerank",
+        "symbol"
+      ],
+      "required": [
+        "fused"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/2": {
+      "closed": true,
+      "properties": [
+        "canonical_url",
+        "contract_ids",
+        "doc_version",
+        "freshness",
+        "generation_id",
+        "heading_path",
+        "language",
+        "locale",
+        "result_id",
+        "result_type",
+        "scores",
+        "snippet",
+        "source",
+        "title"
+      ],
+      "required": [
+        "canonical_url",
+        "contract_ids",
+        "doc_version",
+        "freshness",
+        "generation_id",
+        "heading_path",
+        "locale",
+        "result_id",
+        "result_type",
+        "scores",
+        "snippet",
+        "source",
+        "title"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/2/properties/scores": {
+      "closed": true,
+      "properties": [
+        "dense",
+        "fused",
+        "lexical",
+        "rerank",
+        "symbol"
+      ],
+      "required": [
+        "fused"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/3": {
+      "closed": true,
+      "properties": [
+        "config_format",
+        "contract_ids",
+        "freshness",
+        "generation_id",
+        "key_path",
+        "language",
+        "line_end",
+        "line_start",
+        "relative_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "snippet",
+        "source",
+        "title"
+      ],
+      "required": [
+        "config_format",
+        "contract_ids",
+        "freshness",
+        "generation_id",
+        "relative_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "snippet",
+        "source",
+        "title"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/3/properties/scores": {
+      "closed": true,
+      "properties": [
+        "dense",
+        "fused",
+        "lexical",
+        "rerank",
+        "symbol"
+      ],
+      "required": [
+        "fused"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/4": {
+      "closed": true,
+      "properties": [
+        "asset_export_contract_id",
+        "asset_type",
+        "class_path",
+        "contract_ids",
+        "dependencies_summary",
+        "editor_state",
+        "freshness",
+        "generation_id",
+        "object_path",
+        "referencers_summary",
+        "result_id",
+        "result_type",
+        "scores",
+        "semantic_section",
+        "snippet",
+        "source",
+        "title"
+      ],
+      "required": [
+        "asset_export_contract_id",
+        "asset_type",
+        "class_path",
+        "contract_ids",
+        "dependencies_summary",
+        "editor_state",
+        "freshness",
+        "generation_id",
+        "object_path",
+        "result_id",
+        "result_type",
+        "scores",
+        "semantic_section",
+        "snippet",
+        "source",
+        "title"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/Result/oneOf/4/properties/scores": {
+      "closed": true,
+      "properties": [
+        "dense",
+        "fused",
+        "lexical",
+        "rerank",
+        "symbol"
+      ],
+      "required": [
+        "fused"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/0": {
+      "closed": true,
+      "properties": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "location_kind",
+        "parser_contract_id",
+        "relative_path",
+        "source_identity"
+      ],
+      "required": [
+        "content_sha256",
+        "line_end",
+        "line_start",
+        "location_kind",
+        "parser_contract_id",
+        "relative_path",
+        "source_identity"
+      ]
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation/oneOf/1": {
+      "closed": true,
+      "properties": [
+        "asset_export_contract_id",
+        "asset_identity",
+        "capability_id",
+        "location_kind",
+        "object_path",
+        "semantic_section",
+        "snapshot_proof_sha256",
+        "source_digest",
+        "source_identity"
+      ],
+      "required": [
+        "asset_export_contract_id",
+        "asset_identity",
+        "capability_id",
+        "location_kind",
+        "object_path",
+        "semantic_section",
+        "snapshot_proof_sha256",
+        "source_digest",
+        "source_identity"
+      ]
+    }
+  },
+  "schema_files": [
+    "asset-export.schema.json",
+    "benchmark-case.schema.json",
+    "center-catalog.schema.json",
+    "center-search.schema.json",
+    "common-envelope.schema.json",
+    "error.schema.json",
+    "index-task.schema.json",
+    "mcp-tools.schema.json",
+    "preview-receipt.schema.json",
+    "project-config.schema.json",
+    "release-manifest.schema.json",
+    "retrieval-result.schema.json"
+  ],
+  "unions": {
+    "benchmark-case.schema.json#/$defs/EvidenceLocator": {
+      "branches": 3,
+      "keyword": "oneOf"
+    },
+    "benchmark-case.schema.json#/$defs/RelationshipEndpoint": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "benchmark-case.schema.json#/$defs/SourceLocation": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "benchmark-case.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector": {
+      "branches": 3,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector": {
+      "branches": 3,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/filters/properties/asset_type": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/filters/properties/doc_locale": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/filters/properties/language": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/filters/properties/result_type": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/filters/properties/source_kind": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "center-search.schema.json#/properties/filters/properties/symbol_kind": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "common-envelope.schema.json#": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "error.schema.json#/properties/error": {
+      "branches": 35,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/properties/locator_selector": {
+      "branches": 3,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/asset_type": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/doc_locale": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/language": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/result_type": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/source_kind": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "mcp-tools.schema.json#/properties/filters/properties/symbol_kind": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "retrieval-result.schema.json#/$defs/EvidenceLocator": {
+      "branches": 3,
+      "keyword": "oneOf"
+    },
+    "retrieval-result.schema.json#/$defs/RelationshipEndpoint": {
+      "branches": 2,
+      "keyword": "oneOf"
+    },
+    "retrieval-result.schema.json#/$defs/Result": {
+      "branches": 5,
+      "keyword": "oneOf"
+    },
+    "retrieval-result.schema.json#/$defs/SourceLocation": {
+      "branches": 2,
+      "keyword": "oneOf"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, cast
@@ -14,6 +15,7 @@ from unreal_rag.evidence import (
     validate_relationship_paths,
 )
 from unreal_rag.index_preview import AssetScopeDisabledError, PreviewDependencies, PreviewService
+from unreal_rag.relationship import edge_identity, endpoint_key, path_identity
 
 ROOT = Path(__file__).parents[2]
 
@@ -109,6 +111,30 @@ def test_reference_partition_rejects_orphan_and_cross_group_duplicates() -> None
         )
 
 
+def _round2_endpoint(name: str) -> dict[str, object]:
+    return {
+        "endpoint_kind": "text_symbol", "source_identity": "project:p",
+        "canonical_locator": {"relative_path": f"{name}.cpp", "line_start": 1, "line_end": 1},
+        "semantic_identity": {"language": "cpp", "qualified_name": name, "signature": f"void {name}()"},
+    }
+
+
+def _seal_round2_path(path: dict[str, object]) -> None:
+    contract_id = cast(str, path["relationship_contract_id"])
+    for edge in cast(list[dict[str, object]], path["edges"]):
+        source = _round2_endpoint(cast(str, edge["source_endpoint_key"]))
+        target = _round2_endpoint(cast(str, edge["target_endpoint_key"]))
+        edge.update(
+            direction="forward", source_endpoint=source, target_endpoint=target,
+            source_endpoint_key=endpoint_key(source), target_endpoint_key=endpoint_key(target),
+        )
+        edge["edge_id"] = edge_identity(contract_id, edge)
+    edges = cast(list[dict[str, object]], path["edges"])
+    path["start_endpoint_key"] = edges[0]["source_endpoint_key"]
+    path["end_endpoint_key"] = edges[-1]["target_endpoint_key"]
+    path["path_id"] = path_identity(contract_id, [cast(str, edge["edge_id"]) for edge in edges])
+
+
 def test_relationship_path_requires_ordered_continuous_allowed_edges_and_asset_context() -> None:
     path = {
         "path_id": "p1", "relationship_contract_id": "rc1", "start_endpoint_key": "A", "end_endpoint_key": "C",
@@ -126,7 +152,8 @@ def test_relationship_path_requires_ordered_continuous_allowed_edges_and_asset_c
             },
         ],
     }
-    required = [{"start_endpoint_key": "A", "end_endpoint_key": "C", "allowed_relation_types": ["calls"], "max_hops": 2}]
+    _seal_round2_path(path)
+    required = [{"start_endpoint_key": path["start_endpoint_key"], "end_endpoint_key": path["end_endpoint_key"], "allowed_relation_types": ["calls"], "max_hops": 2}]
     context = {
         "raw_engine_identity": "engine:1", "project_generation": "g1", "source_identities": ["project:p"],
         "asset_manifest": {"asset:1": {"asset_export_contract_id": "ac1", "source_digest": "b" * 64, "snapshot_proof_sha256": "c" * 64}},
@@ -155,7 +182,7 @@ def test_retrieval_schema_defines_closed_relationship_path_and_source_location()
 
 
 def test_assessment_validates_relationship_items_with_applied_asset_context() -> None:
-    requirements = {
+    requirements: dict[str, Any] = {
         "profile": "claim_support",
         "claims": [{
             "claim_key": "answer",
@@ -164,6 +191,7 @@ def test_assessment_validates_relationship_items_with_applied_asset_context() ->
                 "binding_key": "b1",
                 "evidence_kind": "relationship_path",
                 "locator_selector": {
+                    "locator_kind": "relationship_path",
                     "source_identity": "project:p",
                     "generation_id": "g1",
                     "contract_ids": ["rc1"],
@@ -194,11 +222,20 @@ def test_assessment_validates_relationship_items_with_applied_asset_context() ->
             },
         }],
     }
-    item = {
+    _seal_round2_path(relationship_path)
+    edge_id = cast(str, cast(list[dict[str, object]], relationship_path["edges"])[0]["edge_id"])
+    path_id = cast(str, relationship_path["path_id"])
+    start_key = cast(str, relationship_path["start_endpoint_key"])
+    end_key = cast(str, relationship_path["end_endpoint_key"])
+    requirements["claims"][0]["evidence_bindings"][0]["locator_selector"].update(
+        path_id=path_id, edge_ids=[edge_id], start_endpoint_key=start_key, end_endpoint_key=end_key,
+    )
+    requirements["claims"][0]["required_relationship_paths"][0].update(start_endpoint_key=start_key, end_endpoint_key=end_key)
+    item: dict[str, object] = {
         "evidence_id": "opaque-e1", "evidence_kind": "relationship_path", "claim_key": "answer", "binding_key": "b1",
         "canonical_value_sha256": "d" * 64, "source_identity": "project:p", "generation_id": "g1",
         "raw_engine_identity": "engine:1", "contract_ids": ["rc1"], "freshness": "fresh",
-        "locator": {"path_id": "p1", "edge_ids": ["e1"]}, "relationship_path": relationship_path,
+        "locator": {"locator_kind": "relationship_path", "path_id": path_id, "edge_ids": [edge_id], "start_endpoint_key": start_key, "end_endpoint_key": end_key}, "relationship_path": relationship_path,
     }
     context = {
         "raw_engine_identity": "engine:1", "project_generation": "g1", "source_identities": ["project:p"],
@@ -207,7 +244,8 @@ def test_assessment_validates_relationship_items_with_applied_asset_context() ->
             "asset_export_contract_id": "ac1", "source_digest": "b" * 64, "snapshot_proof_sha256": "c" * 64,
         }},
     }
-    assert assess_evidence(requirements, [item], context=context)["evidence_status"] == "sufficient"
+    result = assess_evidence(requirements, [item], context=context)
+    assert result["evidence_status"] == "sufficient", result
     bad_context = deepcopy(context)
     cast(dict[str, dict[str, object]], bad_context["asset_manifest"])["asset:1"]["source_digest"] = "f" * 64
     assessment = assess_evidence(requirements, [item], context=bad_context)
@@ -217,9 +255,20 @@ def test_assessment_validates_relationship_items_with_applied_asset_context() ->
 
 def test_real_preview_service_checks_before_every_side_effect() -> None:
     calls: list[str] = []
+
+    def load_config(_project: str) -> dict[str, object]:
+        calls.append("config")
+        return {"asset_types": []}
+
+    def build_receipt(
+        _project: str, _scope: str, _config: Mapping[str, object]
+    ) -> Mapping[str, object]:
+        calls.append("receipt")
+        return {"receipt_id": "r1"}
+
     deps = PreviewDependencies(
-        load_effective_config=lambda project: calls.append("config") or {"asset_types": []},
-        build_receipt=lambda project, scope, config: calls.append("receipt") or {"receipt_id": "r1"},
+        load_effective_config=load_config,
+        build_receipt=build_receipt,
         project_canonical_empty=lambda project: calls.append("canonical"),
         schedule_build=lambda project: calls.append("schedule"),
         persist_task=lambda project: calls.append("persist"),
@@ -229,4 +278,4 @@ def test_real_preview_service_checks_before_every_side_effect() -> None:
         service.create("P", "assets")
     assert calls == ["config"]
     assert service.create("P", "text") == {"receipt_id": "r1"}
-    assert calls == ["config", "config", "receipt"]
+    assert calls == ["config", "config", "canonical", "schedule", "persist", "receipt"]

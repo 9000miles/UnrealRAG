@@ -5,6 +5,7 @@ from copy import deepcopy
 from typing import Any
 
 from .contracts.canonical import sha256_hex
+from .relationship import validate_relationship_identity, validate_relationship_locator
 
 REASON_ORDER = (
     "EVIDENCE_REQUIREMENTS_INVALID", "ENGINE_IDENTITY_MISMATCH", "SOURCE_IDENTITY_MISMATCH", "GENERATION_MISMATCH",
@@ -143,6 +144,10 @@ def assess_evidence(
                 reasons.append("RELATIONSHIP_PATH_INCOMPLETE")
             else:
                 try:
+                    locator = item.get("locator")
+                    if not isinstance(locator, Mapping):
+                        raise TypeError("relationship evidence requires locator")
+                    validate_relationship_locator(locator, embedded_path)
                     validate_relationship_paths(required_paths, [embedded_path], expected_context)
                 except (TypeError, ValueError):
                     reasons.append("CONTENT_DIGEST_MISMATCH")
@@ -293,6 +298,7 @@ def validate_relationship_paths(
 ) -> None:
     """Validate ordered path evidence against requirements and applied identity context."""
     for path in paths:
+        validate_relationship_identity(path)
         edges = path.get("edges")
         if not isinstance(edges, list) or not edges:
             raise ValueError("relationship path requires edges")
