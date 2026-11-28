@@ -57,11 +57,62 @@ def _path(edge: dict[str, object] | None = None) -> dict[str, object]:
 
 
 def _locator(path: dict[str, object]) -> dict[str, object]:
-    edge = path["edges"][0]  # type: ignore[index]
+    edges = path["edges"]
+    assert isinstance(edges, list)
     return {
-        "locator_kind": "relationship_path", "path_id": path["path_id"], "edge_ids": [edge["edge_id"]],
-        "start_endpoint_key": path["start_endpoint_key"], "end_endpoint_key": path["end_endpoint_key"],
+        "locator_kind": "relationship_path",
+        "path_id": path["path_id"],
+        "edge_ids": [edge["edge_id"] for edge in edges],
+        "start_endpoint_key": path["start_endpoint_key"],
+        "end_endpoint_key": path["end_endpoint_key"],
     }
+
+
+def _two_hop_path(*, cyclic: bool) -> dict[str, object]:
+    first = _edge()
+    second = _edge()
+    source = _endpoint("B")
+    target = _endpoint("A" if cyclic else "C")
+    second.update(
+        {
+            "source_endpoint": source,
+            "target_endpoint": target,
+            "source_endpoint_key": endpoint_key(source),
+            "target_endpoint_key": endpoint_key(target),
+            "source_location": {
+                "location_kind": "text",
+                "source_identity": "project:p",
+                "relative_path": "Source/B.cpp",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "parser-v1",
+                "content_sha256": "a" * 64,
+            },
+        }
+    )
+    second["edge_id"] = edge_identity("relationship-v1", second)
+    edges = [first, second]
+    path = {
+        "path_id": path_identity("relationship-v1", [str(edge["edge_id"]) for edge in edges]),
+        "relationship_contract_id": "relationship-v1",
+        "start_endpoint_key": first["source_endpoint_key"],
+        "end_endpoint_key": second["target_endpoint_key"],
+        "edges": edges,
+        "hop_count": 2,
+        "generation_id": "g1",
+        "source_identity": "project:p",
+        "raw_engine_identity": "engine:1",
+    }
+    return path
+
+
+def test_relationship_path_rejects_repeated_endpoint_and_accepts_acyclic_path() -> None:
+    cyclic = _two_hop_path(cyclic=True)
+    with pytest.raises(ValueError, match="repeats endpoint"):
+        validate_relationship_locator(_locator(cyclic), cyclic)
+
+    acyclic = _two_hop_path(cyclic=False)
+    validate_relationship_locator(_locator(acyclic), acyclic)
 
 
 def test_embedded_path_is_fully_validated_before_locator_comparison() -> None:

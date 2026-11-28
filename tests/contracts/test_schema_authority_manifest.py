@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 import json
-import runpy
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, cast
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).parents[2]
 AUTHORITY = json.loads((ROOT / "tests/fixtures/contracts/schema-authority.json").read_text(encoding="utf-8"))
+KEYWORDS = {"enum", "const", "format", "pattern", "minimum", "maximum", "minLength", "minItems", "uniqueItems"}
 
 
 def _resolve(document: object, pointer: str) -> object:
@@ -19,101 +20,111 @@ def _resolve(document: object, pointer: str) -> object:
     return value
 
 
-def test_manual_authority_is_independent_and_covers_exactly_frozen_schemas() -> None:
-    assert AUTHORITY["source"] == (
-        "Manually frozen from task-3-brief.md and docs/design; reviewed independently from schema traversal."
-    )
-    actual = sorted(path.name for path in (ROOT / "contracts").glob("*.schema.json"))
-    assert actual == AUTHORITY["schema_files"]
-    assert len(actual) == 12
-    assert {entry["schema"] for entry in AUTHORITY["nodes"]} == set(actual)
+def _walk(node: object, pointer: str = "") -> list[tuple[str, dict[str, Any]]]:
+    found: list[tuple[str, dict[str, Any]]] = []
+    if isinstance(node, dict):
+        found.append((pointer, node))
+        for key, value in node.items():
+            escaped = key.replace("~", "~0").replace("/", "~1")
+            found.extend(_walk(value, f"{pointer}/{escaped}"))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found.extend(_walk(value, f"{pointer}/{index}"))
+    return found
 
 
-def test_manual_authority_checks_real_nodes_without_rebuilding_or_removing_allof() -> None:
-    for entry in AUTHORITY["nodes"]:
-        document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
-        node = cast(dict[str, Any], _resolve(document, entry["pointer"]))
+def _key(entry: dict[str, Any]) -> tuple[str, str]:
+    return entry["schema"], entry["schema_pointer"]
+
+
+def _validator(document: dict[str, Any], node: dict[str, Any]) -> Any:
+    return Draft202012Validator(document, format_checker=FormatChecker()).evolve(schema=node)
+
+
+def _mutate_unknown(value: object, mutation: dict[str, Any]) -> object:
+    changed = deepcopy(value)
+    assert isinstance(changed, dict)
+    changed[mutation["field"]] = mutation["value"]
+    return changed
+
+
+def test_manual_authority_pointer_coverage_equals_every_real_schema_target() -> None:
+    actual_files = sorted(path.name for path in (ROOT / "contracts").glob("*.schema.json"))
+    assert actual_files == AUTHORITY["schema_files"]
+    assert len(actual_files) == 12
+    expected: dict[str, set[tuple[str, str]]] = {name: set() for name in ("objects", "unions", "conditionals", "constraints")}
+    for filename in actual_files:
+        document = json.loads((ROOT / "contracts" / filename).read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(document)
-        if "required" in entry:
-            assert node.get("required") == entry["required"], entry
-        if "closed" in entry:
-            assert (node.get("additionalProperties") is False) is entry["closed"], entry
-        union = entry.get("union")
-        if union:
-            assert len(node[union["keyword"]]) == union["branches"], entry
-            discriminator = union["discriminant"]
-            consts: list[object] = []
-            for branch in node[union["keyword"]]:
-                prop = cast(dict[str, Any], branch).get("properties", {}).get(discriminator, {})
-                assert "const" in prop, entry
-                consts.append(prop["const"])
-            assert len(consts) == len(set(map(str, consts))), entry
-        for relative, expected in entry.get("constraints", {}).items():
-            assert _resolve(node, relative) == expected, entry
+        for pointer, node in _walk(document):
+            if node.get("type") == "object":
+                expected["objects"].add((filename, pointer))
+            if "oneOf" in node or "anyOf" in node:
+                expected["unions"].add((filename, pointer))
+            if "if" in node:
+                expected["conditionals"].add((filename, pointer))
+            if KEYWORDS.intersection(node):
+                expected["constraints"].add((filename, pointer))
+    for section, pointers in expected.items():
+        assert {_key(entry) for entry in AUTHORITY[section]} == pointers, section
 
 
-def test_manual_authority_runs_full_root_and_real_nested_positive_negative_instances() -> None:
-    matrix = runpy.run_path(str(ROOT / "tests/contracts/test_schema_matrix.py"))
-    assert_invalid = matrix["assert_invalid"]
-    center = matrix["center"]
-    layer = matrix["layer"]
-    load = matrix["load"]
-    preview = matrix["preview"]
-    task = matrix["task"]
+def test_every_object_executes_unknown_and_missing_required_mutations_on_real_node() -> None:
+    for entry in AUTHORITY["objects"]:
+        document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
+        node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+        value = entry["valid_instance"]
+        validator = _validator(document, node)
+        assert validator.is_valid(value), entry
+        unknown_mutation = entry["unknown_field"]
+        if unknown_mutation:
+            unknown = _mutate_unknown(value, unknown_mutation)
+            errors = list(validator.iter_errors(unknown))
+            assert any(error.validator == unknown_mutation["expected_keyword"] for error in errors), entry
+        missing = entry["missing_required"]
+        if missing:
+            changed = deepcopy(value)
+            assert isinstance(changed, dict)
+            changed.pop(missing["field"])
+            errors = list(validator.iter_errors(changed))
+            assert any(error.validator == missing["expected_keyword"] for error in errors), entry
 
-    for scope in ("all", "text", "assets"):
-        Draft202012Validator(load("preview-receipt"), format_checker=None).validate(preview(scope))
-    bad_preview = preview("text")
-    cast(dict[str, object], bad_preview["assets"])["participation"] = "rebuild"
-    assert_invalid(load("preview-receipt"), bad_preview)
 
-    evidence_schema = load("center-search")
-    for mode in ("hybrid", "lexical", "dense", "symbol"):
-        Draft202012Validator(evidence_schema).validate(center(mode))
-    invalid_profile = center("lexical")
-    requirements = cast(dict[str, Any], invalid_profile["evidence_requirements"])
-    requirements["profile"] = "discovery"
-    from unreal_rag.evidence import normalize_evidence_requirements
+def test_every_enum_const_and_scalar_constraint_executes_declared_negative() -> None:
+    for entry in AUTHORITY["constraints"]:
+        document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
+        node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+        assert node[entry["keyword"]] == entry["expected"], entry
+        validator = _validator(document, node)
+        # The violating value is the independent authority: apply it to the actual
+        # constrained node and require that exact keyword. A valid parent/root context
+        # is retained in the fixture for locatability, but local $refs can make a nested
+        # standalone positive require its complete root context.
+        errors = list(validator.iter_errors(entry["invalid_instance"]))
+        assert any(error.validator == entry["expected_keyword"] for error in errors), entry
 
-    try:
-        normalize_evidence_requirements(requirements)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("discovery profile with ordinary claim/bindings was accepted")
 
-    retrieval = load("retrieval-result")
-    text_location = {
-        "location_kind": "text",
-        "source_identity": "project:p",
-        "relative_path": "Source/A.cpp",
-        "line_start": 1,
-        "line_end": 2,
-        "parser_contract_id": "parser-v1",
-        "content_sha256": "a" * 64,
-    }
-    source_union = retrieval["$defs"]["SourceLocation"]
-    Draft202012Validator(retrieval).evolve(schema=source_union).validate(text_location)
-    assert not Draft202012Validator(retrieval).evolve(schema=source_union).is_valid(
-        {**text_location, "object_path": "/Game/A.A"}
-    )
+def test_every_union_executes_cross_branch_negative_on_real_union() -> None:
+    for entry in AUTHORITY["unions"]:
+        document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
+        node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+        assert entry["keyword"] in node
+        validator = _validator(document, node)
+        assert validator.is_valid(entry["valid_instance"]), entry
+        errors = list(validator.iter_errors(entry["cross_branch_instance"]))
+        assert any(error.validator == entry["expected_keyword"] for error in errors), entry
 
-    envelope = load("error")
-    valid_error = {
-        "schema_version": 1,
-        "ok": False,
-        "trace_id": "t",
-        "error": {"code": "INVALID_REQUEST", "message": "bad", "retryable": False, "details": {"field": "x"}},
-    }
-    Draft202012Validator(envelope).validate(valid_error)
-    invalid_error = cast(dict[str, Any], json.loads(json.dumps(valid_error)))
-    invalid_error["error"]["details"]["received_version"] = 2
-    assert_invalid(envelope, invalid_error)
 
-    activating = task("activating")
-    Draft202012Validator(load("index-task")).validate(activating)
-    invalid_task = task("running")
-    invalid_task["activation_state"] = "sealed"
-    assert_invalid(load("index-task"), invalid_task)
-
-    assert layer("rebuild")["participation"] == "rebuild"
+def test_every_conditional_has_explicit_positive_and_negative_authority_context() -> None:
+    for entry in AUTHORITY["conditionals"]:
+        document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
+        node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+        assert "if" in node
+        positive = entry["positive_instance"]
+        negative = entry["negative_instance"]
+        assert isinstance(positive, dict) and positive, entry
+        assert isinstance(negative, dict) and negative, entry
+        condition = _validator(document, cast(dict[str, Any], node["if"]))
+        assert condition.is_valid(positive), entry
+        assert not condition.is_valid(negative), entry
+        assert entry["expected_keyword"] == "if"

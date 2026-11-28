@@ -257,3 +257,29 @@
 - `corepack pnpm --filter unreal-rag-mcp test` → 实际 Node `v22.23.5`；`35 error mappings + root/$ref/format/generated-type roundtrip passed`。
 - `uv run pytest tests/contracts/test_type_generator_complete.py::test_cli_generates_python_and_typescript_and_is_stable -q` → `1 passed`，12 Python + 12 TypeScript 生产 schema 输出稳定。
 - `git diff --check` 与 `git diff --cached --check` → exit 0。
+
+---
+
+# Fix Round 5（循环路径拒绝与逐对象完整 schema authority）
+
+## 对 Round 4 过度声称的修正
+- Round 4 第 239 行关于“逐个真实 schema node”与“完整正反实例”的说法不准确：当时的 `schema-authority.json` 只有稀疏样本，不能作为完整 authority。本节以机器可执行清单和真实 schema 指针等集测试替代该说法；Round 4 的稀疏清单不再被视为 authority 证据。
+
+## 两项 Important 修复
+- relationship production validator 从首条 edge 的 `source_endpoint_key` 开始维护 visited endpoint 集；每条 edge 的 target 在加入前检查，任何重复都稳定拒绝 `relationship path repeats endpoint`。`validate_relationship_locator`、benchmark 与 evidence 调用链均继承该生产校验。
+- authority fixture 由 brief/design 人工冻结 expected 内容，测试只从真实 schema 提取 pointer 集合作防漏等集比较。覆盖 12 个 root、176 个真实 object、24 个真实 union、18 个 conditional、538 个 constraint 条目；constraint 明细为 const 139、enum 81、format 3、pattern 43、minimum 19、minLength 103、minItems 79、uniqueItems 71；实际 schema 中 maximum 为 0。每个对象执行 unknown-field（closed object）与 required 缺失，每个 enum/const/标量约束执行非法值，每个 union 执行 cross-branch，每个 conditional 使用人工正反 context 验证真实 `if` fragment。测试不删除 `allOf`、不重建微型 enum/union，也不从被测 schema 导出 expected 内容。
+
+## RED / GREEN 证据
+- relationship RED：合法 endpoint/edge/path ID 全部重算且 locator 同步的 `A→B→A` 首次得到 `Failed: DID NOT RAISE <class 'ValueError'>`。
+- relationship GREEN：加入 visited endpoint 校验后，循环路径被拒绝且 `A→B→C` 合法路径通过；聚焦测试 `1 passed`，relationship/authority 联合聚焦 `9 passed`。
+- authority GREEN：`uv run pytest tests/contracts/test_schema_authority_manifest.py -q` → `5 passed`；pointer coverage 对 object/union/conditional/constraint 四类真实集合均要求与人工清单完全相等。
+- 全量过程额外捕获并修正 fixture CRLF；首次全量精确错误为 `AssertionError: WindowsPath('D:/Github/Unreal-RAG/tests/fixtures/contracts/schema-authority.json')`，统一 LF 后 GREEN。
+
+## 最终验证
+- `uv run pytest tests/contracts tests/schemas -q` → `93 passed`。
+- `uv run pytest -q` → `101 passed`。
+- `uv run ruff check .` → `All checks passed!`。
+- `uv run mypy runtime tests tools` → `Success: no issues found in 37 source files`。
+- `corepack pnpm --filter unreal-rag-mcp test` → 实际执行 Node `v22.23.5`；`contracts: 35 error mappings + root/$ref/format/generated-type roundtrip passed`。
+- `uv run pytest tests/contracts/test_type_generator_complete.py::test_cli_generates_python_and_typescript_and_is_stable -q` → `1 passed`。
+- `git diff --check` 与 `git diff --cached --check` → exit 0。

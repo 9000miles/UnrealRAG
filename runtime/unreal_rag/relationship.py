@@ -52,6 +52,7 @@ def validate_relationship_identity(
         raise ValueError("relationship path hop_count mismatch")
     edge_ids: list[str] = []
     previous_target: object | None = None
+    visited_endpoint_keys: set[object] = set()
     for edge in edges:
         if not isinstance(edge, Mapping):
             raise TypeError("relationship edge must be an object")
@@ -99,6 +100,13 @@ def validate_relationship_identity(
             raise ValueError("relationship edge identity mismatch")
         if previous_target is not None and edge.get("source_endpoint_key") != previous_target:
             raise ValueError("relationship path edges are not continuous")
+        source_endpoint_key = edge.get("source_endpoint_key")
+        target_endpoint_key = edge.get("target_endpoint_key")
+        if previous_target is None:
+            visited_endpoint_keys.add(source_endpoint_key)
+        if target_endpoint_key in visited_endpoint_keys:
+            raise ValueError("relationship path repeats endpoint")
+        visited_endpoint_keys.add(target_endpoint_key)
         for field in ("source_identity", "generation_id", "raw_engine_identity"):
             if path.get(field) != edge.get(field):
                 raise ValueError(f"relationship path {field} mismatch")
