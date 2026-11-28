@@ -32,6 +32,31 @@ def test_rfc8785_uses_ecmascript_decimal_boundaries() -> None:
     )
 
 
+def test_rfc8785_serializes_safe_integers_as_ecmascript_numbers() -> None:
+    assert canonical_json_bytes([10**21, -(10**21), 2**53 - 1]) == (
+        b"[1e+21,-1e+21,9007199254740991]"
+    )
+
+
+@pytest.mark.parametrize("value", [2**53 + 1, -(2**53 + 1), 10**400])
+def test_rfc8785_rejects_integers_not_exactly_representable_as_binary64(value: int) -> None:
+    with pytest.raises(ValueError, match="binary64"):
+        canonical_json_bytes(value)
+
+
+def test_rfc8785_serializes_appendix_b_numeric_edges() -> None:
+    assert canonical_json_bytes(
+        [-0.0, 5e-324, 1.7976931348623157e308, 9007199254740992.0, 2.2250738585072014e-308]
+    ) == (
+        b"[0,5e-324,1.7976931348623157e+308,9007199254740992,2.2250738585072014e-308]"
+    )
+
+
+def test_rfc8785_rejects_lone_surrogates() -> None:
+    with pytest.raises(ValueError, match="surrogate"):
+        canonical_json_bytes("\ud800")
+
+
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
 def test_rfc8785_rejects_non_finite_numbers(value: float) -> None:
     with pytest.raises(ValueError, match="finite"):

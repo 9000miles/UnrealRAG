@@ -24,7 +24,13 @@ def _serialize(value: object) -> str:
     if isinstance(value, str):
         return _quote(value)
     if isinstance(value, int):
-        return str(value)
+        try:
+            binary64 = float(value)
+        except OverflowError as error:
+            raise ValueError("integer cannot be represented as binary64") from error
+        if not math.isfinite(binary64) or int(binary64) != value:
+            raise ValueError("integer cannot be represented as binary64")
+        return _serialize_float(binary64)
     if isinstance(value, float):
         return _serialize_float(value)
     if isinstance(value, list):
@@ -41,6 +47,8 @@ def _quote(value: str) -> str:
     pieces = ['"']
     for character in value:
         codepoint = ord(character)
+        if 0xD800 <= codepoint <= 0xDFFF:
+            raise ValueError("RFC 8785 strings cannot contain lone surrogates")
         if character == '"':
             pieces.append('\\"')
         elif character == "\\":

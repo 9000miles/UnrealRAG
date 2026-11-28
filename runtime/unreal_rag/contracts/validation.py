@@ -24,12 +24,17 @@ def validate_envelope(
     schema = registry.get(schema_name)
     if not isinstance(value, dict):
         raise ContractValidationError("INVALID_REQUEST", "", "value must be an object")
+    if any(not isinstance(key, str) for key in value):
+        raise ContractValidationError(
+            "INVALID_REQUEST", "", "object keys must be strings"
+        )
 
     if "schema_version" not in value:
         raise ContractValidationError(
             "INVALID_REQUEST", "/schema_version", "required field is missing"
         )
-    if value["schema_version"] != 1:
+    version = value["schema_version"]
+    if not isinstance(version, int) or isinstance(version, bool) or version != 1:
         raise ContractValidationError(
             "UNSUPPORTED_SCHEMA_VERSION",
             "/schema_version",
@@ -60,13 +65,21 @@ def validate_envelope(
 
 
 def _validate_property(key: str, value: object, schema: Schema) -> None:
-    if "const" in schema and value != schema["const"]:
+    if "const" in schema and not _json_equal(value, schema["const"]):
         raise ContractValidationError("INVALID_REQUEST", _pointer(key), "constant does not match")
     expected_type = schema.get("type")
     if expected_type == "string" and not isinstance(value, str):
         raise ContractValidationError("INVALID_REQUEST", _pointer(key), "must be a string")
     if expected_type == "integer" and (not isinstance(value, int) or isinstance(value, bool)):
         raise ContractValidationError("INVALID_REQUEST", _pointer(key), "must be an integer")
+
+
+def _json_equal(left: object, right: object) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+        return left == right
+    return type(left) is type(right) and left == right
 
 
 def _pointer(token: str) -> str:
