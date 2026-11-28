@@ -31,7 +31,7 @@
 
 ## 阶段一：仓库基线与机器契约
 
-### 任务 1：建立可重复的 monorepo 与验证入口
+### Task 1：建立可重复的 monorepo 与验证入口
 
 **文件：**
 - 新建：`package.json`
@@ -63,7 +63,7 @@ pnpm test
 
 **提交：** `构建：建立 Unreal RAG 单仓库基线`
 
-### 任务 2：实现 canonical JSON、摘要、版本 envelope 与 schema 工具链
+### Task 2：实现 canonical JSON、摘要、版本 envelope 与 schema 工具链
 
 **文件：**
 - 新建：`runtime/unreal_rag/contracts/canonical.py`
@@ -82,7 +82,7 @@ pnpm test
 
 **提交：** `契约：建立规范化 JSON 与版本校验基础`
 
-### 任务 3：冻结全部首版 JSON Schema 并消除证据歧义
+### Task 3：冻结全部首版 JSON Schema 并消除证据歧义
 
 **文件：**
 - 新建：`contracts/common-envelope.schema.json`
@@ -119,7 +119,7 @@ pnpm test
 
 **提交：** `契约：冻结首版机器接口与证据语义`
 
-### 任务 4：冻结 EngineAssociation、source identity 与不可变检索契约
+### Task 4：冻结 EngineAssociation、source identity 与不可变检索契约
 
 **文件：**
 - 新建：`runtime/unreal_rag/identity/engine.py`
@@ -144,7 +144,7 @@ pnpm test
 
 ## 阶段二：项目发现、配置与 Windows Owner
 
-### 任务 5：实现项目发现与项目身份
+### Task 5：实现项目发现与项目身份
 
 **文件：**
 - 新建：`runtime/unreal_rag/project/detect.py`
@@ -162,7 +162,7 @@ pnpm test
 
 **提交：** `功能：实现项目发现与稳定身份`
 
-### 任务 6：实现配置 schema、glob 与原子 apply
+### Task 6：实现配置 schema、glob 与原子 apply
 
 **文件：**
 - 新建：`runtime/unreal_rag/config/model.py`
@@ -182,7 +182,7 @@ pnpm test
 
 **提交：** `功能：实现项目配置预览与原子应用`
 
-### 任务 7：实现 Windows 独占 Owner 与 epoch 权威
+### Task 7：实现 Windows 独占 Owner 与 epoch 权威
 
 **文件：**
 - 新建：`runtime/unreal_rag/owner/windows_lock.py`
@@ -201,7 +201,7 @@ pnpm test
 
 **提交：** `功能：实现 Windows Owner 与 fencing epoch`
 
-### 任务 8：冻结恢复打开顺序与 repair 机器契约
+### Task 8：冻结恢复打开顺序与 repair 机器契约
 
 **文件：**
 - 新建：`runtime/unreal_rag/owner/recovery_policy.py`
@@ -223,7 +223,7 @@ pnpm test
 
 ## 阶段三：文本采集与关系事实
 
-### 任务 9：实现安全文件枚举、读取与编码规范化
+### Task 9：实现安全文件枚举、读取与编码规范化
 
 **文件：**
 - 新建：`runtime/unreal_rag/ingest/filesystem.py`
@@ -241,7 +241,7 @@ pnpm test
 
 **提交：** `功能：实现安全文件读取与编码规范化`
 
-### 任务 10：实现语言识别、专用 parser 与受限 fallback
+### Task 10：实现语言识别、专用 parser 与受限 fallback
 
 **文件：**
 - 新建：`runtime/unreal_rag/parsers/base.py`
@@ -265,7 +265,7 @@ pnpm test
 
 **提交：** `功能：实现多语言结构解析与安全回退`
 
-### 任务 11：实现文本 inventory、稳定 chunk 与增量判定
+### Task 11：实现文本 inventory、稳定 chunk 与增量判定
 
 **文件：**
 - 新建：`runtime/unreal_rag/inventory/text.py`
@@ -283,7 +283,7 @@ pnpm test
 
 **提交：** `功能：实现文本清单与稳定切块`
 
-### 任务 12：实现结构化文本关系事实与反向边
+### Task 12：实现结构化文本关系事实与反向边
 
 **文件：**
 - 新建：`runtime/unreal_rag/relationships/builder.py`
@@ -305,7 +305,7 @@ pnpm test
 
 ## 阶段四：UE-MCP 资源采集
 
-### 任务 13：实现 UE-MCP transport 与项目匹配门禁
+### Task 13：实现 UE-MCP transport 与项目匹配门禁
 
 **文件：**
 - 新建：`runtime/unreal_rag/uemcp/client.py`
@@ -322,7 +322,7 @@ pnpm test
 
 **提交：** `功能：实现 UE-MCP 连接与项目门禁`
 
-### 任务 14：实现 CapabilityInventory 与兼容判定
+### Task 14：实现 CapabilityInventory 与兼容判定
 
 **文件：**
 - 新建：`runtime/unreal_rag/uemcp/capabilities.py`
@@ -339,7 +339,7 @@ pnpm test
 
 **提交：** `契约：实现 UE-MCP 能力发现与兼容判定`
 
-### 任务 15：实现完整 snapshot 分页与摘要证明
+### Task 15：实现完整 snapshot 分页与摘要证明
 
 **文件：**
 - 新建：`runtime/unreal_rag/uemcp/snapshot.py`
@@ -358,7 +358,7 @@ pnpm test
 
 **提交：** `功能：实现 UE 资源完整快照协议`
 
-### 任务 16：规范化 AssetDocument、资源清单与依赖关系
+### Task 16：规范化 AssetDocument、资源清单与依赖关系
 
 **文件：**
 - 新建：`runtime/unreal_rag/assets/document.py`
@@ -381,7 +381,7 @@ pnpm test
 
 ## 阶段五：generation、任务、恢复与生命周期
 
-### 任务 17：实现 PreviewReceipt、HMAC 与任务幂等
+### Task 17：实现 PreviewReceipt、HMAC 与任务幂等
 
 **文件：**
 - 新建：`runtime/unreal_rag/index/preview.py`
@@ -399,7 +399,7 @@ pnpm test
 
 **提交：** `功能：实现索引预览收据与任务幂等`
 
-### 任务 18：实现整体 candidate 与 scoped generation 合成
+### Task 18：实现整体 candidate 与 scoped generation 合成
 
 **文件：**
 - 新建：`runtime/unreal_rag/index/generation.py`
@@ -418,7 +418,7 @@ pnpm test
 
 **提交：** `功能：实现自包含整体 generation`
 
-### 任务 19：实现 journal 状态机与 current 原子激活
+### Task 19：实现 journal 状态机与 current 原子激活
 
 **文件：**
 - 新建：`runtime/unreal_rag/index/journal.py`
@@ -436,7 +436,7 @@ pnpm test
 
 **提交：** `功能：实现索引日志与原子激活`
 
-### 任务 20：实现恢复决策表
+### Task 20：实现恢复决策表
 
 **文件：**
 - 新建：`runtime/unreal_rag/index/recover.py`
@@ -451,7 +451,7 @@ pnpm test
 
 **提交：** `功能：实现逐阶段崩溃恢复矩阵`
 
-### 任务 21：实现取消、晚 worker fencing 与任务查询
+### Task 21：实现取消、晚 worker fencing 与任务查询
 
 **文件：**
 - 新建：`runtime/unreal_rag/tasks/service.py`
@@ -469,7 +469,7 @@ pnpm test
 
 **提交：** `功能：实现任务取消与 worker fencing`
 
-### 任务 22：实现 reader lease、GC、备份与恢复
+### Task 22：实现 reader lease、GC、备份与恢复
 
 **文件：**
 - 新建：`runtime/unreal_rag/index/leases.py`
@@ -493,7 +493,7 @@ pnpm test
 
 ## 阶段六：向量、检索、关系路径与证据
 
-### 任务 23：实现 embedding/reranker backend 与本地索引适配器
+### Task 23：实现 embedding/reranker backend 与本地索引适配器
 
 **文件：**
 - 新建：`runtime/unreal_rag/models/embedding.py`
@@ -514,7 +514,7 @@ pnpm test
 
 **提交：** `功能：实现模型与混合索引适配器`
 
-### 任务 24：实现单库候选、关系遍历与 Weighted RRF
+### Task 24：实现单库候选、关系遍历与 Weighted RRF
 
 **文件：**
 - 新建：`runtime/unreal_rag/retrieval/channels.py`
@@ -533,7 +533,7 @@ pnpm test
 
 **提交：** `功能：实现单库混合检索与关系路径`
 
-### 任务 25：实现项目/中心融合、去重、rerank 与降级
+### Task 25：实现项目/中心融合、去重、rerank 与降级
 
 **文件：**
 - 新建：`runtime/unreal_rag/retrieval/orchestrator.py`
@@ -553,7 +553,7 @@ pnpm test
 
 **提交：** `功能：实现项目与中心组合检索`
 
-### 任务 26：实现 EvidenceAssessment 四态判定
+### Task 26：实现 EvidenceAssessment 四态判定
 
 **文件：**
 - 新建：`runtime/unreal_rag/evidence/validate.py`
@@ -575,7 +575,7 @@ pnpm test
 
 ## 阶段七：动态同步与本地 MCP
 
-### 任务 27：实现 watcher、epoch、水位与完整对账
+### Task 27：实现 watcher、epoch、水位与完整对账
 
 **文件：**
 - 新建：`runtime/unreal_rag/sync/text.py`
@@ -595,7 +595,7 @@ pnpm test
 
 **提交：** `功能：实现动态同步与补偿对账`
 
-### 任务 28：实现 stdio MCP 工具与统一 envelope
+### Task 28：实现 stdio MCP 工具与统一 envelope
 
 **文件：**
 - 新建：`runtime/unreal_rag/mcp/server.py`
@@ -616,7 +616,7 @@ pnpm test
 
 **提交：** `功能：实现本地 stdio MCP 工具集`
 
-### 任务 29：实现 runtime idle、trace 与隐私诊断
+### Task 29：实现 runtime idle、trace 与隐私诊断
 
 **文件：**
 - 新建：`runtime/unreal_rag/runtime/lifecycle.py`
@@ -639,7 +639,7 @@ pnpm test
 
 ## 阶段八：公共语料、中心与发布信任
 
-### 任务 30A：用探针冻结前置非质量运行参数
+### Task 30A：用探针冻结前置非质量运行参数
 
 **文件：**
 - 新建：`benchmarks/runtime/limits.yaml`
@@ -660,7 +660,7 @@ pnpm test
 
 **提交：** `配置：冻结前置运行限制与支持矩阵`
 
-### 任务 30：实现公共来源描述、源码/文档采集与覆盖证明
+### Task 30：实现公共来源描述、源码/文档采集与覆盖证明
 
 **文件：**
 - 新建：`runtime/unreal_rag/public/source_descriptor.py`
@@ -679,7 +679,7 @@ pnpm test
 
 **提交：** `功能：实现公共语料采集与覆盖校验`
 
-### 任务 31：实现中心 generation 管理 CLI 与安全 artifact 导入
+### Task 31：实现中心 generation 管理 CLI 与安全 artifact 导入
 
 **文件：**
 - 新建：`runtime/unreal_rag/center/cli.py`
@@ -698,7 +698,7 @@ pnpm test
 
 **提交：** `功能：实现公共引擎库管理与安全导入`
 
-### 任务 32：实现 8010 只读中心 API 与 ServerLimits
+### Task 32：实现 8010 只读中心 API 与 ServerLimits
 
 **文件：**
 - 新建：`runtime/unreal_rag/center/app.py`
@@ -717,7 +717,7 @@ pnpm test
 
 **提交：** `功能：实现受限只读中心服务`
 
-### 任务 33：实现中心授权配置与 SSRF 防护
+### Task 33：实现中心授权配置与 SSRF 防护
 
 **文件：**
 - 新建：`packages/unreal-rag-mcp/src/settings.ts`
@@ -737,7 +737,7 @@ pnpm test
 
 **提交：** `功能：实现中心来源授权与 SSRF 防护`
 
-### 任务 34：实现发布签名、防降级与回滚账本
+### Task 34：实现发布签名、防降级与回滚账本
 
 **文件：**
 - 新建：`runtime/unreal_rag/release/manifest.py`
@@ -758,7 +758,7 @@ pnpm test
 
 ## 阶段九：npm、DSH 与安装生命周期
 
-### 任务 34A：构建、签名并验证自包含 runtime artifact
+### Task 34A：构建、签名并验证自包含 runtime artifact
 
 **文件：**
 - 新建：`tools/runtime-builder/package_runtime.py`
@@ -778,7 +778,7 @@ pnpm test
 
 **提交：** `构建：实现可验证 runtime artifact 流水线`
 
-### 任务 35：实现小型 Node CLI、bootstrap 信任与显式 setup
+### Task 35：实现小型 Node CLI、bootstrap 信任与显式 setup
 
 **文件：**
 - 新建：`packages/unreal-rag-mcp/src/cli.ts`
@@ -802,7 +802,7 @@ pnpm test
 
 **提交：** `功能：实现 npm 启动器与显式安装`
 
-### 任务 36：实现升级、回滚、卸载与项目数据保留
+### Task 36：实现升级、回滚、卸载与项目数据保留
 
 **文件：**
 - 新建：`packages/unreal-rag-mcp/src/compatibility.ts`
@@ -823,7 +823,7 @@ pnpm test
 
 **提交：** `功能：实现 runtime 升级回滚与卸载`
 
-### 任务 37：实现 DSH 配置 preview/apply/remove
+### Task 37：实现 DSH 配置 preview/apply/remove
 
 **文件：**
 - 新建：`packages/unreal-rag-mcp/src/commands.ts`
@@ -847,7 +847,7 @@ pnpm test
 
 ## 阶段十：benchmark、数值冻结与最终验收
 
-### 任务 38：把前置运行参数编码进正式契约
+### Task 38：把前置运行参数编码进正式契约
 
 **文件：**
 - 修改：`benchmarks/runtime/limits.yaml`
@@ -875,7 +875,7 @@ pnpm test
 
 **提交：** `配置：冻结首版运行限制与支持矩阵`
 
-### 任务 39：实现 benchmark fixture、scorer 与数据集隔离
+### Task 39：实现 benchmark fixture、scorer 与数据集隔离
 
 **文件：**
 - 新建：`benchmarks/cases/`
@@ -895,7 +895,7 @@ pnpm test
 
 **提交：** `测试：建立领域化检索与证据评测集`
 
-### 任务 40：运行基线、调参并冻结最终检索门禁
+### Task 40：运行基线、调参并冻结最终检索门禁
 
 **文件：**
 - 新建：`benchmarks/reports/baseline.json`
@@ -921,7 +921,7 @@ pnpm test
 
 **提交：** `质量：冻结首版检索参数与发布门禁`
 
-### 任务 41：执行故障注入与完整 E2E 矩阵
+### Task 41：执行故障注入与完整 E2E 矩阵
 
 **文件：**
 - 新建：`tests/e2e/mock/`
@@ -949,7 +949,7 @@ pnpm test
 
 **提交：** `测试：完成 Unreal RAG 全链路故障验收`
 
-### 任务 42：最终文档、SBOM、发布候选与独立审查
+### Task 42：最终文档、SBOM、发布候选与独立审查
 
 **文件：**
 - 新建：`README.md`
