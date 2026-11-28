@@ -21,10 +21,12 @@ jobs:
           node-version: "22"
           cache: pnpm
       - run: uv sync --frozen
+      - run: pnpm check:schemas
       - run: uv run pytest -q
       - run: uv run ruff check .
-      - run: uv run mypy runtime
+      - run: uv run mypy runtime tests
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm lint
+      - run: pnpm check:docs
       - run: git diff --check

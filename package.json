@@ -10,7 +10,7 @@
     "test": "corepack pnpm -r test",
     "lint": "corepack pnpm -r lint",
     "typecheck": "corepack pnpm -r typecheck",
-    "check:schemas": "python -m pytest tests/contracts -q",
-    "check:docs": "python -m pytest tests/test_repository_layout.py -q"
+    "check:schemas": "uv run pytest tests/schemas -q",
+    "check:docs": "uv run pytest tests/test_repository_layout.py -q -k markdown"
   }
 }
