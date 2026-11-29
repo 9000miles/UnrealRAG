@@ -4914,266 +4914,573 @@
     {
       "schema": "benchmark-case.schema.json",
       "schema_pointer": "/$defs/RelationshipEdge/allOf/0",
-      "positive_instance": {
-        "direction": "forward"
+      "then": {
+        "valid_instance": {
+          "direction": "forward"
+        },
+        "invalid_instance": {
+          "direction": "forward",
+          "derived_from_edge_id": "e1"
+        },
+        "expected_keyword": "not",
+        "required_fields": []
       },
-      "negative_instance": {
-        "direction": "derived_reverse",
-        "derived_from_edge_id": "e1"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "direction": "derived_reverse",
+          "derived_from_edge_id": "e1"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-forward values are intentionally unconstrained by this conditional; the following conditional owns derived_reverse requirements."
+      }
     },
     {
       "schema": "benchmark-case.schema.json",
       "schema_pointer": "/$defs/RelationshipEdge/allOf/1",
-      "positive_instance": {
-        "direction": "derived_reverse",
-        "derived_from_edge_id": "e1"
+      "then": {
+        "valid_instance": {
+          "direction": "derived_reverse",
+          "derived_from_edge_id": "e1"
+        },
+        "invalid_instance": {
+          "direction": "derived_reverse"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "derived_from_edge_id"
+        ]
       },
-      "negative_instance": {
-        "direction": "forward"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "direction": "forward"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-derived_reverse values are intentionally unconstrained by this conditional; the preceding conditional owns forward restrictions."
+      }
     },
     {
       "schema": "benchmark-case.schema.json",
       "schema_pointer": "/$defs/ExpectedEvidence/allOf/0",
-      "positive_instance": {
-        "evidence_kind": "relationship_path",
-        "relationship_path": {}
+      "then": {
+        "valid_instance": {
+          "evidence_kind": "relationship_path",
+          "relationship_path": {}
+        },
+        "invalid_instance": {
+          "evidence_kind": "relationship_path"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "relationship_path"
+        ]
       },
-      "negative_instance": {
-        "evidence_kind": "text"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": true,
+        "valid_instance": {
+          "evidence_kind": "text"
+        },
+        "invalid_instance": {
+          "evidence_kind": "text",
+          "relationship_path": {}
+        },
+        "expected_keyword": "not",
+        "required_fields": [],
+        "unconstrained_reason": null
+      }
     },
     {
       "schema": "center-search.schema.json",
       "schema_pointer": "/allOf/0",
-      "positive_instance": {
-        "mode": "lexical",
-        "query_text": "q"
-      },
-      "negative_instance": {
-        "mode": "dense",
-        "query_vector": [
-          0.1
+      "then": {
+        "valid_instance": {
+          "mode": "lexical",
+          "query_text": "q"
+        },
+        "invalid_instance": {
+          "mode": "lexical"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "query_text"
         ]
       },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "dense",
+          "query_vector": [
+            0.1
+          ]
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: dense mode query requirements are owned by the next conditional."
+      }
     },
     {
       "schema": "center-search.schema.json",
       "schema_pointer": "/allOf/1",
-      "positive_instance": {
-        "mode": "dense",
-        "query_vector": [
-          0.1
+      "then": {
+        "valid_instance": {
+          "mode": "dense",
+          "query_vector": [
+            0.1
+          ]
+        },
+        "invalid_instance": {
+          "mode": "dense"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "query_vector"
         ]
       },
-      "negative_instance": {
-        "mode": "lexical",
-        "query_text": "q"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "lexical",
+          "query_text": "q"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-dense modes are intentionally handled by their own conditionals."
+      }
     },
     {
       "schema": "center-search.schema.json",
       "schema_pointer": "/allOf/2",
-      "positive_instance": {
-        "mode": "symbol",
-        "symbol_query": "A"
-      },
-      "negative_instance": {
-        "mode": "dense",
-        "query_vector": [
-          0.1
+      "then": {
+        "valid_instance": {
+          "mode": "symbol",
+          "symbol_query": "A"
+        },
+        "invalid_instance": {
+          "mode": "symbol"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "symbol_query"
         ]
       },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "dense",
+          "query_vector": [
+            0.1
+          ]
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-symbol modes are intentionally handled by their own conditionals."
+      }
     },
     {
       "schema": "index-task.schema.json",
       "schema_pointer": "/allOf/0",
-      "positive_instance": {
-        "status": "activating",
-        "activation_state": "sealed"
+      "then": {
+        "valid_instance": {
+          "status": "activating",
+          "activation_state": "sealed"
+        },
+        "invalid_instance": {
+          "status": "activating"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "activation_state"
+        ]
       },
-      "negative_instance": {
-        "status": "running"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": true,
+        "valid_instance": {
+          "status": "running"
+        },
+        "invalid_instance": {
+          "status": "running",
+          "activation_state": "sealed"
+        },
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": null
+      }
     },
     {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/0",
-      "positive_instance": {
-        "evidence_kind": "text",
-        "locator_selector": {
-          "locator_kind": "text"
-        }
+      "then": {
+        "valid_instance": {
+          "evidence_kind": "text",
+          "locator_selector": {
+            "locator_kind": "text"
+          }
+        },
+        "invalid_instance": {
+          "evidence_kind": "text",
+          "locator_selector": {
+            "locator_kind": "asset"
+          }
+        },
+        "expected_keyword": "const",
+        "required_fields": []
       },
-      "negative_instance": {
-        "evidence_kind": "asset",
-        "locator_selector": {
-          "locator_kind": "asset"
-        }
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "evidence_kind": "asset",
+          "locator_selector": {
+            "locator_kind": "asset"
+          }
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-text locator matching is owned by the asset and relationship_path conditionals."
+      }
     },
     {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/1",
-      "positive_instance": {
-        "evidence_kind": "asset",
-        "locator_selector": {
-          "locator_kind": "asset"
-        }
+      "then": {
+        "valid_instance": {
+          "evidence_kind": "asset",
+          "locator_selector": {
+            "locator_kind": "asset"
+          }
+        },
+        "invalid_instance": {
+          "evidence_kind": "asset",
+          "locator_selector": {
+            "locator_kind": "relationship_path"
+          }
+        },
+        "expected_keyword": "const",
+        "required_fields": []
       },
-      "negative_instance": {
-        "evidence_kind": "relationship_path",
-        "locator_selector": {
-          "locator_kind": "relationship_path"
-        }
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "evidence_kind": "relationship_path",
+          "locator_selector": {
+            "locator_kind": "relationship_path"
+          }
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-asset locator matching is owned by the text and relationship_path conditionals."
+      }
     },
     {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/properties/evidence_requirements/properties/claims/items/properties/evidence_bindings/items/allOf/2",
-      "positive_instance": {
-        "evidence_kind": "relationship_path",
-        "locator_selector": {
-          "locator_kind": "relationship_path"
-        }
+      "then": {
+        "valid_instance": {
+          "evidence_kind": "relationship_path",
+          "locator_selector": {
+            "locator_kind": "relationship_path"
+          }
+        },
+        "invalid_instance": {
+          "evidence_kind": "relationship_path",
+          "locator_selector": {
+            "locator_kind": "text"
+          }
+        },
+        "expected_keyword": "const",
+        "required_fields": []
       },
-      "negative_instance": {
-        "evidence_kind": "text",
-        "locator_selector": {
-          "locator_kind": "text"
-        }
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "evidence_kind": "text",
+          "locator_selector": {
+            "locator_kind": "text"
+          }
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-relationship_path locator matching is owned by the text and asset conditionals."
+      }
     },
     {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/allOf/0",
-      "positive_instance": {
-        "mode": "lexical",
-        "query_text": "q"
-      },
-      "negative_instance": {
-        "mode": "dense",
-        "query_vector": [
-          0.1
+      "then": {
+        "valid_instance": {
+          "mode": "lexical",
+          "query_text": "q"
+        },
+        "invalid_instance": {
+          "mode": "lexical"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "query_text"
         ]
       },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "dense",
+          "query_vector": [
+            0.1
+          ]
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: dense mode query requirements are owned by the next conditional."
+      }
     },
     {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/allOf/1",
-      "positive_instance": {
-        "mode": "dense",
-        "query_vector": [
-          0.1
+      "then": {
+        "valid_instance": {
+          "mode": "dense",
+          "query_vector": [
+            0.1
+          ]
+        },
+        "invalid_instance": {
+          "mode": "dense"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "query_vector"
         ]
       },
-      "negative_instance": {
-        "mode": "lexical",
-        "query_text": "q"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "lexical",
+          "query_text": "q"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-dense modes are intentionally handled by their own conditionals."
+      }
     },
     {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/allOf/2",
-      "positive_instance": {
-        "mode": "symbol",
-        "symbol_query": "A"
-      },
-      "negative_instance": {
-        "mode": "dense",
-        "query_vector": [
-          0.1
+      "then": {
+        "valid_instance": {
+          "mode": "symbol",
+          "symbol_query": "A"
+        },
+        "invalid_instance": {
+          "mode": "symbol"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "symbol_query"
         ]
       },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "dense",
+          "query_vector": [
+            0.1
+          ]
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-symbol modes are intentionally handled by their own conditionals."
+      }
     },
     {
       "schema": "preview-receipt.schema.json",
       "schema_pointer": "/allOf/0",
-      "positive_instance": {
-        "scope": "all",
-        "text": {
-          "participation": "rebuild"
+      "then": {
+        "valid_instance": {
+          "scope": "all",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
         },
-        "assets": {
-          "participation": "rebuild"
-        }
+        "invalid_instance": {
+          "scope": "all",
+          "text": {
+            "participation": "carry_forward"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "expected_keyword": "const",
+        "required_fields": []
       },
-      "negative_instance": {
-        "scope": "text"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "scope": "text",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "carry_forward"
+          }
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: text and assets scopes are governed by their dedicated conditionals."
+      }
     },
     {
       "schema": "preview-receipt.schema.json",
       "schema_pointer": "/allOf/1",
-      "positive_instance": {
-        "scope": "text",
-        "text": {
-          "participation": "rebuild"
+      "then": {
+        "valid_instance": {
+          "scope": "text",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "carry_forward"
+          }
         },
-        "assets": {
-          "participation": "carry_forward"
-        }
+        "invalid_instance": {
+          "scope": "text",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "expected_keyword": "enum",
+        "required_fields": []
       },
-      "negative_instance": {
-        "scope": "assets"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "scope": "assets",
+          "text": {
+            "participation": "carry_forward"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: all and assets scopes are governed by their dedicated conditionals."
+      }
     },
     {
       "schema": "preview-receipt.schema.json",
       "schema_pointer": "/allOf/2",
-      "positive_instance": {
-        "scope": "assets",
-        "text": {
-          "participation": "carry_forward"
+      "then": {
+        "valid_instance": {
+          "scope": "assets",
+          "text": {
+            "participation": "carry_forward"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
         },
-        "assets": {
-          "participation": "rebuild"
-        }
+        "invalid_instance": {
+          "scope": "assets",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "expected_keyword": "enum",
+        "required_fields": []
       },
-      "negative_instance": {
-        "scope": "all"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "scope": "all",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: all and text scopes are governed by their dedicated conditionals."
+      }
     },
     {
       "schema": "retrieval-result.schema.json",
       "schema_pointer": "/$defs/RelationshipEdge/allOf/0",
-      "positive_instance": {
-        "direction": "forward"
+      "then": {
+        "valid_instance": {
+          "direction": "forward"
+        },
+        "invalid_instance": {
+          "direction": "forward",
+          "derived_from_edge_id": "e1"
+        },
+        "expected_keyword": "not",
+        "required_fields": []
       },
-      "negative_instance": {
-        "direction": "derived_reverse",
-        "derived_from_edge_id": "e1"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "direction": "derived_reverse",
+          "derived_from_edge_id": "e1"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-forward values are intentionally unconstrained by this conditional; the following conditional owns derived_reverse requirements."
+      }
     },
     {
       "schema": "retrieval-result.schema.json",
       "schema_pointer": "/$defs/RelationshipEdge/allOf/1",
-      "positive_instance": {
-        "direction": "derived_reverse",
-        "derived_from_edge_id": "e1"
+      "then": {
+        "valid_instance": {
+          "direction": "derived_reverse",
+          "derived_from_edge_id": "e1"
+        },
+        "invalid_instance": {
+          "direction": "derived_reverse"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "derived_from_edge_id"
+        ]
       },
-      "negative_instance": {
-        "direction": "forward"
-      },
-      "expected_keyword": "if"
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "direction": "forward"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "No else branch: non-derived_reverse values are intentionally unconstrained by this conditional; the preceding conditional owns forward restrictions."
+      }
     }
   ],
   "constraints": [

@@ -283,3 +283,32 @@
 - `corepack pnpm --filter unreal-rag-mcp test` → 实际执行 Node `v22.23.5`；`contracts: 35 error mappings + root/$ref/format/generated-type roundtrip passed`。
 - `uv run pytest tests/contracts/test_type_generator_complete.py::test_cli_generates_python_and_typescript_and_is_stable -q` → `1 passed`。
 - `git diff --check` 与 `git diff --cached --check` → exit 0。
+
+---
+
+# 额外定向修复（用户批准超出 5 轮上限）
+
+## 批准与范围
+- 用户额外批准仅关闭最终 review 的唯一 Important：18 条 conditional authority 不得只验证 `if` 命中，必须以完整 conditional node 执行冻结的 `then`/`else` 正反实例，并用 mutation probe 证明删除或弱化分支会被捕获。
+- 本轮未改生产 schema 或运行时代码，只收紧独立 authority fixture 与机器执行测试。
+
+## 18 项覆盖
+- 完整覆盖 18/18 conditional：benchmark-case 3、center-search 3、index-task 1、mcp-tools 6、preview-receipt 3、retrieval-result 2。
+- 18/18 `then` 分支均有独立冻结的合法实例、违反实例、预期 keyword 与相关 required fields；validator 在完整 conditional node 上执行，不再单独验证 `if` fragment。
+- 真实 `else` 共 2 条：benchmark `ExpectedEvidence` 的非 relationship_path 禁止 `relationship_path`，index-task 的非 activating 状态禁止 `activation_state`，均有独立正反实例。
+- 其余 16 条仅含 `then`、无 `else`；fixture 对每条记录 `unconstrained_reason`，以独立合法非命中实例确认其有意不受该 conditional 约束，未虚构负例。
+
+## TDD 与 mutation 证据
+- RED：先改测试读取完整 `then`/`else` authority，运行 `uv run pytest tests/contracts/test_schema_authority_manifest.py -q`，得到 `3 failed, 4 passed`；首个精确失败为 `KeyError: 'then'`，证明旧 fixture 缺少分支 authority。
+- GREEN：补齐人工冻结 fixture 后同命令 `7 passed`。
+- 自动 mutation test 对每个有约束分支分别执行两类变异：删除 branch、将 branch 弱化为空 schema。每类覆盖 20 个真实受约束分支（18 `then` + 2 `else`），共 40 次 mutation，均要求对应 authority 断言失败；测试自身固定断言 `exercised == 20`，防止静默漏项。
+
+## 最终验证
+- `uv run pytest tests/contracts/test_schema_authority_manifest.py -q` → `7 passed in 0.74s`。
+- `uv run pytest tests/contracts tests/schemas -q` → `95 passed in 8.01s`。
+- `uv run pytest -q` → `103 passed in 6.69s`。
+- `uv run ruff check .` → `All checks passed!`。
+- `uv run mypy runtime tests tools` → `Success: no issues found in 37 source files`。
+- `corepack pnpm --filter unreal-rag-mcp test` → 外层 pnpm 报宿主 Node 24 engine warning，但实际编译/测试进程打印并运行 Node `v22.23.5`，`35 error mappings + root/$ref/format/generated-type roundtrip passed`。
+- `uv run pytest tests/contracts/test_type_generator_complete.py::test_cli_generates_python_and_typescript_and_is_stable -q` → `1 passed in 0.48s`。
+- `git diff --check` 与 `git diff --cached --check` → exit 0。

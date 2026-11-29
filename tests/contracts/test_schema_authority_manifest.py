@@ -5,6 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).parents[2]
@@ -115,16 +116,59 @@ def test_every_union_executes_cross_branch_negative_on_real_union() -> None:
         assert any(error.validator == entry["expected_keyword"] for error in errors), entry
 
 
-def test_every_conditional_has_explicit_positive_and_negative_authority_context() -> None:
+def _assert_error(
+    errors: list[Any], expected_keyword: str, expected_fields: list[str], entry: dict[str, Any]
+) -> None:
+    matching = [error for error in errors if error.validator == expected_keyword]
+    assert matching, entry
+    for field in expected_fields:
+        assert any(field in error.validator_value for error in matching), entry
+
+
+def _assert_conditional_authority(document: dict[str, Any], entry: dict[str, Any]) -> None:
+    node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+    assert "if" in node and "then" in node, entry
+    validator = _validator(document, node)
+
+    then = entry["then"]
+    assert validator.is_valid(then["valid_instance"]), entry
+    then_errors = list(validator.iter_errors(then["invalid_instance"]))
+    _assert_error(then_errors, then["expected_keyword"], then["required_fields"], entry)
+
+    otherwise = entry["else"]
+    assert validator.is_valid(otherwise["valid_instance"]), entry
+    if otherwise["present"]:
+        assert "else" in node, entry
+        else_errors = list(validator.iter_errors(otherwise["invalid_instance"]))
+        _assert_error(else_errors, otherwise["expected_keyword"], otherwise["required_fields"], entry)
+    else:
+        assert "else" not in node, entry
+        assert otherwise["invalid_instance"] is None, entry
+        assert otherwise["expected_keyword"] is None, entry
+        assert otherwise["required_fields"] == [], entry
+        assert otherwise["unconstrained_reason"], entry
+
+
+def test_every_conditional_executes_complete_then_and_else_authority_contexts() -> None:
     for entry in AUTHORITY["conditionals"]:
         document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
-        node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
-        assert "if" in node
-        positive = entry["positive_instance"]
-        negative = entry["negative_instance"]
-        assert isinstance(positive, dict) and positive, entry
-        assert isinstance(negative, dict) and negative, entry
-        condition = _validator(document, cast(dict[str, Any], node["if"]))
-        assert condition.is_valid(positive), entry
-        assert not condition.is_valid(negative), entry
-        assert entry["expected_keyword"] == "if"
+        _assert_conditional_authority(document, entry)
+
+
+@pytest.mark.parametrize("mutation", ["remove", "weaken"])
+def test_every_constrained_conditional_branch_is_killed_by_authority_fixture(mutation: str) -> None:
+    exercised = 0
+    for entry in AUTHORITY["conditionals"]:
+        for branch in ("then", "else"):
+            if branch == "else" and not entry["else"]["present"]:
+                continue
+            document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
+            node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+            if mutation == "remove":
+                del node[branch]
+            else:
+                node[branch] = {}
+            with pytest.raises(AssertionError):
+                _assert_conditional_authority(document, entry)
+            exercised += 1
+    assert exercised == 20

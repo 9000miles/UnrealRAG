@@ -9,4 +9,5 @@ Task 2: fix round 1/5 (3 addressed, 2 open — 递归 const 类型语义、lone-
 Task 2: fix round 2/5 (2 addressed, 0 open — 递归 JSON 相等与键预校验；commits f789c7f..e640f2d)
 Task 2: complete (commits 466e3c8..e640f2d, review clean)
 Task 3: fix round 4/5 (6 addressed, 0 open — EvidenceRequirements benchmark 语义、完整 relationship authority、真实 TS/Python root/$ref/format 闭环、production preview dispatcher；commit 50fc71f)
-Task 3: fix round 5/5 (2 addressed, 0 open — relationship 重复 endpoint 稳定拒绝、12 roots 逐对象/union/conditional/constraint 完整人工 schema authority；commit 待本轮提交)
+Task 3: fix round 5/5 (2 addressed, 0 open — relationship 重复 endpoint 稳定拒绝、12 roots 逐对象/union/conditional/constraint 完整人工 schema authority；commit 6150d2e)
+Task 3: user-approved targeted fix beyond round 5 (final review唯一 Important — 18/18 conditional 完整 then/else authority + 删除/弱化分支 mutation gate；commit 与本条 ledger 同次提交)
