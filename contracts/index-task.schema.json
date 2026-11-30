@@ -208,6 +208,216 @@
           "activation_state": false
         }
       }
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "text": {
+              "properties": {
+                "participation": {
+                  "const": "rebuild"
+                },
+                "source_generation": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "properties": {
+                "participation": {
+                  "const": "carry_forward"
+                },
+                "source_generation": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "properties": {
+                "participation": {
+                  "const": "canonical_empty"
+                },
+                "source_generation": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "assets": {
+              "properties": {
+                "participation": {
+                  "const": "rebuild"
+                },
+                "source_generation": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "assets": {
+              "properties": {
+                "participation": {
+                  "const": "carry_forward"
+                },
+                "source_generation": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "assets": {
+              "properties": {
+                "participation": {
+                  "const": "canonical_empty"
+                },
+                "source_generation": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "baseline_generation": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "text": {
+            "properties": {
+              "participation": {
+                "not": {
+                  "const": "carry_forward"
+                }
+              }
+            }
+          },
+          "assets": {
+            "properties": {
+              "participation": {
+                "not": {
+                  "const": "carry_forward"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "all"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "text": {
+            "properties": {
+              "participation": {
+                "const": "rebuild"
+              }
+            }
+          },
+          "assets": {
+            "properties": {
+              "participation": {
+                "const": "rebuild"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "text"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "text": {
+            "properties": {
+              "participation": {
+                "const": "rebuild"
+              }
+            }
+          },
+          "assets": {
+            "properties": {
+              "participation": {
+                "not": {
+                  "const": "rebuild"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "assets"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assets": {
+            "properties": {
+              "participation": {
+                "const": "rebuild"
+              }
+            }
+          },
+          "text": {
+            "properties": {
+              "participation": {
+                "not": {
+                  "const": "rebuild"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

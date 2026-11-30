@@ -9,13 +9,16 @@
       "const": 1
     },
     "receipt_id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "project_identity": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "root_file_id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "config_sha256": {
       "type": "string",
@@ -26,7 +29,8 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "raw_engine_identity": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "contract_ids": {
       "type": "array",
@@ -59,11 +63,19 @@
         },
         "bytes": {
           "type": "integer"
+        },
+        "disk_bytes": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "integer"
         }
       },
       "required": [
         "documents",
-        "bytes"
+        "bytes",
+        "disk_bytes",
+        "tasks"
       ]
     },
     "excluded": {
@@ -87,16 +99,22 @@
       ]
     },
     "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:(?:[0-5]\\d)(?:\\.\\d+)?Z$"
     },
     "expires_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:(?:[0-5]\\d)(?:\\.\\d+)?Z$"
     },
     "nonce": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "signature": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "baseline_generation": {
       "type": [
@@ -108,7 +126,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "pattern": "^[0-9a-f]{64}$"
     },
     "text": {
       "type": "object",
@@ -131,7 +150,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "pattern": "^[0-9a-f]{64}$"
         },
         "component_sha256": {
           "type": "string",
@@ -185,6 +205,62 @@
         "completeness",
         "indexed_epoch",
         "observed_epoch"
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "participation": {
+                  "const": "rebuild"
+                },
+                "source_generation": {
+                  "const": null
+                },
+                "source_manifest_sha256": {
+                  "const": null
+                },
+                "configured": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "participation": {
+                  "const": "carry_forward"
+                },
+                "source_generation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_manifest_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "configured": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "participation": {
+                  "const": "canonical_empty"
+                },
+                "source_generation": {
+                  "const": null
+                },
+                "source_manifest_sha256": {
+                  "const": null
+                },
+                "configured": {
+                  "const": false
+                }
+              }
+            }
+          ]
+        }
       ]
     },
     "assets": {
@@ -208,7 +284,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "pattern": "^[0-9a-f]{64}$"
         },
         "component_sha256": {
           "type": "string",
@@ -262,12 +339,81 @@
         "completeness",
         "indexed_epoch",
         "observed_epoch"
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "participation": {
+                  "const": "rebuild"
+                },
+                "source_generation": {
+                  "const": null
+                },
+                "source_manifest_sha256": {
+                  "const": null
+                },
+                "configured": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "participation": {
+                  "const": "carry_forward"
+                },
+                "source_generation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_manifest_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "configured": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "participation": {
+                  "const": "canonical_empty"
+                },
+                "source_generation": {
+                  "const": null
+                },
+                "source_manifest_sha256": {
+                  "const": null
+                },
+                "configured": {
+                  "const": false
+                }
+              }
+            }
+          ]
+        }
       ]
+    },
+    "context_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "capability_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "owner_epoch": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "required": [
     "schema_version",
     "receipt_id",
+    "context_sha256",
     "project_identity",
     "root_file_id",
     "config_sha256",
@@ -276,6 +422,8 @@
     "contract_ids",
     "mode",
     "scope",
+    "owner_epoch",
+    "capability_sha256",
     "estimate",
     "excluded",
     "created_at",
@@ -371,6 +519,55 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "baseline_generation": {
+              "const": null
+            },
+            "baseline_manifest_sha256": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "baseline_generation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseline_manifest_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "initial"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "baseline_generation": {
+            "enum": [
+              null
+            ]
+          },
+          "baseline_manifest_sha256": {
+            "enum": [
+              null
+            ]
           }
         }
       }

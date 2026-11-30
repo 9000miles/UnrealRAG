@@ -2660,14 +2660,14 @@
         "current_generation": "x",
         "candidate_generation": "x",
         "scope": "all",
-        "baseline_generation": "x",
+        "baseline_generation": null,
         "text": {
           "participation": "rebuild",
-          "source_generation": "x"
+          "source_generation": null
         },
         "assets": {
           "participation": "rebuild",
-          "source_generation": "x"
+          "source_generation": null
         }
       },
       "unknown_field": {
@@ -3057,37 +3057,40 @@
       "schema_pointer": "",
       "valid_instance": {
         "schema_version": 1,
-        "receipt_id": "x",
-        "project_identity": "x",
-        "root_file_id": "x",
+        "receipt_id": "r1",
+        "context_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "project_identity": "p1",
+        "root_file_id": "root1",
         "config_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "inventory_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "raw_engine_identity": "x",
+        "inventory_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "raw_engine_identity": "UE_5.8",
         "contract_ids": [
           "x"
         ],
-        "mode": "initial",
+        "mode": "reconcile",
         "scope": "all",
+        "owner_epoch": 1,
+        "capability_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         "estimate": {
           "documents": 1,
-          "bytes": 1
+          "bytes": 1,
+          "disk_bytes": 1,
+          "tasks": 1
         },
         "excluded": {
-          "count": 1,
-          "reason_codes": [
-            "x"
-          ]
+          "count": 0,
+          "reason_codes": []
         },
-        "created_at": "x",
-        "expires_at": "x",
-        "nonce": "x",
-        "signature": "x",
-        "baseline_generation": "x",
-        "baseline_manifest_sha256": "x",
+        "created_at": "2026-01-01T00:00:00Z",
+        "expires_at": "2026-01-01T00:10:00Z",
+        "nonce": "n1",
+        "signature": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "baseline_generation": "g0",
+        "baseline_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "text": {
           "participation": "rebuild",
-          "source_generation": "x",
-          "source_manifest_sha256": "x",
+          "source_generation": null,
+          "source_manifest_sha256": null,
           "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "inventory_schema_version": 1,
           "contract_ids": [
@@ -3101,8 +3104,8 @@
         },
         "assets": {
           "participation": "rebuild",
-          "source_generation": "x",
-          "source_manifest_sha256": "x",
+          "source_generation": null,
+          "source_manifest_sha256": null,
           "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "inventory_schema_version": 1,
           "contract_ids": [
@@ -3130,7 +3133,9 @@
       "schema_pointer": "/properties/estimate",
       "valid_instance": {
         "documents": 1,
-        "bytes": 1
+        "bytes": 1,
+        "disk_bytes": 1,
+        "tasks": 1
       },
       "unknown_field": {
         "field": "__unknown_authority_probe__",
@@ -3166,8 +3171,8 @@
       "schema_pointer": "/properties/text",
       "valid_instance": {
         "participation": "rebuild",
-        "source_generation": "x",
-        "source_manifest_sha256": "x",
+        "source_generation": null,
+        "source_manifest_sha256": null,
         "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "inventory_schema_version": 1,
         "contract_ids": [
@@ -3194,8 +3199,8 @@
       "schema_pointer": "/properties/assets",
       "valid_instance": {
         "participation": "rebuild",
-        "source_generation": "x",
-        "source_manifest_sha256": "x",
+        "source_generation": null,
+        "source_manifest_sha256": null,
         "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "inventory_schema_version": 1,
         "contract_ids": [
@@ -5074,6 +5079,128 @@
       },
       "cross_branch_instance": {},
       "expected_keyword": "anyOf"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "participation": "rebuild",
+        "source_generation": null,
+        "source_manifest_sha256": null,
+        "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "inventory_schema_version": 1,
+        "contract_ids": [
+          "x"
+        ],
+        "configured": true,
+        "freshness": "fresh",
+        "completeness": "complete",
+        "indexed_epoch": 1,
+        "observed_epoch": 1
+      },
+      "cross_branch_instance": {
+        "participation": "rebuild",
+        "source_generation": null,
+        "source_manifest_sha256": null,
+        "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "inventory_schema_version": 1,
+        "contract_ids": [
+          "x"
+        ],
+        "configured": false,
+        "freshness": "fresh",
+        "completeness": "complete",
+        "indexed_epoch": 1,
+        "observed_epoch": 1
+      },
+      "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "participation": "carry_forward",
+        "source_generation": "g0",
+        "source_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "inventory_schema_version": 1,
+        "contract_ids": [
+          "x"
+        ],
+        "configured": true,
+        "freshness": "fresh",
+        "completeness": "complete",
+        "indexed_epoch": 1,
+        "observed_epoch": 1
+      },
+      "cross_branch_instance": {
+        "participation": "carry_forward",
+        "source_generation": null,
+        "source_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "component_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "inventory_schema_version": 1,
+        "contract_ids": [
+          "x"
+        ],
+        "configured": true,
+        "freshness": "fresh",
+        "completeness": "complete",
+        "indexed_epoch": 1,
+        "observed_epoch": 1
+      },
+      "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/3",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "baseline_generation": null,
+        "baseline_manifest_sha256": null
+      },
+      "cross_branch_instance": {
+        "baseline_generation": "g0",
+        "baseline_manifest_sha256": null
+      },
+      "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/1",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "text": {
+          "participation": "rebuild",
+          "source_generation": null
+        }
+      },
+      "cross_branch_instance": {
+        "text": {
+          "participation": "rebuild",
+          "source_generation": "g"
+        }
+      },
+      "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/2",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "assets": {
+          "participation": "rebuild",
+          "source_generation": null
+        }
+      },
+      "cross_branch_instance": {
+        "assets": {
+          "participation": "carry_forward",
+          "source_generation": null
+        }
+      },
+      "expected_keyword": "oneOf"
     }
   ],
   "conditionals": [
@@ -6118,6 +6245,182 @@
             "required_fields": []
           }
         ]
+      }
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/4",
+      "then": {
+        "valid_instance": {
+          "mode": "initial",
+          "baseline_generation": null,
+          "baseline_manifest_sha256": null
+        },
+        "invalid_instance": {
+          "mode": "initial",
+          "baseline_generation": "g0",
+          "baseline_manifest_sha256": null
+        },
+        "expected_keyword": "enum",
+        "required_fields": [
+          null
+        ]
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "mode": "reconcile",
+          "baseline_generation": "g0",
+          "baseline_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Non-initial modes may bind an existing baseline generation."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/3",
+      "then": {
+        "valid_instance": {
+          "baseline_generation": null,
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "canonical_empty"
+          }
+        },
+        "invalid_instance": {
+          "baseline_generation": null,
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "carry_forward"
+          }
+        },
+        "expected_keyword": "not",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "baseline_generation": "g"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/4",
+      "then": {
+        "valid_instance": {
+          "scope": "all",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "invalid_instance": {
+          "scope": "all",
+          "text": {
+            "participation": "carry_forward"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "scope": "text"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/5",
+      "then": {
+        "valid_instance": {
+          "scope": "text",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "carry_forward"
+          }
+        },
+        "invalid_instance": {
+          "scope": "text",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "expected_keyword": "not",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "scope": "assets"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/6",
+      "then": {
+        "valid_instance": {
+          "scope": "assets",
+          "text": {
+            "participation": "carry_forward"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "invalid_instance": {
+          "scope": "assets",
+          "text": {
+            "participation": "rebuild"
+          },
+          "assets": {
+            "participation": "rebuild"
+          }
+        },
+        "expected_keyword": "not",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "scope": "text"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
       }
     }
   ],
@@ -9136,130 +9439,6 @@
       "expected_keyword": "const"
     },
     {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/schema_version",
-      "keyword": "const",
-      "expected": 1,
-      "valid_instance": 1,
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/task_type",
-      "keyword": "enum",
-      "expected": [
-        "index_build",
-        "index_reconcile"
-      ],
-      "valid_instance": "index_build",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/status",
-      "keyword": "enum",
-      "expected": [
-        "queued",
-        "running",
-        "validating",
-        "activating",
-        "cancel_requested",
-        "completed",
-        "cancelled",
-        "failed"
-      ],
-      "valid_instance": "queued",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/phase",
-      "keyword": "enum",
-      "expected": [
-        "queued",
-        "inventory",
-        "indexing_text",
-        "exporting_assets",
-        "indexing_assets",
-        "validating",
-        "activating",
-        "cancelling",
-        "completed",
-        "cancelled",
-        "failed"
-      ],
-      "valid_instance": "queued",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/scope",
-      "keyword": "enum",
-      "expected": [
-        "all",
-        "text",
-        "assets"
-      ],
-      "valid_instance": "all",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/text/properties/participation",
-      "keyword": "enum",
-      "expected": [
-        "rebuild",
-        "carry_forward",
-        "canonical_empty"
-      ],
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/assets/properties/participation",
-      "keyword": "enum",
-      "expected": [
-        "rebuild",
-        "carry_forward",
-        "canonical_empty"
-      ],
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/properties/activation_state",
-      "keyword": "enum",
-      "expected": [
-        "sealed",
-        "storage_closed",
-        "pointer_prepared",
-        "pointer_replaced",
-        "pointer_reread_verified",
-        "journal_completed"
-      ],
-      "valid_instance": "sealed",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "index-task.schema.json",
-      "schema_pointer": "/allOf/0/if/properties/status",
-      "keyword": "const",
-      "expected": "activating",
-      "valid_instance": "activating",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
       "schema": "mcp-tools.schema.json",
       "schema_pointer": "/properties/schema_version",
       "keyword": "const",
@@ -9906,337 +10085,6 @@
       "valid_instance": "symbol",
       "invalid_instance": "__outside_authority__",
       "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/schema_version",
-      "keyword": "const",
-      "expected": 1,
-      "valid_instance": 1,
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/config_sha256",
-      "keyword": "pattern",
-      "expected": "^[0-9a-f]{64}$",
-      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "invalid_instance": "INVALID",
-      "expected_keyword": "pattern"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/inventory_sha256",
-      "keyword": "pattern",
-      "expected": "^[0-9a-f]{64}$",
-      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "invalid_instance": "INVALID",
-      "expected_keyword": "pattern"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/contract_ids",
-      "keyword": "minItems",
-      "expected": 1,
-      "valid_instance": [
-        "x"
-      ],
-      "invalid_instance": [],
-      "expected_keyword": "minItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/contract_ids",
-      "keyword": "uniqueItems",
-      "expected": true,
-      "valid_instance": [
-        "x",
-        "x2"
-      ],
-      "invalid_instance": [
-        "x",
-        "x"
-      ],
-      "expected_keyword": "uniqueItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/mode",
-      "keyword": "enum",
-      "expected": [
-        "initial",
-        "reconcile",
-        "rebuild"
-      ],
-      "valid_instance": "initial",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/scope",
-      "keyword": "enum",
-      "expected": [
-        "all",
-        "text",
-        "assets"
-      ],
-      "valid_instance": "all",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/excluded/properties/reason_codes",
-      "keyword": "uniqueItems",
-      "expected": true,
-      "valid_instance": [
-        "x",
-        "x2"
-      ],
-      "invalid_instance": [
-        "x",
-        "x"
-      ],
-      "expected_keyword": "uniqueItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/text/properties/participation",
-      "keyword": "enum",
-      "expected": [
-        "rebuild",
-        "carry_forward",
-        "canonical_empty"
-      ],
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/text/properties/component_sha256",
-      "keyword": "pattern",
-      "expected": "^[0-9a-f]{64}$",
-      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "invalid_instance": "INVALID",
-      "expected_keyword": "pattern"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/text/properties/contract_ids",
-      "keyword": "minItems",
-      "expected": 1,
-      "valid_instance": [
-        "x"
-      ],
-      "invalid_instance": [],
-      "expected_keyword": "minItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/text/properties/contract_ids",
-      "keyword": "uniqueItems",
-      "expected": true,
-      "valid_instance": [
-        "x",
-        "x2"
-      ],
-      "invalid_instance": [
-        "x",
-        "x"
-      ],
-      "expected_keyword": "uniqueItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/text/properties/freshness",
-      "keyword": "enum",
-      "expected": [
-        "fresh",
-        "stale",
-        "unknown",
-        "unavailable"
-      ],
-      "valid_instance": "fresh",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/text/properties/completeness",
-      "keyword": "enum",
-      "expected": [
-        "complete",
-        "partial",
-        "unsupported"
-      ],
-      "valid_instance": "complete",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/assets/properties/participation",
-      "keyword": "enum",
-      "expected": [
-        "rebuild",
-        "carry_forward",
-        "canonical_empty"
-      ],
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/assets/properties/component_sha256",
-      "keyword": "pattern",
-      "expected": "^[0-9a-f]{64}$",
-      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "invalid_instance": "INVALID",
-      "expected_keyword": "pattern"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/assets/properties/contract_ids",
-      "keyword": "minItems",
-      "expected": 1,
-      "valid_instance": [
-        "x"
-      ],
-      "invalid_instance": [],
-      "expected_keyword": "minItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/assets/properties/contract_ids",
-      "keyword": "uniqueItems",
-      "expected": true,
-      "valid_instance": [
-        "x",
-        "x2"
-      ],
-      "invalid_instance": [
-        "x",
-        "x"
-      ],
-      "expected_keyword": "uniqueItems"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/assets/properties/freshness",
-      "keyword": "enum",
-      "expected": [
-        "fresh",
-        "stale",
-        "unknown",
-        "unavailable"
-      ],
-      "valid_instance": "fresh",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/properties/assets/properties/completeness",
-      "keyword": "enum",
-      "expected": [
-        "complete",
-        "partial",
-        "unsupported"
-      ],
-      "valid_instance": "complete",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/0/if/properties/scope",
-      "keyword": "const",
-      "expected": "all",
-      "valid_instance": "all",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/0/then/properties/text/properties/participation",
-      "keyword": "const",
-      "expected": "rebuild",
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/0/then/properties/assets/properties/participation",
-      "keyword": "const",
-      "expected": "rebuild",
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/1/if/properties/scope",
-      "keyword": "const",
-      "expected": "text",
-      "valid_instance": "text",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/1/then/properties/text/properties/participation",
-      "keyword": "const",
-      "expected": "rebuild",
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/1/then/properties/assets/properties/participation",
-      "keyword": "enum",
-      "expected": [
-        "carry_forward",
-        "canonical_empty"
-      ],
-      "valid_instance": "carry_forward",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/2/if/properties/scope",
-      "keyword": "const",
-      "expected": "assets",
-      "valid_instance": "assets",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/2/then/properties/assets/properties/participation",
-      "keyword": "const",
-      "expected": "rebuild",
-      "valid_instance": "rebuild",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "const"
-    },
-    {
-      "schema": "preview-receipt.schema.json",
-      "schema_pointer": "/allOf/2/then/properties/text/properties/participation",
-      "keyword": "enum",
-      "expected": [
-        "carry_forward",
-        "canonical_empty"
-      ],
-      "valid_instance": "carry_forward",
-      "invalid_instance": "__outside_authority__",
-      "expected_keyword": "enum"
     },
     {
       "schema": "project-config.schema.json",
@@ -12454,6 +12302,1055 @@
       "expected": "asset",
       "valid_instance": "asset",
       "invalid_instance": "text",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/schema_version",
+      "keyword": "const",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/receipt_id",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/project_identity",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/root_file_id",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/config_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/inventory_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/raw_engine_identity",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/contract_ids",
+      "keyword": "minItems",
+      "expected": 1,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [],
+      "expected_keyword": "minItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/contract_ids",
+      "keyword": "uniqueItems",
+      "expected": true,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [
+        "x",
+        "x"
+      ],
+      "expected_keyword": "uniqueItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/mode",
+      "keyword": "enum",
+      "expected": [
+        "initial",
+        "reconcile",
+        "rebuild"
+      ],
+      "valid_instance": "initial",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/scope",
+      "keyword": "enum",
+      "expected": [
+        "all",
+        "text",
+        "assets"
+      ],
+      "valid_instance": "all",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/excluded/properties/reason_codes",
+      "keyword": "uniqueItems",
+      "expected": true,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [
+        "x",
+        "x"
+      ],
+      "expected_keyword": "uniqueItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/created_at",
+      "keyword": "format",
+      "expected": "date-time",
+      "valid_instance": "2026-01-01T00:00:00Z",
+      "invalid_instance": "not-a-date",
+      "expected_keyword": "format"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/created_at",
+      "keyword": "pattern",
+      "expected": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:(?:[0-5]\\d)(?:\\.\\d+)?Z$",
+      "valid_instance": "2026-01-01T00:00:00.123Z",
+      "invalid_instance": "2026-01-01T01:00:00+01:00",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/expires_at",
+      "keyword": "format",
+      "expected": "date-time",
+      "valid_instance": "2026-01-01T00:00:00Z",
+      "invalid_instance": "not-a-date",
+      "expected_keyword": "format"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/expires_at",
+      "keyword": "pattern",
+      "expected": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:(?:[0-5]\\d)(?:\\.\\d+)?Z$",
+      "valid_instance": "2026-01-01T00:00:00.123Z",
+      "invalid_instance": "2026-01-01t00:00:00z",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/nonce",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/signature",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/baseline_manifest_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/participation",
+      "keyword": "enum",
+      "expected": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ],
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/source_manifest_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/component_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/contract_ids",
+      "keyword": "minItems",
+      "expected": 1,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [],
+      "expected_keyword": "minItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/contract_ids",
+      "keyword": "uniqueItems",
+      "expected": true,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [
+        "x",
+        "x"
+      ],
+      "expected_keyword": "uniqueItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/freshness",
+      "keyword": "enum",
+      "expected": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ],
+      "valid_instance": "fresh",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/properties/completeness",
+      "keyword": "enum",
+      "expected": [
+        "complete",
+        "partial",
+        "unsupported"
+      ],
+      "valid_instance": "complete",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/0/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/0/properties/source_generation",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/0/properties/source_manifest_sha256",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/0/properties/configured",
+      "keyword": "const",
+      "expected": true,
+      "valid_instance": true,
+      "invalid_instance": false,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/1/properties/participation",
+      "keyword": "const",
+      "expected": "carry_forward",
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/1/properties/source_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/1/properties/source_manifest_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/1/properties/configured",
+      "keyword": "const",
+      "expected": true,
+      "valid_instance": true,
+      "invalid_instance": false,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/2/properties/participation",
+      "keyword": "const",
+      "expected": "canonical_empty",
+      "valid_instance": "canonical_empty",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/2/properties/source_generation",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/2/properties/source_manifest_sha256",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/text/allOf/0/oneOf/2/properties/configured",
+      "keyword": "const",
+      "expected": false,
+      "valid_instance": false,
+      "invalid_instance": true,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/participation",
+      "keyword": "enum",
+      "expected": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ],
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/source_manifest_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/component_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/contract_ids",
+      "keyword": "minItems",
+      "expected": 1,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [],
+      "expected_keyword": "minItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/contract_ids",
+      "keyword": "uniqueItems",
+      "expected": true,
+      "valid_instance": [
+        "x"
+      ],
+      "invalid_instance": [
+        "x",
+        "x"
+      ],
+      "expected_keyword": "uniqueItems"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/freshness",
+      "keyword": "enum",
+      "expected": [
+        "fresh",
+        "stale",
+        "unknown",
+        "unavailable"
+      ],
+      "valid_instance": "fresh",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/properties/completeness",
+      "keyword": "enum",
+      "expected": [
+        "complete",
+        "partial",
+        "unsupported"
+      ],
+      "valid_instance": "complete",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/0/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/0/properties/source_generation",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/0/properties/source_manifest_sha256",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/0/properties/configured",
+      "keyword": "const",
+      "expected": true,
+      "valid_instance": true,
+      "invalid_instance": false,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/1/properties/participation",
+      "keyword": "const",
+      "expected": "carry_forward",
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/1/properties/source_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/1/properties/source_manifest_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/1/properties/configured",
+      "keyword": "const",
+      "expected": true,
+      "valid_instance": true,
+      "invalid_instance": false,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/2/properties/participation",
+      "keyword": "const",
+      "expected": "canonical_empty",
+      "valid_instance": "canonical_empty",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/2/properties/source_generation",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/2/properties/source_manifest_sha256",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/assets/allOf/0/oneOf/2/properties/configured",
+      "keyword": "const",
+      "expected": false,
+      "valid_instance": false,
+      "invalid_instance": true,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/context_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/capability_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/properties/owner_epoch",
+      "keyword": "minimum",
+      "expected": 0,
+      "valid_instance": 0,
+      "invalid_instance": -1,
+      "expected_keyword": "minimum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/0/if/properties/scope",
+      "keyword": "const",
+      "expected": "all",
+      "valid_instance": "all",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/0/then/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/0/then/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/1/if/properties/scope",
+      "keyword": "const",
+      "expected": "text",
+      "valid_instance": "text",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/1/then/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/1/then/properties/assets/properties/participation",
+      "keyword": "enum",
+      "expected": [
+        "carry_forward",
+        "canonical_empty"
+      ],
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/2/if/properties/scope",
+      "keyword": "const",
+      "expected": "assets",
+      "valid_instance": "assets",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/2/then/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/2/then/properties/text/properties/participation",
+      "keyword": "enum",
+      "expected": [
+        "carry_forward",
+        "canonical_empty"
+      ],
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/3/oneOf/0/properties/baseline_generation",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/3/oneOf/0/properties/baseline_manifest_sha256",
+      "keyword": "const",
+      "expected": null,
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/3/oneOf/1/properties/baseline_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/3/oneOf/1/properties/baseline_manifest_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/4/if/properties/mode",
+      "keyword": "const",
+      "expected": "initial",
+      "valid_instance": "initial",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/4/then/properties/baseline_generation",
+      "keyword": "enum",
+      "expected": [
+        null
+      ],
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "preview-receipt.schema.json",
+      "schema_pointer": "/allOf/4/then/properties/baseline_manifest_sha256",
+      "keyword": "enum",
+      "expected": [
+        null
+      ],
+      "valid_instance": null,
+      "invalid_instance": "not-null",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/schema_version",
+      "keyword": "const",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/task_type",
+      "keyword": "enum",
+      "expected": [
+        "index_build",
+        "index_reconcile"
+      ],
+      "valid_instance": "index_build",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/status",
+      "keyword": "enum",
+      "expected": [
+        "queued",
+        "running",
+        "validating",
+        "activating",
+        "cancel_requested",
+        "completed",
+        "cancelled",
+        "failed"
+      ],
+      "valid_instance": "queued",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/phase",
+      "keyword": "enum",
+      "expected": [
+        "queued",
+        "inventory",
+        "indexing_text",
+        "exporting_assets",
+        "indexing_assets",
+        "validating",
+        "activating",
+        "cancelling",
+        "completed",
+        "cancelled",
+        "failed"
+      ],
+      "valid_instance": "queued",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/scope",
+      "keyword": "enum",
+      "expected": [
+        "all",
+        "text",
+        "assets"
+      ],
+      "valid_instance": "all",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/text/properties/participation",
+      "keyword": "enum",
+      "expected": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ],
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/assets/properties/participation",
+      "keyword": "enum",
+      "expected": [
+        "rebuild",
+        "carry_forward",
+        "canonical_empty"
+      ],
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/activation_state",
+      "keyword": "enum",
+      "expected": [
+        "sealed",
+        "storage_closed",
+        "pointer_prepared",
+        "pointer_replaced",
+        "pointer_reread_verified",
+        "journal_completed"
+      ],
+      "valid_instance": "sealed",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/0/if/properties/status",
+      "keyword": "const",
+      "expected": "activating",
+      "valid_instance": "activating",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/1/oneOf/0/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/1/oneOf/1/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "carry_forward",
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/1/oneOf/1/properties/text/properties/source_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/1/oneOf/2/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "canonical_empty",
+      "valid_instance": "canonical_empty",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/2/oneOf/0/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/2/oneOf/1/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "carry_forward",
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/2/oneOf/1/properties/assets/properties/source_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/2/oneOf/2/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "canonical_empty",
+      "valid_instance": "canonical_empty",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/3/then/properties/text/properties/participation/not",
+      "keyword": "const",
+      "expected": "carry_forward",
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/3/then/properties/assets/properties/participation/not",
+      "keyword": "const",
+      "expected": "carry_forward",
+      "valid_instance": "carry_forward",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/4/if/properties/scope",
+      "keyword": "const",
+      "expected": "all",
+      "valid_instance": "all",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/4/then/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/4/then/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/5/if/properties/scope",
+      "keyword": "const",
+      "expected": "text",
+      "valid_instance": "text",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/5/then/properties/text/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/5/then/properties/assets/properties/participation/not",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/6/if/properties/scope",
+      "keyword": "const",
+      "expected": "assets",
+      "valid_instance": "assets",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/6/then/properties/assets/properties/participation",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/6/then/properties/text/properties/participation/not",
+      "keyword": "const",
+      "expected": "rebuild",
+      "valid_instance": "rebuild",
+      "invalid_instance": "__outside_authority__",
       "expected_keyword": "const"
     }
   ]
