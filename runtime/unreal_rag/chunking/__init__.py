@@ -1,1 +1,0 @@
-"""Deterministic text chunking primitives."""
