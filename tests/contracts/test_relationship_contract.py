@@ -15,6 +15,7 @@ from unreal_rag.contracts.relationship import (
     derive_reverse_edge,
     stable_path_sort_key,
 )
+from unreal_rag.relationship import validate_relationship_identity
 
 
 def _text_endpoint(name: str, source_identity: str = "source-a") -> RelationshipEndpoint:
@@ -38,7 +39,14 @@ def _text_edge(relation: str, source: RelationshipEndpoint, target: Relationship
 
 
 def _asset_edge(source: RelationshipEndpoint, target: RelationshipEndpoint, location: SourceLocation) -> RelationshipEdge:
-    return RelationshipEdge.create("depends_on", source, target, location, raw_engine_identity="engine:1", generation_id="g1", relationship_contract_id="rc1", asset_export_contract_id=location.asset_export_contract_id, capability_id=location.capability_id, source_digest=location.source_digest)
+    return RelationshipEdge.create(
+        "depends_on", source, target, location,
+        raw_engine_identity="engine:1", generation_id="g1", relationship_contract_id="rc1",
+        asset_export_contract_id=location.asset_export_contract_id,
+        capability_id=location.capability_id, source_digest=location.source_digest,
+        target_source_digest="d" * 64, target_snapshot_proof_sha256=location.snapshot_proof_sha256,
+        target_asset_export_contract_id="e" * 64, target_capability_id="asset.dependencies.v1",
+    )
 
 
 def test_relationship_types_are_the_closed_nine_type_enum() -> None:
@@ -158,6 +166,28 @@ def test_direct_edge_and_path_replacement_cannot_forge_authority() -> None:
         replace(reverse, _forward_authority=None)
     with pytest.raises(ValueError, match="identity"):
         replace(path, path_id="forged")
+
+
+def test_serialized_text_and_asset_edges_recompute_forward_and_reverse_identity() -> None:
+    text_forward = _text_edge("calls", _text_endpoint("A"), _text_endpoint("B"), _text_location())
+    text_path = RelationshipPath.from_edges([text_forward], relationship_contract_id="rc1")
+    validate_relationship_identity(text_path.to_mapping())
+    text_reverse = derive_reverse_edge(text_forward)
+    assert text_reverse is not None
+    text_reverse_path = RelationshipPath.from_edges([text_reverse], relationship_contract_id="rc1")
+    validate_relationship_identity(
+        text_reverse_path.to_mapping(), edge_authority={text_forward.edge_id: text_forward.to_mapping()}
+    )
+
+    asset_forward = _asset_edge(_asset_endpoint("A"), _asset_endpoint("B"), _asset_location())
+    asset_path = RelationshipPath.from_edges([asset_forward], relationship_contract_id="rc1")
+    validate_relationship_identity(asset_path.to_mapping())
+    asset_reverse = derive_reverse_edge(asset_forward)
+    assert asset_reverse is not None
+    asset_reverse_path = RelationshipPath.from_edges([asset_reverse], relationship_contract_id="rc1")
+    validate_relationship_identity(
+        asset_reverse_path.to_mapping(), edge_authority={asset_forward.edge_id: asset_forward.to_mapping()}
+    )
 
 
 def test_wire_mapping_matches_closed_edge_and_path_schema_fields() -> None:

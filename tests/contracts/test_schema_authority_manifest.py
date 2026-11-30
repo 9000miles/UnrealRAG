@@ -132,15 +132,19 @@ def _assert_conditional_authority(document: dict[str, Any], entry: dict[str, Any
 
     then = entry["then"]
     assert validator.is_valid(then["valid_instance"]), entry
-    then_errors = list(validator.iter_errors(then["invalid_instance"]))
-    _assert_error(then_errors, then["expected_keyword"], then["required_fields"], entry)
+    then_cases = then.get("field_cases", [then])
+    for case in then_cases:
+        then_errors = list(validator.iter_errors(case["invalid_instance"]))
+        _assert_error(then_errors, case["expected_keyword"], case["required_fields"], entry)
 
     otherwise = entry["else"]
     assert validator.is_valid(otherwise["valid_instance"]), entry
     if otherwise["present"]:
         assert "else" in node, entry
-        else_errors = list(validator.iter_errors(otherwise["invalid_instance"]))
-        _assert_error(else_errors, otherwise["expected_keyword"], otherwise["required_fields"], entry)
+        else_cases = otherwise.get("field_cases", [otherwise])
+        for case in else_cases:
+            else_errors = list(validator.iter_errors(case["invalid_instance"]))
+            _assert_error(else_errors, case["expected_keyword"], case["required_fields"], entry)
     else:
         assert "else" not in node, entry
         assert otherwise["invalid_instance"] is None, entry
@@ -153,6 +157,32 @@ def test_every_conditional_executes_complete_then_and_else_authority_contexts() 
     for entry in AUTHORITY["conditionals"]:
         document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
         _assert_conditional_authority(document, entry)
+
+
+def test_every_conditional_field_case_kills_its_exact_required_or_forbidden_rule() -> None:
+    for entry in AUTHORITY["conditionals"]:
+        then_cases = entry["then"].get("field_cases", [])
+        else_cases = entry["else"].get("field_cases", [])
+        if not then_cases and not else_cases:
+            continue
+        document = json.loads((ROOT / "contracts" / entry["schema"]).read_text(encoding="utf-8"))
+        node = cast(dict[str, Any], _resolve(document, entry["schema_pointer"]))
+        for case in then_cases:
+            changed = deepcopy(document)
+            changed_node = cast(dict[str, Any], _resolve(changed, entry["schema_pointer"]))
+            changed_node["then"]["required"].remove(case["field"])
+            with pytest.raises(AssertionError):
+                _assert_conditional_authority(changed, entry)
+        for case in else_cases:
+            changed = deepcopy(document)
+            changed_node = cast(dict[str, Any], _resolve(changed, entry["schema_pointer"]))
+            branches = changed_node["else"]["not"]["anyOf"]
+            changed_node["else"]["not"]["anyOf"] = [
+                branch for branch in branches if case["field"] not in branch.get("required", [])
+            ]
+            with pytest.raises(AssertionError):
+                _assert_conditional_authority(changed, entry)
+        assert node["then"] and node["else"]
 
 
 @pytest.mark.parametrize("mutation", ["remove", "weaken"])
@@ -171,4 +201,5 @@ def test_every_constrained_conditional_branch_is_killed_by_authority_fixture(mut
             with pytest.raises(AssertionError):
                 _assert_conditional_authority(document, entry)
             exercised += 1
-    assert exercised == 20
+    expected_exercised = sum(1 + int(entry["else"]["present"]) for entry in AUTHORITY["conditionals"])
+    assert exercised == expected_exercised

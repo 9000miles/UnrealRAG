@@ -198,6 +198,10 @@ class RelationshipEdge:
     capability_id: str | None
     content_sha256: str | None
     source_digest: str | None
+    target_source_digest: str | None
+    target_snapshot_proof_sha256: str | None
+    target_asset_export_contract_id: str | None
+    target_capability_id: str | None
     edge_id: str
     _authority_seal: str | None = field(default=None, repr=False, compare=False)
     _forward_authority: RelationshipEdge | None = field(default=None, repr=False, compare=False)
@@ -236,6 +240,7 @@ class RelationshipEdge:
             inherited = (
                 "source_location", "generation_id", "raw_engine_identity", "relationship_contract_id",
                 "parser_contract_id", "asset_export_contract_id", "capability_id", "content_sha256", "source_digest",
+                "target_source_digest", "target_snapshot_proof_sha256", "target_asset_export_contract_id", "target_capability_id",
             )
             if any(getattr(self, name) != getattr(authority, name) for name in inherited):
                 raise ValueError("derived reverse relationship provenance mismatch")
@@ -244,20 +249,30 @@ class RelationshipEdge:
                 raise ValueError("text relationship source kind is incompatible")
             if (self.parser_contract_id, self.content_sha256) != (self.source_location.parser_contract_id, self.source_location.content_sha256):
                 raise ValueError("text provenance must match source location")
-            if any(value is not None for value in (self.asset_export_contract_id, self.capability_id, self.source_digest)):
+            if any(value is not None for value in (
+                self.asset_export_contract_id, self.capability_id, self.source_digest,
+                self.target_source_digest, self.target_snapshot_proof_sha256,
+                self.target_asset_export_contract_id, self.target_capability_id,
+            )):
                 raise ValueError("text edge contains asset provenance")
         else:
             if self.relation_type not in {"depends_on", "referenced_by"}:
                 raise ValueError("asset relationship source kind is incompatible")
             if (self.asset_export_contract_id, self.capability_id, self.source_digest) != (self.source_location.asset_export_contract_id, self.source_location.capability_id, self.source_location.source_digest):
                 raise ValueError("asset provenance must match source location")
-            if self.parser_contract_id is not None or self.content_sha256 is not None:
-                raise ValueError("asset edge contains text provenance")
+            target_authority = (
+                self.target_source_digest, self.target_snapshot_proof_sha256,
+                self.target_asset_export_contract_id, self.target_capability_id,
+            )
+            if any(not isinstance(value, str) or not value for value in target_authority):
+                raise ValueError("asset edge requires complete target authority")
+            if not _HEX_256.fullmatch(self.target_source_digest or "") or not _HEX_256.fullmatch(self.target_snapshot_proof_sha256 or "") or not _HEX_256.fullmatch(self.target_asset_export_contract_id or ""):
+                raise ValueError("asset target digests must be lowercase SHA-256")
         if self.edge_id != self.compute_id():
             raise ValueError("relationship edge identity mismatch")
 
     def compute_id(self) -> str:
-        return sha256_hex({
+        projection: dict[str, Any] = {
             "relationship_contract_id": self.relationship_contract_id,
             "relation_type": self.relation_type,
             "direction": self.direction,
@@ -265,7 +280,15 @@ class RelationshipEdge:
             "target_endpoint_key": self.target_endpoint.endpoint_key,
             "source_location_key": self.source_location.source_location_key,
             "derived_from_edge_id_or_null": self.derived_from_edge_id,
-        })
+        }
+        if self.target_source_digest is not None:
+            projection["target_authority"] = {
+                "source_digest": self.target_source_digest,
+                "snapshot_proof_sha256": self.target_snapshot_proof_sha256,
+                "asset_export_contract_id": self.target_asset_export_contract_id,
+                "capability_id": self.target_capability_id,
+            }
+        return sha256_hex(projection)
 
     def to_mapping(self) -> dict[str, Any]:
         result: dict[str, Any] = {
@@ -282,14 +305,18 @@ class RelationshipEdge:
             "raw_engine_identity": self.raw_engine_identity,
             "relationship_contract_id": self.relationship_contract_id,
         }
-        for field in ("parser_contract_id", "asset_export_contract_id", "capability_id", "content_sha256", "source_digest", "derived_from_edge_id"):
+        for field in (
+            "parser_contract_id", "asset_export_contract_id", "capability_id", "content_sha256", "source_digest",
+            "target_source_digest", "target_snapshot_proof_sha256", "target_asset_export_contract_id", "target_capability_id",
+            "derived_from_edge_id",
+        ):
             value = getattr(self, field)
             if value is not None:
                 result[field] = value
         return result
 
     @classmethod
-    def create(cls, relation_type: str, source_endpoint: RelationshipEndpoint, target_endpoint: RelationshipEndpoint, source_location: SourceLocation, *, generation_id: str, raw_engine_identity: str, relationship_contract_id: str, direction: str = "forward", derived_from_edge_id: str | None = None, parser_contract_id: str | None = None, asset_export_contract_id: str | None = None, capability_id: str | None = None, content_sha256: str | None = None, source_digest: str | None = None) -> RelationshipEdge:
+    def create(cls, relation_type: str, source_endpoint: RelationshipEndpoint, target_endpoint: RelationshipEndpoint, source_location: SourceLocation, *, generation_id: str, raw_engine_identity: str, relationship_contract_id: str, direction: str = "forward", derived_from_edge_id: str | None = None, parser_contract_id: str | None = None, asset_export_contract_id: str | None = None, capability_id: str | None = None, content_sha256: str | None = None, source_digest: str | None = None, target_source_digest: str | None = None, target_snapshot_proof_sha256: str | None = None, target_asset_export_contract_id: str | None = None, target_capability_id: str | None = None) -> RelationshipEdge:
         if relation_type not in RELATION_TYPES:
             raise ValueError("invalid relation_type")
         _nonempty(generation_id, "generation_id")
@@ -301,7 +328,11 @@ class RelationshipEdge:
         if source_location.location_kind == "text":
             if relation_type not in {"calls", "inherits", "overrides", "declared_in", "implemented_in", "references"} or source_endpoint.endpoint_kind != "text_symbol" or target_endpoint.endpoint_kind != "text_symbol":
                 raise ValueError("text relationship source kind and endpoints are incompatible")
-            if any(value is not None for value in (asset_export_contract_id, capability_id, source_digest)):
+            if any(value is not None for value in (
+                asset_export_contract_id, capability_id, source_digest,
+                target_source_digest, target_snapshot_proof_sha256,
+                target_asset_export_contract_id, target_capability_id,
+            )):
                 raise ValueError("text edge contains asset provenance")
             if parser_contract_id != source_location.parser_contract_id or content_sha256 != source_location.content_sha256:
                 raise ValueError("text provenance must match source location")
@@ -312,7 +343,22 @@ class RelationshipEdge:
                 raise ValueError("asset edge contains text provenance")
             if (asset_export_contract_id, capability_id, source_digest) != (source_location.asset_export_contract_id, source_location.capability_id, source_location.source_digest):
                 raise ValueError("asset provenance must match source location")
-        projection = {"relationship_contract_id": relationship_contract_id, "relation_type": relation_type, "direction": direction, "source_endpoint_key": source_endpoint.endpoint_key, "target_endpoint_key": target_endpoint.endpoint_key, "source_location_key": source_location.source_location_key, "derived_from_edge_id_or_null": None}
+            target_authority = (
+                target_source_digest, target_snapshot_proof_sha256,
+                target_asset_export_contract_id, target_capability_id,
+            )
+            if any(not isinstance(value, str) or not value for value in target_authority):
+                raise ValueError("asset edge requires complete target authority")
+            if not _HEX_256.fullmatch(target_source_digest or "") or not _HEX_256.fullmatch(target_snapshot_proof_sha256 or "") or not _HEX_256.fullmatch(target_asset_export_contract_id or ""):
+                raise ValueError("asset target digests must be lowercase SHA-256")
+        projection: dict[str, Any] = {"relationship_contract_id": relationship_contract_id, "relation_type": relation_type, "direction": direction, "source_endpoint_key": source_endpoint.endpoint_key, "target_endpoint_key": target_endpoint.endpoint_key, "source_location_key": source_location.source_location_key, "derived_from_edge_id_or_null": None}
+        if target_source_digest is not None:
+            projection["target_authority"] = {
+                "source_digest": target_source_digest,
+                "snapshot_proof_sha256": target_snapshot_proof_sha256,
+                "asset_export_contract_id": target_asset_export_contract_id,
+                "capability_id": target_capability_id,
+            }
         edge_id = sha256_hex(projection)
         authority_seal = sha256_hex({
             "edge_id": edge_id,
@@ -325,7 +371,8 @@ class RelationshipEdge:
             relation_type, direction, source_endpoint, target_endpoint, source_location,
             generation_id, raw_engine_identity, relationship_contract_id, None,
             parser_contract_id, asset_export_contract_id, capability_id, content_sha256,
-            source_digest, edge_id, authority_seal,
+            source_digest, target_source_digest, target_snapshot_proof_sha256,
+            target_asset_export_contract_id, target_capability_id, edge_id, authority_seal,
         )
 
 
@@ -335,7 +382,14 @@ def derive_reverse_edge(edge: RelationshipEdge) -> RelationshipEdge | None:
     relation = _REVERSE_RELATION.get(edge.relation_type)
     if relation is None:
         return None
-    projection = {"relationship_contract_id": edge.relationship_contract_id, "relation_type": relation, "direction": "derived_reverse", "source_endpoint_key": edge.target_endpoint.endpoint_key, "target_endpoint_key": edge.source_endpoint.endpoint_key, "source_location_key": edge.source_location.source_location_key, "derived_from_edge_id_or_null": edge.edge_id}
+    projection: dict[str, Any] = {"relationship_contract_id": edge.relationship_contract_id, "relation_type": relation, "direction": "derived_reverse", "source_endpoint_key": edge.target_endpoint.endpoint_key, "target_endpoint_key": edge.source_endpoint.endpoint_key, "source_location_key": edge.source_location.source_location_key, "derived_from_edge_id_or_null": edge.edge_id}
+    if edge.target_source_digest is not None:
+        projection["target_authority"] = {
+            "source_digest": edge.target_source_digest,
+            "snapshot_proof_sha256": edge.target_snapshot_proof_sha256,
+            "asset_export_contract_id": edge.target_asset_export_contract_id,
+            "capability_id": edge.target_capability_id,
+        }
     edge_id = sha256_hex(projection)
     authority_seal = sha256_hex({
         "edge_id": edge_id,
@@ -349,7 +403,9 @@ def derive_reverse_edge(edge: RelationshipEdge) -> RelationshipEdge | None:
         edge.source_location, edge.generation_id, edge.raw_engine_identity,
         edge.relationship_contract_id, edge.edge_id, edge.parser_contract_id,
         edge.asset_export_contract_id, edge.capability_id, edge.content_sha256,
-        edge.source_digest, edge_id, authority_seal, edge,
+        edge.source_digest, edge.target_source_digest, edge.target_snapshot_proof_sha256,
+        edge.target_asset_export_contract_id, edge.target_capability_id,
+        edge_id, authority_seal, edge,
     )
 
 

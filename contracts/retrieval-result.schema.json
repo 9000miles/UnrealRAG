@@ -1587,6 +1587,22 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         },
+        "target_source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_snapshot_proof_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_asset_export_contract_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_capability_id": {
+          "type": "string",
+          "minLength": 1
+        },
         "derived_from_edge_id": {
           "type": "string",
           "minLength": 1
@@ -1635,6 +1651,43 @@
             "required": [
               "derived_from_edge_id"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_location": {
+                "properties": {
+                  "location_kind": {
+                    "const": "asset"
+                  }
+                },
+                "required": [
+                  "location_kind"
+                ]
+              }
+            },
+            "required": [
+              "source_location"
+            ]
+          },
+          "then": {
+            "required": [
+              "target_source_digest",
+              "target_snapshot_proof_sha256",
+              "target_asset_export_contract_id",
+              "target_capability_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {"required": ["target_source_digest"]},
+                {"required": ["target_snapshot_proof_sha256"]},
+                {"required": ["target_asset_export_contract_id"]},
+                {"required": ["target_capability_id"]}
+              ]
+            }
           }
         }
       ]

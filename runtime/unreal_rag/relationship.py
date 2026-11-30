@@ -23,7 +23,7 @@ def edge_identity(relationship_contract_id: str, edge: Mapping[str, object]) -> 
     source = edge.get("source_endpoint")
     target = edge.get("target_endpoint")
     location = edge.get("source_location")
-    return sha256_hex({
+    projection: dict[str, object] = {
         "relationship_contract_id": relationship_contract_id,
         "relation_type": edge.get("relation_type"),
         "direction": edge.get("direction"),
@@ -31,7 +31,22 @@ def edge_identity(relationship_contract_id: str, edge: Mapping[str, object]) -> 
         "target_endpoint_key": endpoint_key(target),
         "source_location_key": source_location_key(location),
         "derived_from_edge_id_or_null": edge.get("derived_from_edge_id"),
-    })
+    }
+    target_fields = (
+        "target_source_digest", "target_snapshot_proof_sha256",
+        "target_asset_export_contract_id", "target_capability_id",
+    )
+    target_values = tuple(edge.get(field) for field in target_fields)
+    if any(value is not None for value in target_values):
+        if any(not isinstance(value, str) or not value for value in target_values):
+            raise ValueError("relationship edge target authority must be complete")
+        projection["target_authority"] = {
+            "source_digest": target_values[0],
+            "snapshot_proof_sha256": target_values[1],
+            "asset_export_contract_id": target_values[2],
+            "capability_id": target_values[3],
+        }
+    return sha256_hex(projection)
 
 
 def path_identity(relationship_contract_id: str, edge_ids: Sequence[str]) -> str:
@@ -92,6 +107,7 @@ def validate_relationship_identity(
             inherited = (
                 "source_location", "source_identity", "generation_id", "raw_engine_identity",
                 "parser_contract_id", "asset_export_contract_id", "capability_id", "content_sha256", "source_digest",
+                "target_source_digest", "target_snapshot_proof_sha256", "target_asset_export_contract_id", "target_capability_id",
             )
             if any(edge.get(field) != forward.get(field) for field in inherited):
                 raise ValueError("derived reverse relationship provenance mismatch")

@@ -5054,6 +5054,26 @@
         "asset_identity": "x"
       },
       "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/allOf/2/else/not",
+      "keyword": "anyOf",
+      "valid_instance": {
+        "target_capability_id": "x"
+      },
+      "cross_branch_instance": {},
+      "expected_keyword": "anyOf"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/allOf/2/else/not",
+      "keyword": "anyOf",
+      "valid_instance": {
+        "target_capability_id": "x"
+      },
+      "cross_branch_instance": {},
+      "expected_keyword": "anyOf"
     }
   ],
   "conditionals": [
@@ -5626,6 +5646,478 @@
         "expected_keyword": null,
         "required_fields": [],
         "unconstrained_reason": "No else branch: non-derived_reverse values are intentionally unconstrained by this conditional; the preceding conditional owns forward restrictions."
+      }
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/allOf/2",
+      "then": {
+        "valid_instance": {
+          "source_location": {
+            "location_kind": "asset",
+            "source_identity": "x",
+            "asset_identity": "x",
+            "object_path": "x",
+            "semantic_section": "dependencies",
+            "asset_export_contract_id": "x",
+            "capability_id": "x",
+            "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "target_capability_id": "asset.dependencies.v1"
+        },
+        "invalid_instance": {
+          "source_location": {
+            "location_kind": "asset",
+            "source_identity": "x",
+            "asset_identity": "x",
+            "object_path": "x",
+            "semantic_section": "dependencies",
+            "asset_export_contract_id": "x",
+            "capability_id": "x",
+            "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "target_capability_id"
+        ],
+        "field_cases": [
+          {
+            "field": "target_source_digest",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_source_digest"
+            ]
+          },
+          {
+            "field": "target_snapshot_proof_sha256",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_snapshot_proof_sha256"
+            ]
+          },
+          {
+            "field": "target_asset_export_contract_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_asset_export_contract_id"
+            ]
+          },
+          {
+            "field": "target_capability_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_capability_id"
+            ]
+          }
+        ]
+      },
+      "else": {
+        "present": true,
+        "valid_instance": {
+          "source_location": {
+            "location_kind": "text",
+            "source_identity": "x",
+            "relative_path": "x",
+            "line_start": 1,
+            "line_end": 1,
+            "parser_contract_id": "x",
+            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "invalid_instance": {
+          "source_location": {
+            "location_kind": "text",
+            "source_identity": "x",
+            "relative_path": "x",
+            "line_start": 1,
+            "line_end": 1,
+            "parser_contract_id": "x",
+            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "target_capability_id": "asset.dependencies.v1"
+        },
+        "expected_keyword": "not",
+        "required_fields": [],
+        "unconstrained_reason": "",
+        "field_cases": [
+          {
+            "field": "target_source_digest",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          },
+          {
+            "field": "target_snapshot_proof_sha256",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_snapshot_proof_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          },
+          {
+            "field": "target_asset_export_contract_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_asset_export_contract_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          },
+          {
+            "field": "target_capability_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          }
+        ]
+      }
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/allOf/2",
+      "then": {
+        "valid_instance": {
+          "source_location": {
+            "location_kind": "asset",
+            "source_identity": "x",
+            "asset_identity": "x",
+            "object_path": "x",
+            "semantic_section": "dependencies",
+            "asset_export_contract_id": "x",
+            "capability_id": "x",
+            "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "target_capability_id": "asset.dependencies.v1"
+        },
+        "invalid_instance": {
+          "source_location": {
+            "location_kind": "asset",
+            "source_identity": "x",
+            "asset_identity": "x",
+            "object_path": "x",
+            "semantic_section": "dependencies",
+            "asset_export_contract_id": "x",
+            "capability_id": "x",
+            "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "expected_keyword": "required",
+        "required_fields": [
+          "target_capability_id"
+        ],
+        "field_cases": [
+          {
+            "field": "target_source_digest",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_source_digest"
+            ]
+          },
+          {
+            "field": "target_snapshot_proof_sha256",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_snapshot_proof_sha256"
+            ]
+          },
+          {
+            "field": "target_asset_export_contract_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_asset_export_contract_id"
+            ]
+          },
+          {
+            "field": "target_capability_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "asset",
+                "source_identity": "x",
+                "asset_identity": "x",
+                "object_path": "x",
+                "semantic_section": "dependencies",
+                "asset_export_contract_id": "x",
+                "capability_id": "x",
+                "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "snapshot_proof_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "target_source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target_snapshot_proof_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "target_asset_export_contract_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "expected_keyword": "required",
+            "required_fields": [
+              "target_capability_id"
+            ]
+          }
+        ]
+      },
+      "else": {
+        "present": true,
+        "valid_instance": {
+          "source_location": {
+            "location_kind": "text",
+            "source_identity": "x",
+            "relative_path": "x",
+            "line_start": 1,
+            "line_end": 1,
+            "parser_contract_id": "x",
+            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "invalid_instance": {
+          "source_location": {
+            "location_kind": "text",
+            "source_identity": "x",
+            "relative_path": "x",
+            "line_start": 1,
+            "line_end": 1,
+            "parser_contract_id": "x",
+            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "target_capability_id": "asset.dependencies.v1"
+        },
+        "expected_keyword": "not",
+        "required_fields": [],
+        "unconstrained_reason": "",
+        "field_cases": [
+          {
+            "field": "target_source_digest",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          },
+          {
+            "field": "target_snapshot_proof_sha256",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_snapshot_proof_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          },
+          {
+            "field": "target_asset_export_contract_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_asset_export_contract_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          },
+          {
+            "field": "target_capability_id",
+            "invalid_instance": {
+              "source_location": {
+                "location_kind": "text",
+                "source_identity": "x",
+                "relative_path": "x",
+                "line_start": 1,
+                "line_end": 1,
+                "parser_contract_id": "x",
+                "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "target_capability_id": "asset.dependencies.v1"
+            },
+            "expected_keyword": "not",
+            "required_fields": []
+          }
+        ]
       }
     }
   ],
@@ -11873,6 +12365,96 @@
       ],
       "invalid_instance": [],
       "expected_keyword": "minItems"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_source_digest",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_snapshot_proof_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_asset_export_contract_id",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_capability_id",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_source_digest",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_snapshot_proof_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_asset_export_contract_id",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/target_capability_id",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/allOf/2/if/properties/source_location/properties/location_kind",
+      "keyword": "const",
+      "expected": "asset",
+      "valid_instance": "asset",
+      "invalid_instance": "text",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/allOf/2/if/properties/source_location/properties/location_kind",
+      "keyword": "const",
+      "expected": "asset",
+      "valid_instance": "asset",
+      "invalid_instance": "text",
+      "expected_keyword": "const"
     }
   ]
 }
