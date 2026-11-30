@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Self
 
 from unreal_rag.owner.state import OwnerEpochState
-from unreal_rag.owner.windows_lock import WindowsOwnerLock
+from unreal_rag.owner.windows_lock import WindowsOwnerLock, validate_active_owner_lock
 
 _RUNTIME_RELATIVE = Path(".rag/unreal-rag")
 
@@ -44,6 +44,11 @@ class OwnerLease:
 
     def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
         self.release()
+
+    def validate_active(self) -> None:
+        if self._released:
+            raise ValueError("PROJECT_OWNER_BUSY")
+        validate_active_owner_lock(self._lock)
 
     def release(self) -> None:
         if not self._released:
