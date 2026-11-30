@@ -51,6 +51,7 @@ def _path() -> dict[str, object]:
         "generation_id": "g1",
         "source_identity": "project:p",
         "raw_engine_identity": "engine:1",
+        "relationship_contract_id": "relationship-v1",
         "parser_contract_id": "parser-v1",
         "content_sha256": "a" * 64,
     }

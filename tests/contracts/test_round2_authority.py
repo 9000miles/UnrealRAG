@@ -127,6 +127,7 @@ def _seal_round2_path(path: dict[str, object]) -> None:
         edge.update(
             direction="forward", source_endpoint=source, target_endpoint=target,
             source_endpoint_key=endpoint_key(source), target_endpoint_key=endpoint_key(target),
+            relationship_contract_id=contract_id,
         )
         edge["edge_id"] = edge_identity(contract_id, edge)
     edges = cast(list[dict[str, object]], path["edges"])

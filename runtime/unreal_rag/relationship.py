@@ -56,6 +56,8 @@ def validate_relationship_identity(
     for edge in edges:
         if not isinstance(edge, Mapping):
             raise TypeError("relationship edge must be an object")
+        if edge.get("relationship_contract_id") != contract_id:
+            raise ValueError("relationship edge contract identity mismatch")
         source = edge.get("source_endpoint")
         target = edge.get("target_endpoint")
         location = edge.get("source_location")

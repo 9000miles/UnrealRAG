@@ -683,6 +683,10 @@
           "type": "string",
           "minLength": 1
         },
+        "relationship_contract_id": {
+          "type": "string",
+          "minLength": 1
+        },
         "parser_contract_id": {
           "type": "string",
           "minLength": 1
@@ -719,7 +723,8 @@
         "source_location",
         "generation_id",
         "source_identity",
-        "raw_engine_identity"
+        "raw_engine_identity",
+        "relationship_contract_id"
       ],
       "allOf": [
         {

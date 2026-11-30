@@ -811,7 +811,8 @@
         },
         "generation_id": "g1",
         "source_identity": "project:p",
-        "raw_engine_identity": "UE_5.8"
+        "raw_engine_identity": "UE_5.8",
+        "relationship_contract_id": "relationship-v1"
       },
       "unknown_field": {
         "field": "__unknown_authority_probe__",
@@ -875,7 +876,8 @@
             },
             "generation_id": "g1",
             "source_identity": "project:p",
-            "raw_engine_identity": "UE_5.8"
+            "raw_engine_identity": "UE_5.8",
+            "relationship_contract_id": "relationship-v1"
           }
         ],
         "hop_count": 1,
@@ -3271,7 +3273,8 @@
                 },
                 "generation_id": "g1",
                 "source_identity": "project:p",
-                "raw_engine_identity": "UE_5.8"
+                "raw_engine_identity": "UE_5.8",
+                "relationship_contract_id": "relationship-v1"
               }
             ],
             "hop_count": 1,
@@ -4418,7 +4421,8 @@
         },
         "generation_id": "g1",
         "source_identity": "project:p",
-        "raw_engine_identity": "UE_5.8"
+        "raw_engine_identity": "UE_5.8",
+        "relationship_contract_id": "relationship-v1"
       },
       "unknown_field": {
         "field": "__unknown_authority_probe__",
@@ -4482,7 +4486,8 @@
             },
             "generation_id": "g1",
             "source_identity": "project:p",
-            "raw_engine_identity": "UE_5.8"
+            "raw_engine_identity": "UE_5.8",
+            "relationship_contract_id": "relationship-v1"
           }
         ],
         "hop_count": 1,
@@ -6544,6 +6549,15 @@
     {
       "schema": "benchmark-case.schema.json",
       "schema_pointer": "/$defs/RelationshipEdge/properties/raw_engine_identity",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "benchmark-case.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/relationship_contract_id",
       "keyword": "minLength",
       "expected": 1,
       "valid_instance": "x",
@@ -11449,6 +11463,15 @@
     {
       "schema": "retrieval-result.schema.json",
       "schema_pointer": "/$defs/RelationshipEdge/properties/raw_engine_identity",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "retrieval-result.schema.json",
+      "schema_pointer": "/$defs/RelationshipEdge/properties/relationship_contract_id",
       "keyword": "minLength",
       "expected": 1,
       "valid_instance": "x",

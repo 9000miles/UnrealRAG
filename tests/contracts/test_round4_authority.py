@@ -38,6 +38,7 @@ def _edge(relation: str = "calls") -> dict[str, object]:
             "line_start": 1, "line_end": 1, "parser_contract_id": "parser-v1", "content_sha256": "a" * 64,
         },
         "generation_id": "g1", "source_identity": "project:p", "raw_engine_identity": "engine:1",
+        "relationship_contract_id": "relationship-v1",
         "parser_contract_id": "parser-v1", "content_sha256": "a" * 64,
     }
     edge["edge_id"] = edge_identity("relationship-v1", edge)
@@ -129,6 +130,17 @@ def test_embedded_path_is_fully_validated_before_locator_comparison() -> None:
     for invalid in mutations:
         with pytest.raises(ValueError):
             validate_relationship_locator(_locator(path), invalid)
+
+
+def test_edge_relationship_contract_id_must_match_path_authority() -> None:
+    path = _path()
+    edges = path["edges"]
+    assert isinstance(edges, list)
+    edge = edges[0]
+    assert isinstance(edge, dict)
+    edge["relationship_contract_id"] = "relationship-forged"
+    with pytest.raises(ValueError, match="contract identity mismatch"):
+        validate_relationship_locator(_locator(path), path)
 
 
 def test_reverse_mapping_swap_inheritance_and_no_second_derivation() -> None:
