@@ -255,17 +255,37 @@ class TextInventory:
         destination: Path,
         *,
         expected_generation_id: str,
+        candidate_generation_id: str | None = None,
     ) -> TextInventory:
-        """Copy a validated inventory into a fresh staging database; never mutate source."""
+        """Copy validated records into a fresh generation-local database."""
         if source.resolve(strict=True) == destination.resolve(strict=False):
             raise ValueError("inventory migration destination must differ from source")
         if destination.exists():
             raise FileExistsError(destination)
+        target_generation = candidate_generation_id or expected_generation_id
+        if not target_generation:
+            raise ValueError("candidate generation_id must be non-empty")
         with cls.open(source, expected_generation_id=expected_generation_id) as existing:
             records = existing.records()
-        migrated = cls.create(destination, generation_id=expected_generation_id)
+        migrated_records = tuple(
+            TextInventoryRecord(
+                relative_path=record.relative_path,
+                volume_serial=record.volume_serial,
+                file_id=record.file_id,
+                size=record.size,
+                mtime_ns=record.mtime_ns,
+                content_sha256=record.content_sha256,
+                language=record.language,
+                parser_contract_id=record.parser_contract_id,
+                chunker_contract_id=record.chunker_contract_id,
+                last_generation=target_generation,
+                diagnostics=record.diagnostics,
+            )
+            for record in records
+        )
+        migrated = cls.create(destination, generation_id=target_generation)
         try:
-            migrated.replace_all(records)
+            migrated.replace_all(migrated_records)
             migrated._connection.execute("PRAGMA wal_checkpoint(FULL)").fetchone()
             return migrated
         except Exception:
