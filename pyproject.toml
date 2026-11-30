@@ -8,7 +8,9 @@ version = "0.0.0"
 description = "Version-safe Unreal Engine retrieval runtime"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "filelock>=3.16,<4",
     "jsonschema[format]>=4.23,<5",
+    "pyyaml>=6.0.2,<7",
 ]
 
 [dependency-groups]
@@ -17,6 +19,7 @@ dev = [
   "pytest>=8.3,<9",
   "ruff>=0.11,<1",
   "types-jsonschema>=4.26.0.20261006",
+  "types-pyyaml>=6.0.12.20250915",
 ]
 
 [tool.hatch.build.targets.wheel]

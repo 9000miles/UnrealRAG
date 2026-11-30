@@ -12,3 +12,5 @@ Task 3: fix round 4/5 (6 addressed, 0 open — EvidenceRequirements benchmark �
 Task 3: fix round 5/5 (2 addressed, 0 open — relationship 重复 endpoint 稳定拒绝、12 roots 逐对象/union/conditional/constraint 完整人工 schema authority；commit 6150d2e)
 Task 3: user-approved targeted fix beyond round 5 (final review唯一 Important — 18/18 conditional 完整 then/else authority + 删除/弱化分支 mutation gate；commit 与本条 ledger 同次提交)
 Task 4: complete (engine/source identity; five closed baseline_unfrozen contracts; deep-immutable retrieval/relationship IDs and wire projections; 151 Python tests pass, Ruff and mypy clean; Node 22.23.5 contracts pass; final independent review clean)
+Task 5: complete (commits cbcef2f..2891946, tests: uv run pytest tests/project/test_detect.py tests/project/test_project_identity.py -q → 10 passed, 2 skipped in 0.25s)
+Task 6: complete (full candidate YAML; fail-closed glob/path policy; locked atomic preview/apply; 192 Python tests pass, Ruff/mypy/Node 22 contracts clean; final independent review clean)
