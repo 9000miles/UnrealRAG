@@ -5,6 +5,7 @@ from collections.abc import Mapping
 import pytest
 from unreal_rag.contracts.canonical import sha256_hex
 from unreal_rag.identity.source import ProjectIdentity
+from unreal_rag.uemcp.capabilities import asset_type_requirement_mappings, capability_ids
 from unreal_rag.uemcp.client import TransportFailure, UeMcpClient
 from unreal_rag.uemcp.gate import GateRequirements, run_asset_gate
 
@@ -62,6 +63,16 @@ def capability_descriptor(*, action: str = "asset.inventory") -> dict[str, objec
     }
 
 
+def discovered_capabilities() -> list[dict[str, object]]:
+    descriptors: list[dict[str, object]] = []
+    for capability_id in capability_ids():
+        descriptor = capability_descriptor()
+        descriptor["capability_id"] = capability_id
+        descriptors.append(descriptor)
+    descriptors.sort(key=lambda item: item["capability_id"] != "asset.inventory.v1")
+    return descriptors
+
+
 def valid_response() -> dict[str, object]:
     return {
         "schema_version": 1,
@@ -73,10 +84,8 @@ def valid_response() -> dict[str, object]:
         "capability_inventory": {
             "schema_version": 1,
             "raw_engine_identity": "5.8",
-            "capabilities": [capability_descriptor()],
-            "asset_type_requirements": [
-                {"asset_type": "Blueprint", "required_capability_ids": ["asset.inventory.v1"]}
-            ],
+            "capabilities": discovered_capabilities(),
+            "asset_type_requirements": list(asset_type_requirement_mappings()),
             "guarantees": {
                 "pagination": "snapshot_cursor_count_digest",
                 "ordering": "stable_unique_key_asc",

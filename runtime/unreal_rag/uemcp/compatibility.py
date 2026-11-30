@@ -8,6 +8,7 @@ from typing import Literal
 from jsonschema import Draft202012Validator, exceptions
 
 from unreal_rag.contracts.canonical import sha256_hex
+from unreal_rag.contracts.pointer_template import pointer_template_is_required
 
 Compatibility = Literal["exact", "compatible", "incompatible"]
 _ANNOTATIONS = frozenset({"$comment", "description", "examples"})
@@ -60,49 +61,8 @@ def _valid_schema(value: object) -> bool:
     return True
 
 
-def _resolve_local(schema: Mapping[str, object], root: Mapping[str, object], seen: frozenset[str]) -> Mapping[str, object] | None:
-    reference = schema.get("$ref")
-    if reference is None:
-        return schema
-    if not isinstance(reference, str) or not reference.startswith("#/$defs/") or reference in seen:
-        return None
-    target: object = root
-    for token in reference[2:].split("/"):
-        if not isinstance(target, Mapping) or token not in target:
-            return None
-        target = target[token]
-    if not isinstance(target, Mapping):
-        return None
-    return _resolve_local(target, root, seen | {reference})
-
-
 def pointer_is_required(schema: object, pointer: str) -> bool:
-    if not isinstance(schema, Mapping) or not pointer.startswith("/") or pointer == "/":
-        return False
-    current: Mapping[str, object] | None = schema
-    root = schema
-    for raw_token in pointer[1:].split("/"):
-        if current is None or any(key in current for key in ("allOf", "anyOf", "oneOf", "not", "if", "then", "else", "dependentSchemas")):
-            return False
-        current = _resolve_local(current, root, frozenset())
-        if current is None:
-            return False
-        token = raw_token.replace("~1", "/").replace("~0", "~")
-        if token == "*":
-            if current.get("type") != "array" or "prefixItems" in current:
-                return False
-            items = current.get("items")
-            current = items if isinstance(items, Mapping) else None
-            continue
-        if current.get("type") != "object":
-            return False
-        properties = current.get("properties")
-        required = current.get("required")
-        if not isinstance(properties, Mapping) or not isinstance(required, Sequence) or token not in properties or token not in required:
-            return False
-        child = properties[token]
-        current = child if isinstance(child, Mapping) else None
-    return current is not None
+    return pointer_template_is_required(schema, pointer)
 
 
 def _contains_ref(value: object) -> bool:

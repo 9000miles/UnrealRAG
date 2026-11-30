@@ -79,7 +79,12 @@
               "asset_type": "x",
               "required_capability_ids": [
                 "x"
-              ]
+              ],
+              "optional_capability_ids": [],
+              "required_output_pointers": [
+                "/x"
+              ],
+              "activation_requires_dependencies": true
             }
           ],
           "guarantees": {
@@ -187,7 +192,12 @@
             "asset_type": "x",
             "required_capability_ids": [
               "x"
-            ]
+            ],
+            "optional_capability_ids": [],
+            "required_output_pointers": [
+              "/x"
+            ],
+            "activation_requires_dependencies": true
           }
         ],
         "guarantees": {
@@ -276,7 +286,12 @@
         "asset_type": "x",
         "required_capability_ids": [
           "x"
-        ]
+        ],
+        "optional_capability_ids": [],
+        "required_output_pointers": [
+          "/x"
+        ],
+        "activation_requires_dependencies": true
       },
       "unknown_field": {
         "field": "__unknown_authority_probe__",
@@ -5702,7 +5717,12 @@
           "asset_type": "x",
           "required_capability_ids": [
             "x"
-          ]
+          ],
+          "optional_capability_ids": [],
+          "required_output_pointers": [
+            "/x"
+          ],
+          "activation_requires_dependencies": true
         }
       ],
       "invalid_instance": [],
@@ -11827,6 +11847,32 @@
       "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "invalid_instance": "INVALID",
       "expected_keyword": "pattern"
+    },
+    {
+      "schema": "asset-export.schema.json",
+      "schema_pointer": "/$defs/AssetTypeRequirement/properties/optional_capability_ids",
+      "keyword": "uniqueItems",
+      "expected": true,
+      "valid_instance": [
+        "x",
+        "y"
+      ],
+      "invalid_instance": [
+        "x",
+        "x"
+      ],
+      "expected_keyword": "uniqueItems"
+    },
+    {
+      "schema": "asset-export.schema.json",
+      "schema_pointer": "/$defs/AssetTypeRequirement/properties/required_output_pointers",
+      "keyword": "minItems",
+      "expected": 1,
+      "valid_instance": [
+        "/x"
+      ],
+      "invalid_instance": [],
+      "expected_keyword": "minItems"
     }
   ]
 }

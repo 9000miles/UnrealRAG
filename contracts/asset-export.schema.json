@@ -150,11 +150,32 @@
           },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "optional_capability_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "required_output_pointers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "activation_requires_dependencies": {
+          "type": "boolean"
         }
       },
       "required": [
         "asset_type",
-        "required_capability_ids"
+        "required_capability_ids",
+        "optional_capability_ids",
+        "required_output_pointers",
+        "activation_requires_dependencies"
       ]
     },
     "Guarantees": {

@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from unreal_rag.identity.source import ProjectIdentity
 from unreal_rag.uemcp.client import TransportFailure, UeMcpClient
 from unreal_rag.uemcp.compatibility import assess_capability, freeze_capability
+from unreal_rag.uemcp.capabilities import validate_asset_type_requirements
 
 _HANDSHAKE_FIELDS = frozenset({
     "schema_version",
@@ -121,6 +122,8 @@ def _validated_capabilities(inventory: object) -> dict[str, Mapping[str, object]
         if capability_id in result:
             return None
         result[capability_id] = item
+    if not validate_asset_type_requirements(inventory, frozenset(result)):
+        return None
     return result
 
 
