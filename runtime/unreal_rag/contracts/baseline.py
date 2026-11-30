@@ -208,6 +208,61 @@ class ParserContract(UnfrozenContractBase):
 class ChunkerContract(UnfrozenContractBase):
     KIND = "chunker"
     OPTIONS_TEMPLATE: ClassVar[dict[str, Any]] = {"strategy": None, "limits": {}, "overlap": None}
+    FROZEN_OPTIONS: ClassVar[dict[str, Any]] = {
+        "strategy": "semantic-node-lines-v1",
+        "limits": {"max_lines_per_chunk": 1_000_000},
+        "overlap": {"mode": "none", "lines": 0},
+        "semantic_identity": "kind-qualified-name-signature-line-occurrence-v1",
+        "empty_source": "blank-or-empty-no-chunks",
+        "nonempty_without_nodes": "bounded-full-text-lines-v1",
+        "content_digest": "sha256-utf8-lf",
+    }
+
+    @classmethod
+    def v1(cls) -> ChunkerContract:
+        fields = {
+            "schema_version": 1,
+            "status": "frozen",
+            "implementation_version": "text-chunker-v2",
+            "options": copy.deepcopy(cls.FROZEN_OPTIONS),
+        }
+        return cls.from_mapping({**fields, "contract_id": sha256_hex(fields)})
+
+    def __post_init__(self) -> None:
+        if self.status == "baseline_unfrozen":
+            super().__post_init__()
+            return
+        if self.schema_version != 1 or self.status != "frozen":
+            raise ValueError("chunker contract status must be frozen or baseline_unfrozen")
+        if self.implementation_version != "text-chunker-v2":
+            raise ValueError("unsupported frozen chunker implementation_version")
+        options = json.loads(self._options_json)
+        if options != self.FROZEN_OPTIONS:
+            raise ValueError("frozen chunker options mismatch")
+        if self.contract_id != self.compute_id():
+            raise ValueError("chunker contract_id mismatch")
+
+    @classmethod
+    def from_mapping(cls, raw: object) -> ChunkerContract:
+        if not isinstance(raw, dict):
+            raise TypeError("chunker contract must be an object")
+        expected = {"schema_version", "status", "implementation_version", "options", "contract_id"}
+        if set(raw) != expected:
+            raise ValueError("chunker contract has missing or unknown fields")
+        fields = {key: _json_clone(value) for key, value in raw.items() if key != "contract_id"}
+        if raw["contract_id"] != sha256_hex(fields):
+            raise ValueError("chunker contract_id mismatch")
+        return cls(
+            schema_version=fields["schema_version"],
+            status=fields["status"],
+            implementation_version=fields["implementation_version"],
+            _options_json=canonical_json_bytes(fields["options"]).decode("utf-8"),
+            contract_id=raw["contract_id"],
+        )
+
+    @property
+    def publishable(self) -> bool:
+        return self.status == "frozen"
 
 
 class EmbeddingContract(UnfrozenContractBase):
