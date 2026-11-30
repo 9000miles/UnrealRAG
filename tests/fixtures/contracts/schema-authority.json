@@ -25,11 +25,53 @@
           "raw_engine_identity": "x",
           "capabilities": [
             {
-              "capability_id": "x",
-              "version": 1,
+              "capability_id": "asset.inventory.v1",
+              "semantic_version": "1.0.0",
               "asset_types": [
                 "x"
-              ]
+              ],
+              "action": "asset.inventory",
+              "request_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cursor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "cursor"
+                ]
+              },
+              "response_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "snapshot_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "snapshot_token"
+                ]
+              },
+              "request_schema_sha256": "826bd15ca8605581b531963fd64ec6a21f9efc693eafc0f8497c9fb441c05571",
+              "response_schema_sha256": "e369ceb3fa19a81d7d308cf0ffc263ebdd1a42a9fd20221ca55e6aaf330c5e95",
+              "required_output_pointers": [
+                "/snapshot_token"
+              ],
+              "guarantees": {
+                "pagination": "snapshot_cursor_count_digest",
+                "ordering": "stable_unique_key_asc",
+                "snapshot": "editor_session_project",
+                "dependency_consistency": "same_snapshot"
+              },
+              "limitations": []
             }
           ],
           "asset_type_requirements": [
@@ -91,11 +133,53 @@
         "raw_engine_identity": "x",
         "capabilities": [
           {
-            "capability_id": "x",
-            "version": 1,
+            "capability_id": "asset.inventory.v1",
+            "semantic_version": "1.0.0",
             "asset_types": [
               "x"
-            ]
+            ],
+            "action": "asset.inventory",
+            "request_schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "cursor"
+              ]
+            },
+            "response_schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "snapshot_token": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "snapshot_token"
+              ]
+            },
+            "request_schema_sha256": "826bd15ca8605581b531963fd64ec6a21f9efc693eafc0f8497c9fb441c05571",
+            "response_schema_sha256": "e369ceb3fa19a81d7d308cf0ffc263ebdd1a42a9fd20221ca55e6aaf330c5e95",
+            "required_output_pointers": [
+              "/snapshot_token"
+            ],
+            "guarantees": {
+              "pagination": "snapshot_cursor_count_digest",
+              "ordering": "stable_unique_key_asc",
+              "snapshot": "editor_session_project",
+              "dependency_consistency": "same_snapshot"
+            },
+            "limitations": []
           }
         ],
         "asset_type_requirements": [
@@ -127,11 +211,53 @@
       "schema": "asset-export.schema.json",
       "schema_pointer": "/$defs/CapabilityDescriptor",
       "valid_instance": {
-        "capability_id": "x",
-        "version": 1,
+        "capability_id": "asset.inventory.v1",
+        "semantic_version": "1.0.0",
         "asset_types": [
           "x"
-        ]
+        ],
+        "action": "asset.inventory",
+        "request_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "cursor"
+          ]
+        },
+        "response_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "snapshot_token": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "snapshot_token"
+          ]
+        },
+        "request_schema_sha256": "826bd15ca8605581b531963fd64ec6a21f9efc693eafc0f8497c9fb441c05571",
+        "response_schema_sha256": "e369ceb3fa19a81d7d308cf0ffc263ebdd1a42a9fd20221ca55e6aaf330c5e95",
+        "required_output_pointers": [
+          "/snapshot_token"
+        ],
+        "guarantees": {
+          "pagination": "snapshot_cursor_count_digest",
+          "ordering": "stable_unique_key_asc",
+          "snapshot": "editor_session_project",
+          "dependency_consistency": "same_snapshot"
+        },
+        "limitations": []
       },
       "unknown_field": {
         "field": "__unknown_authority_probe__",
@@ -5514,11 +5640,53 @@
       "expected": 1,
       "valid_instance": [
         {
-          "capability_id": "x",
-          "version": 1,
+          "capability_id": "asset.inventory.v1",
+          "semantic_version": "1.0.0",
           "asset_types": [
             "x"
-          ]
+          ],
+          "action": "asset.inventory",
+          "request_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cursor"
+            ]
+          },
+          "response_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "snapshot_token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "snapshot_token"
+            ]
+          },
+          "request_schema_sha256": "826bd15ca8605581b531963fd64ec6a21f9efc693eafc0f8497c9fb441c05571",
+          "response_schema_sha256": "e369ceb3fa19a81d7d308cf0ffc263ebdd1a42a9fd20221ca55e6aaf330c5e95",
+          "required_output_pointers": [
+            "/snapshot_token"
+          ],
+          "guarantees": {
+            "pagination": "snapshot_cursor_count_digest",
+            "ordering": "stable_unique_key_asc",
+            "snapshot": "editor_session_project",
+            "dependency_consistency": "same_snapshot"
+          },
+          "limitations": []
         }
       ],
       "invalid_instance": [],
@@ -5597,6 +5765,9 @@
       "schema_pointer": "/$defs/Guarantees/properties/pagination",
       "keyword": "enum",
       "expected": [
+        "none",
+        "snapshot_cursor",
+        "snapshot_cursor_count",
         "snapshot_cursor_count_digest"
       ],
       "valid_instance": "snapshot_cursor_count_digest",
@@ -5608,6 +5779,8 @@
       "schema_pointer": "/$defs/Guarantees/properties/ordering",
       "keyword": "enum",
       "expected": [
+        "none",
+        "stable",
         "stable_unique_key_asc"
       ],
       "valid_instance": "stable_unique_key_asc",
@@ -5619,6 +5792,8 @@
       "schema_pointer": "/$defs/Guarantees/properties/snapshot",
       "keyword": "enum",
       "expected": [
+        "none",
+        "editor_session",
         "editor_session_project"
       ],
       "valid_instance": "editor_session_project",
@@ -5630,6 +5805,8 @@
       "schema_pointer": "/$defs/Guarantees/properties/dependency_consistency",
       "keyword": "enum",
       "expected": [
+        "none",
+        "same_session",
         "same_snapshot"
       ],
       "valid_instance": "same_snapshot",
@@ -11632,6 +11809,24 @@
       "valid_instance": "x",
       "invalid_instance": "",
       "expected_keyword": "minLength"
+    },
+    {
+      "schema": "asset-export.schema.json",
+      "schema_pointer": "/$defs/CapabilityDescriptor/properties/request_schema_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
+    },
+    {
+      "schema": "asset-export.schema.json",
+      "schema_pointer": "/$defs/CapabilityDescriptor/properties/response_schema_sha256",
+      "keyword": "pattern",
+      "expected": "^[0-9a-f]{64}$",
+      "valid_instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "invalid_instance": "INVALID",
+      "expected_keyword": "pattern"
     }
   ]
 }

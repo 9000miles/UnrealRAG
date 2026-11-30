@@ -33,6 +33,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
+          "type": "integer",
           "const": 1
         },
         "raw_engine_identity": {
@@ -71,8 +72,8 @@
         "capability_id": {
           "type": "string"
         },
-        "version": {
-          "type": "integer"
+        "semantic_version": {
+          "type": "string"
         },
         "asset_types": {
           "type": "array",
@@ -81,12 +82,58 @@
           },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "action": {
+          "type": "string"
+        },
+        "request_schema": {
+          "$ref": "#/$defs/EmbeddedSchema"
+        },
+        "response_schema": {
+          "$ref": "#/$defs/EmbeddedSchema"
+        },
+        "request_schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "response_schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "required_output_pointers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guarantees": {
+          "$ref": "#/$defs/Guarantees"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "capability_id",
-        "version",
-        "asset_types"
+        "semantic_version",
+        "asset_types",
+        "action",
+        "request_schema",
+        "response_schema",
+        "request_schema_sha256",
+        "response_schema_sha256",
+        "required_output_pointers",
+        "guarantees",
+        "limitations"
+      ]
+    },
+    "EmbeddedSchema": {
+      "type": [
+        "object",
+        "boolean"
       ]
     },
     "AssetTypeRequirement": {
@@ -116,21 +163,30 @@
       "properties": {
         "pagination": {
           "enum": [
+            "none",
+            "snapshot_cursor",
+            "snapshot_cursor_count",
             "snapshot_cursor_count_digest"
           ]
         },
         "ordering": {
           "enum": [
+            "none",
+            "stable",
             "stable_unique_key_asc"
           ]
         },
         "snapshot": {
           "enum": [
+            "none",
+            "editor_session",
             "editor_session_project"
           ]
         },
         "dependency_consistency": {
           "enum": [
+            "none",
+            "same_session",
             "same_snapshot"
           ]
         }
