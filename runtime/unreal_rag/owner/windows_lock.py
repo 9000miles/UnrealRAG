@@ -64,6 +64,9 @@ _KERNEL32.CloseHandle.argtypes = [wintypes.HANDLE]
 _KERNEL32.CloseHandle.restype = wintypes.BOOL
 
 
+_ACTIVE_OWNER_LOCKS: set[WindowsOwnerLock] = set()
+
+
 class WindowsOwnerLock:
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -102,6 +105,7 @@ class WindowsOwnerLock:
             self._overlapped = overlapped
             self._owner_instance_id = uuid.uuid4().hex
             self._acquired_at = datetime.now(UTC).isoformat()
+            _ACTIVE_OWNER_LOCKS.add(self)
         except Exception:
             if locked:
                 _KERNEL32.UnlockFileEx(wintypes.HANDLE(handle), 0, 1, 0, ctypes.byref(overlapped))
@@ -121,6 +125,14 @@ class WindowsOwnerLock:
             raise ValueError("PROJECT_OWNER_RECOVERY_REQUIRED")
         if _file_information(root_handle).dwVolumeSerialNumber != _file_information(lock_handle).dwVolumeSerialNumber:
             raise ValueError("PROJECT_OWNER_RECOVERY_REQUIRED")
+
+    @property
+    def is_held(self) -> bool:
+        return self._handle is not None and self._stream is not None and self._overlapped is not None
+
+    def assert_held(self) -> None:
+        if not self.is_held:
+            raise ValueError("PROJECT_OWNER_BUSY")
 
     def write_diagnostics(self, *, owner_epoch: int) -> None:
         if self._stream is None or self._owner_instance_id is None or self._acquired_at is None:
@@ -145,6 +157,7 @@ class WindowsOwnerLock:
     def release(self) -> None:
         if self._stream is None or self._handle is None or self._overlapped is None:
             return
+        _ACTIVE_OWNER_LOCKS.discard(self)
         unlocked = _KERNEL32.UnlockFileEx(wintypes.HANDLE(self._handle), 0, 1, 0, ctypes.byref(self._overlapped))
         self._stream.close()
         if self._root_handle is not None:
@@ -161,6 +174,13 @@ class WindowsOwnerLock:
         self._owner_instance_id = None
         self._acquired_at = None
         self._diagnostics_written = False
+
+
+def validate_active_owner_lock(lock: object) -> None:
+    if type(lock) is not WindowsOwnerLock or lock not in _ACTIVE_OWNER_LOCKS:
+        raise ValueError("PROJECT_OWNER_BUSY")
+    if lock._handle is None or lock._stream is None or lock._overlapped is None:
+        raise ValueError("PROJECT_OWNER_BUSY")
 
 
 def _open_handle(path: Path, access: int, share: int, creation: int, flags: int) -> int:
