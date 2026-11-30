@@ -14,3 +14,4 @@ Task 3: user-approved targeted fix beyond round 5 (final review唯一 Important 
 Task 4: complete (engine/source identity; five closed baseline_unfrozen contracts; deep-immutable retrieval/relationship IDs and wire projections; 151 Python tests pass, Ruff and mypy clean; Node 22.23.5 contracts pass; final independent review clean)
 Task 5: complete (commits cbcef2f..2891946, tests: uv run pytest tests/project/test_detect.py tests/project/test_project_identity.py -q → 10 passed, 2 skipped in 0.25s)
 Task 6: complete (full candidate YAML; fail-closed glob/path policy; locked atomic preview/apply; 192 Python tests pass, Ruff/mypy/Node 22 contracts clean; final independent review clean)
+Task 7: complete (Windows non-sharing Owner handle; post-open root/lock identity gate; transactional fencing epoch with atomic fresh bootstrap, authoritative CHECK probes, checkpoint/reopen verification; 204 Python tests pass, 5 skipped; Ruff/mypy clean; final independent review clean)
