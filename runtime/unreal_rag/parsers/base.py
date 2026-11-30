@@ -52,6 +52,8 @@ class ParsedRelationship:
     source_name: str
     target_name: str
     line: int
+    source_signature: str | None = None
+    target_signature: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

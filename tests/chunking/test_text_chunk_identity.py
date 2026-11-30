@@ -107,7 +107,11 @@ def test_duplicate_symbol_names_receive_stable_unique_occurrence_identity() -> N
     )
     identities = tuple(chunk.chunk_identity for chunk in chunks)
     assert len(identities) == len(set(identities))
-    assert sum("function:Run:" in chunk.semantic_identity for chunk in chunks) == 2
+    assert {
+        chunk.semantic_identity.split(":lines=", 1)[0]
+        for chunk in chunks
+        if chunk.semantic_identity.startswith("function:")
+    } == {"function:A::Run:Run()", "function:B::Run:Run()"}
 
 
 def test_chunker_rejects_out_of_bounds_and_duplicate_nodes() -> None:
