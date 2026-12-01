@@ -134,6 +134,47 @@ def test_detect_state_path_changed_multi_candidate_is_ambiguous(
     )
 
 
+def test_write_identity_replace_failure_keeps_old_bytes(tmp_path: Path) -> None:
+    """F-H 失败注入：`os.replace` 真失败 → `RagError(STORAGE_CORRUPT)`、
+    旧 `identity.json` 字节不变、无临时文件残留、消息不含路径。
+
+    前置断言证明注入手段真能阻断替换（Windows 独占句柄，与 T2-03 同一手段），
+    绝不允许「写入意外成功」的空断言。
+    """
+    project = _make_project(tmp_path)
+    write_identity(project)
+    target = Path(identity_path(str(tmp_path)))
+    old = target.read_bytes()
+
+    decoy = tmp_path / "decoy-src"
+    decoy.write_bytes(b"decoy")
+    with target.open("rb"):  # 独占句柄：持有期间禁止 replace 落地
+        try:
+            os.replace(os.fspath(decoy), os.fspath(target))
+        except OSError:
+            pass
+        else:
+            pytest.fail("os.replace 未被独占句柄阻断：失败注入在本机无效")
+        finally:
+            decoy.unlink(missing_ok=True)
+
+    _set_engine(tmp_path / "Demo.uproject", RAW_NEW)
+    with target.open("rb"):
+        with pytest.raises(RagError) as excinfo:  # 裸 OSError = 旧实现，F-H 即红
+            write_identity(project)
+
+    err = excinfo.value
+    assert err.code is ErrorCode.STORAGE_CORRUPT
+    body = err.to_body()
+    assert "替换" in body["message"]  # 证明死在替换步而非临时文件创建步
+    assert str(tmp_path) not in body["message"]
+    assert target.read_bytes() == old
+    residue = [p.name for p in Path(store_dir(str(tmp_path))).iterdir() if p != target]
+    assert residue == []
+    # 失败后记录仍可读且是旧值（未提交 = 旧字节，03 §3.4）
+    assert read_identity(str(tmp_path)).raw_engine_identity == RAW  # type: ignore[union-attr]
+
+
 def test_store_paths(tmp_path: Path) -> None:
     project = _make_project(tmp_path)
     write_identity(project)

@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import json
 import os
-import tempfile
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 
 from unreal_rag.contracts.errors import ErrorCode, RagError
+from unreal_rag.fsx.atomic import atomic_write_bytes
 from unreal_rag.identity.discovery import Project, normalize_path
 from unreal_rag.identity.engine import read_engine_identity
 from unreal_rag.store import layout as store_layout
@@ -108,7 +108,16 @@ def _format_utc(dt: datetime) -> str:
 
 
 def write_identity(project: Project, *, now: datetime | None = None) -> IdentityRecord:
-    """从当前 `.uproject` 读引擎身份并原子写 `identity.json`（覆盖旧记录）。"""
+    """从当前 `.uproject` 读引擎身份并原子写 `identity.json`（覆盖旧记录）。
+
+    F-H：原子提交走 `fsx.atomic.atomic_write_bytes`（T2-03 验证过的唯一写手），
+    本模块不再自带 mkstemp/fsync/os.replace 副本；失败归一为
+    `RagError(STORAGE_CORRUPT)`（05 §7 既有码，与原子写失败语义最贴切，
+    理由见 fsx/atomic 模块 docstring），不再裸抛 `OSError`。
+    身份文档自有序列化方言（UTF-8、`ensure_ascii=False`、缩进 2、
+    行尾 CRLF——与旧文本模式写盘逐字节一致，02 §2.2 升级不改写既有字节），
+    字节组装在落盘前完成，原子层只管提交。
+    """
     raw = read_engine_identity(project.uproject_path)
     created_at = _format_utc(now if now is not None else datetime.now(timezone.utc))
     record = IdentityRecord(
@@ -117,19 +126,11 @@ def write_identity(project: Project, *, now: datetime | None = None) -> Identity
         relative_uproject_path=project.relative_uproject_path,
         created_at=created_at,
     )
-    target = identity_path(project.root)
     os.makedirs(store_dir(project.root), exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=store_dir(project.root), prefix=".identity-", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(asdict(record), fh, ensure_ascii=False, indent=2)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, target)
-    except BaseException:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-        raise
+    text = json.dumps(asdict(record), ensure_ascii=False, indent=2)
+    # 与旧实现 `os.fdopen(fd, "w", encoding="utf-8")` 文本模式逐字节等价：
+    # Windows newline=None 把逻辑换行 \n 翻译为 \r\n。
+    atomic_write_bytes(identity_path(project.root), text.replace("\n", "\r\n").encode("utf-8"))
     return record
 
 
