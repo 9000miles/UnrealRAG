@@ -14,6 +14,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
+from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.contracts.frozen import FROZEN
 from unreal_rag.embed.artifacts import default_model_dir, verify_manifest
 from unreal_rag.embed.gpu import require_gpu
@@ -37,16 +38,16 @@ class RerankerModel:
     @classmethod
     def load(cls, dir: str | None = None) -> "RerankerModel":
         """加载冻结工件：先 GPU 门槛与 manifest 摘要校验，再 fp16 上卡常驻。"""
+        # M-1: require_gpu() 在 import torch 之前调用，torch 缺失时走 RUNTIME_NOT_READY 而非 ModuleNotFoundError
+        require_gpu()
+
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-        from unreal_rag.contracts.errors import ErrorCode, RagError
 
         # fp16 常驻是冻结值 inference_dtype 的实现，非冻结值显式失败
         if FROZEN["inference_dtype"] != "float16":
             raise RagError(ErrorCode.RUNTIME_NOT_READY, "冻结推理 dtype 与本实现不符")
 
-        require_gpu()
         target = dir if dir is not None else default_model_dir("reranker")
         verify_manifest(target)
 

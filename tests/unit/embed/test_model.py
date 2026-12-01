@@ -5,10 +5,12 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import sys
 
 import numpy as np
 import pytest
 
+from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.contracts.frozen import FROZEN
 
 GOLDEN_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "golden", "embedding_reference.json")
@@ -17,6 +19,24 @@ FIXED_INPUTS = [
     "Unreal Engine 中 AActor::Tick 的作用是什么？",
     "void AActor::Tick(float DeltaTime) { Super::Tick(DeltaTime); }",
 ]
+
+
+def test_load_without_torch_raises_runtime_not_ready(monkeypatch):
+    """M-1：torch 不可用时 load() 抛 RagError(RUNTIME_NOT_READY)，而非 ModuleNotFoundError。"""
+    monkeypatch.setitem(sys.modules, "torch", None)
+    from unreal_rag.embed.model import EmbeddingModel
+
+    with pytest.raises(RagError) as excinfo:
+        EmbeddingModel.load()
+    assert excinfo.value.code is ErrorCode.RUNTIME_NOT_READY
+
+
+@pytest.mark.gpu
+def test_encode_rejects_bare_str(embedding_model):
+    """M-3：encode(str) 抛出 INVALID_REQUEST，而非静默逐字符切分。"""
+    with pytest.raises(RagError) as excinfo:
+        embedding_model.encode("单条字符串")
+    assert excinfo.value.code is ErrorCode.INVALID_REQUEST
 
 
 @pytest.mark.gpu
@@ -93,7 +113,12 @@ def test_encode_batching_and_truncation(embedding_model):
     single = embedding_model.encode([texts[0]])
     cos = _cosine(single[0].astype(np.float64), a[0].astype(np.float64))
     assert cos > 0.9999
-    # 超长输入按 max_tokens 截断，不报错
+    # M-6：超长输入按 max_tokens 截断。
+    # 证明一：模型的截断上限来自冻结契约（若 _max_tokens 被改成别的数字则变红）。
+    assert embedding_model._max_tokens == contract["max_tokens"]
     long_text = "AActor Tick " * 6000
+    # 证明二：该输入确实超出截断上限（否则截断测试是空断言）。
+    raw_len = len(embedding_model._tokenizer(long_text, truncation=False)["input_ids"])
+    assert raw_len > contract["max_tokens"]
     v = embedding_model.encode([long_text])
     assert v.shape == (1, contract["dim"])

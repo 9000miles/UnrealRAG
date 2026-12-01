@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 
@@ -49,7 +50,14 @@ def model_dir(role: str, revision_dir: str) -> str:
             ErrorCode.INVALID_CONFIG,
             details={"field": "model.role", "reason": "角色必须为 embedding|reranker"},
         )
-    if not isinstance(revision_dir, str) or not revision_dir or "/" in revision_dir or "\\" in revision_dir:
+    if (
+        not isinstance(revision_dir, str)
+        or not revision_dir
+        or "/" in revision_dir
+        or "\\" in revision_dir
+        or revision_dir in (".", "..")
+        or os.path.splitdrive(revision_dir)[0]
+    ):
         raise RagError(
             ErrorCode.INVALID_CONFIG,
             details={"field": "model.revision_dir", "reason": "必须为单一目录名"},
@@ -122,8 +130,6 @@ def verify_manifest(dir: str) -> None:
 
 def file_sha256(path: str) -> str | None:
     """流式文件 SHA-256（小写 hex）；不可读 → None。"""
-    import hashlib
-
     try:
         h = hashlib.sha256()
         with open(path, "rb") as fh:
@@ -132,11 +138,3 @@ def file_sha256(path: str) -> str | None:
     except OSError:
         return None
     return h.hexdigest()
-
-
-def manifest_entry_for(name: str, path: str) -> dict | None:
-    """生成 manifest 文件条目 `{"name","sha256","bytes"}`；文件不可读 → None。"""
-    digest = file_sha256(path)
-    if digest is None:
-        return None
-    return {"name": name, "sha256": digest, "bytes": os.path.getsize(path)}

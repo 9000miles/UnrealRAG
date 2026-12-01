@@ -68,6 +68,14 @@ def test_model_dir_invalid_role(role):
     assert excinfo.value.code is ErrorCode.INVALID_CONFIG
 
 
+@pytest.mark.parametrize("revision_dir", ["..", ".", "C:x", "D:fake"])
+def test_model_dir_invalid_revision_dir(revision_dir):
+    """M-2：revision_dir 含 `.`、`..`、盘符时抛 INVALID_CONFIG，防止越界拼接。"""
+    with pytest.raises(RagError) as excinfo:
+        artifacts.model_dir("embedding", revision_dir)
+    assert excinfo.value.code is ErrorCode.INVALID_CONFIG
+
+
 def test_read_manifest_ok(tmp_path):
     files = {"config.json": b"{}", "model.safetensors": b"w"}
     manifest = _good_manifest(files, "R/r", "a" * 40)

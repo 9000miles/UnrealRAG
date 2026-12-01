@@ -30,13 +30,12 @@ class GpuInfo:
 
 
 def is_cuda_available() -> bool:
-    """CUDA 是否可用（torch 唯一入口；无 torch/无 GPU → False）。"""
+    """CUDA 是否可用（torch 唯一入口；无 torch / CUDA 初始化期错误 → False）。"""
     try:
         import torch
-    except ImportError:
+        return bool(torch.cuda.is_available())
+    except (ImportError, RuntimeError):
         return False
-
-    return bool(torch.cuda.is_available())
 
 
 def _driver_less_than(driver: str, minimum: str) -> bool:

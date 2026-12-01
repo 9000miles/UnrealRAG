@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import types
 
 import pytest
 
@@ -18,6 +19,21 @@ def test_is_cuda_available_false_without_torch(monkeypatch):
     monkeypatch.setitem(sys.modules, "torch", None)
     assert gpu.is_cuda_available() is False
     assert gpu.probe() is None
+
+
+def test_is_cuda_available_false_on_runtime_error(monkeypatch):
+    """M-7：CUDA 初始化期 RuntimeError（如驱动故障）时 is_cuda_available() 返回 False，而非裸抛。"""
+    from unreal_rag.embed import gpu
+
+    def _raise_runtime() -> bool:
+        raise RuntimeError("CUDA driver initialization failure")
+
+    fake_cuda = types.ModuleType("torch.cuda")
+    fake_cuda.is_available = _raise_runtime
+    fake_torch = types.ModuleType("torch")
+    fake_torch.cuda = fake_cuda
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    assert gpu.is_cuda_available() is False
 
 
 @pytest.mark.gpu

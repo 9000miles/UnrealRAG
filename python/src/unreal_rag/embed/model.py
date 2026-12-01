@@ -12,6 +12,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
+from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.contracts.frozen import FROZEN
 from unreal_rag.embed.artifacts import default_model_dir, verify_manifest
 from unreal_rag.embed.gpu import require_gpu
@@ -36,10 +37,11 @@ class EmbeddingModel:
     @classmethod
     def load(cls, dir: str | None = None) -> "EmbeddingModel":
         """加载冻结工件：先 GPU 门槛与 manifest 摘要校验，再 fp16 上卡常驻。"""
+        # M-1: require_gpu() 在 import torch 之前调用，torch 缺失时走 RUNTIME_NOT_READY 而非 ModuleNotFoundError
+        info = require_gpu()
+
         import torch
         from transformers import AutoModel, AutoTokenizer
-
-        from unreal_rag.contracts.errors import ErrorCode, RagError
 
         contract = FROZEN[EMBEDDING_CONTRACT_ID]
         # 契约校验放在加载期一次完成（`python -O` 下 assert 会静默失效）
@@ -49,7 +51,6 @@ class EmbeddingModel:
         if FROZEN["inference_dtype"] != "float16":
             raise RagError(ErrorCode.RUNTIME_NOT_READY, "冻结推理 dtype 与本实现不符")
 
-        info = require_gpu()
         target = dir if dir is not None else default_model_dir("embedding")
         verify_manifest(target)
 
@@ -64,7 +65,14 @@ class EmbeddingModel:
         """(N, dim) float16，CLS 池化后 L2 归一；超长按 max_tokens 截断。"""
         import torch
 
-        if not isinstance(texts, Sequence) or isinstance(texts, str):
+        # M-3: str 入参显式拒绝（单条请走 encode_query），防止逐字符切分静默产出错误结果
+        if isinstance(texts, str):
+            raise RagError(
+                ErrorCode.INVALID_REQUEST,
+                "encode 不接受单个 str，请传入序列或调用 encode_query",
+                details={"field": "texts"},
+            )
+        if not isinstance(texts, Sequence):
             texts = list(texts)
         out = np.zeros((len(texts), self.dim), dtype=np.float16)
         for start in range(0, len(texts), self._batch):
