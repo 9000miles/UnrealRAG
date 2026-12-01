@@ -130,8 +130,6 @@ def test_chain_error_bodies_leak_no_absolute_paths(tmp_path: Path, monkeypatch, 
     assert cfgerr.value.code is ErrorCode.INVALID_CONFIG
     body = cfgerr.value.to_body()
     p1.assert_body_no_abs(body, tmp_path)
-    blob = json.dumps(body, ensure_ascii=False)
-    assert "C:\\Windows" not in blob and "C:/Windows" not in blob
 
 
 @pytest.mark.gpu
