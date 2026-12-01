@@ -215,6 +215,21 @@ def test_state_structurally_invalid_is_unreadable(tmp_path: Path, mutate) -> Non
     assert read.reason == "STATE_UNREADABLE"
 
 
+def test_state_path_is_directory_is_corrupt_not_missing(tmp_path: Path) -> None:
+    """F-J #3（T2-17 绝不猜测）：`state.json` 位置上是目录 → 不可用（corrupt），
+    不得因 `isfile` 判成「缺失」而落进空状态默认。"""
+    path = Path(layout.state_path(str(tmp_path)))
+    path.mkdir(parents=True)
+
+    read = state.read_state(str(tmp_path))
+    assert read.state is None
+    assert read.reason == "STATE_UNREADABLE"  # 不是 (None, None) 的「缺失」
+    with pytest.raises(RagError) as excinfo:
+        state.load_state(str(tmp_path))
+    assert excinfo.value.code is ErrorCode.STORAGE_CORRUPT
+    assert str(tmp_path) not in excinfo.value.to_body()["message"]
+
+
 def test_valid_reset_still_readable(tmp_path: Path) -> None:
     """反向保护：合法的 text 复位 empty 态不被误判死。"""
 
@@ -232,7 +247,7 @@ def test_valid_reset_still_readable(tmp_path: Path) -> None:
 # ---------------------------------------------------------------- write_channel 守门
 
 
-def test_write_channel_rejects_unknown_channel_and_fields(tmp_path: Path) -> None:
+def test_write_channel_rejects_unknown_channel_and_fields() -> None:
     st = _realistic_state()
     for bad_channel in ("images", "TEXT", "all", None):
         with pytest.raises(RagError) as excinfo:
@@ -258,7 +273,7 @@ def test_write_channel_rejects_unknown_channel_and_fields(tmp_path: Path) -> Non
     assert excinfo.value.code is ErrorCode.STORAGE_CORRUPT
 
 
-def test_write_channel_status_rules(tmp_path: Path) -> None:
+def test_write_channel_status_rules() -> None:
     """failed 必须带 last_error；empty 必须清 build_id；disabled 允许保留。"""
     st = _realistic_state()
     failed = state.write_channel(

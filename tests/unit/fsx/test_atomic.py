@@ -92,6 +92,8 @@ def test_atomic_replace_failure_keeps_old_state(tmp_path: Path) -> None:
     assert excinfo.value.code is ErrorCode.STORAGE_CORRUPT
     body = excinfo.value.to_body()
     assert body["retryable"] is False
+    # F-J #1：必须死在「替换」步——否则用例可能因 mkstemp 分支失败而空转通过
+    assert "替换" in body["message"]
     # 错误信息不得含绝对路径（01 不变量「不出本机」纪律）
     assert str(tmp_path) not in body["message"]
     assert target.read_bytes() == old_bytes

@@ -50,15 +50,16 @@ def atomic_write_bytes(path: str, payload: bytes) -> None:
     except OSError:
         raise _storage_error("创建临时文件") from None
     try:
-        try:
-            with os.fdopen(fd, "wb") as fh:
-                fh.write(payload)
-                fh.flush()
-                os.fsync(fh.fileno())
-            os.replace(tmp, target)
-        except OSError:
-            _cleanup_tmp(tmp)
-            raise _storage_error("替换目标文件") from None
+        # F-J #2：单层 try + 两个互斥 except——旧版外层 BaseException 会把
+        # except OSError 刚构造好的 RagError 再捕一次并重复清理（死代码）。
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(payload)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, target)
+    except OSError:
+        _cleanup_tmp(tmp)
+        raise _storage_error("替换目标文件") from None
     except BaseException:
         # 非 OSError 的实现级错误（如编码异常）也要清临时文件，原文件不受影响
         _cleanup_tmp(tmp)

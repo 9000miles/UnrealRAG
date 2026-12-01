@@ -217,10 +217,16 @@ def _validate_state(data: Any) -> dict[str, Any]:
 
 
 def load_state(project_root: str) -> dict[str, Any] | None:
-    """读并校验 `state.json`；文件不存在 → `None`；不可用 → 抛 STORAGE_CORRUPT。"""
+    """读并校验 `state.json`；文件不存在 → `None`；不可用 → 抛 STORAGE_CORRUPT。
+
+    F-J #3（T2-17 绝不猜测）：路径上存在但不是普通文件（如目录）属不可用，
+    不得按「缺失」落进空状态默认。
+    """
     path = layout.state_path(project_root)
-    if not os.path.isfile(path):
+    if not os.path.exists(path):
         return None
+    if not os.path.isfile(path):
+        raise _corrupt("state.json 位置不是普通文件")
     try:
         with open(path, "r", encoding="utf-8-sig") as fh:
             data = json.load(fh)

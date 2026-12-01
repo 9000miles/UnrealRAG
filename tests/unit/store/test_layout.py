@@ -116,7 +116,7 @@ def test_build_id_dirname_conflict_increments() -> None:
     base = "20261130T101500Z-1a2b3c4d"
     assert layout.build_id_dirname([base], STAMP, DIGEST_A) == base + "-2"
     assert layout.build_id_dirname([base, base + "-2"], STAMP, DIGEST_A) == base + "-3"
-    # 空洞不回填：-2 已被占，-3 空闲 → 取 -3（依序递增首个可用）
+    # 回填空洞、取首个可用：-2 空闲 → 取 -2（依序递增到首个未占用名，02 §3.1）
     assert layout.build_id_dirname([base, base + "-4"], STAMP, DIGEST_A) == base + "-2"
 
 

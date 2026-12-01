@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import re
+from typing import Iterable
 
 from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.fsx.paths import case_key, invalid_name_reason, normalize_abs
@@ -120,7 +121,7 @@ def ensure_store_dirs(project_root: str) -> None:
         os.makedirs(os.path.join(store, name) if name else store, exist_ok=True)
 
 
-def build_id_dirname(existing_names: object, built_at_utc: str, source_digest: str) -> str:
+def build_id_dirname(existing_names: Iterable[str], built_at_utc: str, source_digest: str) -> str:
     """按 03 §2.2 生成构建目录名：`<UTC 时间戳>-<source_digest 前 8 字符>`。
 
     - `built_at_utc` 必须是目录名形时间戳（如 `20261130T101500Z`）；把 `built_at`
@@ -135,7 +136,7 @@ def build_id_dirname(existing_names: object, built_at_utc: str, source_digest: s
         raise _invalid_name("source_digest")
 
     base = f"{built_at_utc}-{source_digest[:8]}"
-    taken = {case_key(name) for name in existing_names}  # type: ignore[union-attr]
+    taken = {case_key(name) for name in existing_names}
     if case_key(base) not in taken:
         return base
     n = 2
