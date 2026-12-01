@@ -14,6 +14,7 @@ import os
 from dataclasses import dataclass
 
 from unreal_rag.contracts.errors import ErrorCode, RagError
+from unreal_rag.fsx.paths import case_key, normalize_abs as normalize_path
 
 __all__ = ["Project", "discover_project", "normalize_path", "case_key"]
 
@@ -27,17 +28,10 @@ class Project:
     relative_uproject_path: str  # 仅文件名（.uproject 在直接子项）
 
 
-def normalize_path(path: str | os.PathLike) -> str:
-    """绝对规范路径（解析 `..`，反斜杠分隔符，盘符大写），不跟随重解析点。
-
-    本任务用 `abspath` + `normpath`；重解析点/长路径前缀处理在 Task 3。
-    """
-    return os.path.normpath(os.path.abspath(os.fspath(path)))
-
-
-def case_key(path: str | os.PathLike) -> str:
-    """大小写不敏感比较键：规范路径 → 分隔符统一为 `/` → casefold（02 §4.5）。"""
-    return normalize_path(path).replace("\\", "/").casefold()
+# F-B（I-2）：路径规范化收敛到 `fsx.paths` 单一所有者，identity 侧不再自带实现。
+# `normalize_path` 即 `fsx.paths.normalize_abs`（保留 `\\?\` 前缀、不重锚 cwd）；
+# `case_key` 即 `fsx.paths.case_key`（相对路径不拼 cwd——本模块调用点输入恒为
+# 上一行刚归一的绝对路径，见 tests/unit/identity/test_discovery.py 探针）。
 
 
 def _ws_root(path: str | os.PathLike) -> str:
