@@ -161,10 +161,10 @@ dc30c76 feat(contracts): P1 基础契约——包骨架、规范 JSON、摘要�
 
 ### 7.3 Task 2–5 评审挂起 minors（不在本任务修复范围）
 
-- identity 侧 `normalize_path`/case 键与 fsx 能力的重复实现（待收敛）；
+- identity 侧 `normalize_path`/case 键与 fsx 能力的重复实现 → 已收敛（P2 前置 F-B：`identity/discovery.py` 删除私有实现，按原名 re-export `fsx.paths.normalize_abs`/`case_key`，并补双链规范形一致性断言）；
 - `walk_nofollow` 返回 2 元组、不给 dirnames 就地裁剪接口（P4 采集器或需扩展）；
-- `uninitialized` 是 P1 越界新增的第 5 状态，已按设计收回：02 §2.3 状态枚举收敛为四态，记录缺席不再是状态——`detect_identity_state` 无记录时返回 `None`（本批 F-F 测试钉死）；
-- `path_changed` 多候选时取排序首项的策略（待设计确认）；
+- `uninitialized` 是 P1 越界新增的第 5 状态，已按设计收回：02 §2.3 状态枚举收敛为四态，记录缺席不再是状态——`detect_identity_state` 无记录时返回 `None`（P2 前置 F-F 测试钉死）；
+- `path_changed` 多候选时取排序首项的策略 → 已裁定并实现（P2 前置 F-G：02 §2.1「不猜测」，记录的 `.uproject` 缺失且同层多候选 → `PROJECT_AMBIGUOUS`，候选只列文件名）；
 - 设置 `center.origin` 仅允许 http（https/本地端口场景未裁决）；
 - 三根 mounts 在构建期存在性校验缺失（运行期校验已覆盖）。
 

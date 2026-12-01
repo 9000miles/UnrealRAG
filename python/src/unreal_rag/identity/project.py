@@ -15,6 +15,7 @@ from unreal_rag.fsx.atomic import atomic_write_bytes
 from unreal_rag.identity.discovery import Project, normalize_path
 from unreal_rag.identity.engine import read_engine_identity
 from unreal_rag.store import layout as store_layout
+
 __all__ = [
     "IDENTITY_SCHEMA",
     "IdentityRecord",
