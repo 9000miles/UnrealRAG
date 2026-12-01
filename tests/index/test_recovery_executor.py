@@ -65,7 +65,7 @@ class FakeRecoveryPort:
         self.items[journal_id] = replace(
             item,
             journal=replace(item.journal, state="journal_completed", state_sequence=expected + 1),
-            task=replace(item.task, activation_state="journal_completed") if item.task is not None else None,
+            task=replace(item.task, activation_state=item.task.activation_state) if item.task is not None else None,
         )
 
     def complete_task(self, task_id: str, journal_id: str, generation_id: str, expected: int) -> None:
@@ -80,7 +80,7 @@ class FakeRecoveryPort:
             task=replace(
                 item.task,
                 status="completed",
-                activation_state="journal_completed",
+                activation_state=None,
                 current_generation=generation_id,
             ),
         )

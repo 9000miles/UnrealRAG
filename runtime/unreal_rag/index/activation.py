@@ -7,7 +7,10 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from unreal_rag.tasks.service import OwnerDecisionLock
 
 from unreal_rag.contracts.canonical import canonical_json_bytes
 from unreal_rag.index.journal import JournalRecord, JournalStore
@@ -274,18 +277,38 @@ def validate_activation_candidate(
 
 
 class ActivationCoordinator:
-    def __init__(
-        self,
+    _journals: JournalStore
+    _pointers: CurrentPointerStore
+    _owner_lease: OwnerLease
+    _decision_lock: OwnerDecisionLock
+    _capability: object
+    _candidate_validator: Callable[[JournalRecord, CurrentPointer, CurrentPointer | None], int]
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        raise TypeError("ActivationCoordinator must be created by OwnerTaskControl.activation_coordinator")
+
+    @classmethod
+    def _from_owner_control(
+        cls,
         *,
         journals: JournalStore,
         pointers: CurrentPointerStore,
         owner_lease: OwnerLease,
+        decision_lock: OwnerDecisionLock,
+        capability: object,
         candidate_validator: Callable[[JournalRecord, CurrentPointer, CurrentPointer | None], int],
-    ) -> None:
-        self._journals = journals
-        self._pointers = pointers
-        self._owner_lease = owner_lease
-        self._candidate_validator = candidate_validator
+    ) -> ActivationCoordinator:
+        coordinator = object.__new__(cls)
+        coordinator._journals = journals
+        coordinator._pointers = pointers
+        coordinator._owner_lease = owner_lease
+        coordinator._decision_lock = decision_lock
+        coordinator._capability = capability
+        coordinator._candidate_validator = candidate_validator
+        return coordinator
+
+    def _is_authorized(self, decision_lock: object, capability: object) -> bool:
+        return self._decision_lock is decision_lock and self._capability is capability
 
     def activate(
         self,
@@ -294,6 +317,25 @@ class ActivationCoordinator:
         expected_previous: CurrentPointer | None,
         candidate: CurrentPointer,
         timestamp_provider: Callable[[], str],
+        state_observer: Callable[[JournalRecord], None] | None = None,
+    ) -> JournalRecord:
+        with self._decision_lock:
+            return self._activate_locked(
+                journal_id=journal_id,
+                expected_previous=expected_previous,
+                candidate=candidate,
+                timestamp_provider=timestamp_provider,
+                state_observer=state_observer,
+            )
+
+    def _activate_locked(
+        self,
+        *,
+        journal_id: str,
+        expected_previous: CurrentPointer | None,
+        candidate: CurrentPointer,
+        timestamp_provider: Callable[[], str],
+        state_observer: Callable[[JournalRecord], None] | None = None,
     ) -> JournalRecord:
         self._owner_lease.validate_active()
         journal = self._journals.read(journal_id)
@@ -325,6 +367,8 @@ class ActivationCoordinator:
             updated_at=timestamp_provider(),
             pointer_temp_sha256=temporary.sha256,
         )
+        if state_observer is not None:
+            state_observer(journal)
         self._validate_commit_fence(journal, candidate, validated_manifest_epoch)
         self._pointers.replace(temporary, expected_previous=expected_previous)
         journal = self._journals.transition(
@@ -333,6 +377,8 @@ class ActivationCoordinator:
             "pointer_replaced",
             updated_at=timestamp_provider(),
         )
+        if state_observer is not None:
+            state_observer(journal)
         self._pointers.reread_and_verify(candidate)
         journal = self._journals.transition(
             journal_id,
@@ -340,12 +386,17 @@ class ActivationCoordinator:
             "pointer_reread_verified",
             updated_at=timestamp_provider(),
         )
-        return self._journals.transition(
+        if state_observer is not None:
+            state_observer(journal)
+        journal = self._journals.transition(
             journal_id,
             "pointer_reread_verified",
             "journal_completed",
             updated_at=timestamp_provider(),
         )
+        if state_observer is not None:
+            state_observer(journal)
+        return journal
 
     def _validate_commit_fence(
         self,

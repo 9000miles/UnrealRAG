@@ -123,14 +123,15 @@ def task(status: str) -> dict[str, object]:
         "task_type": "index_build",
         "project_identity": "p1",
         "status": status,
-        "phase": "queued" if status == "queued" else "indexing_text",
+        "phase": ({"queued": "queued", "running": "indexing_text", "validating": "validating", "activating": "activating", "cancel_requested": "cancelling", "completed": "completed", "cancelled": "cancelled", "failed": "failed"}[status]),
         "progress": {"completed": 0, "total": 1},
         "created_at": "2026-01-01T00:00:00Z",
-        "started_at": None,
-        "finished_at": None,
+        "owner_epoch": 7,
+        "started_at": None if status == "queued" else "2026-01-01T00:00:00Z",
+        "finished_at": "2026-01-01T00:01:00Z" if status in {"completed", "cancelled", "failed"} else None,
         "cancel_requested": status == "cancel_requested",
-        "error_code": None,
-        "current_generation": "g0",
+        "error_code": "TASK_FAILED" if status == "failed" else None,
+        "current_generation": "g1" if status == "completed" else "g0",
         "candidate_generation": "g1",
         "scope": "all",
         "baseline_generation": "g0",
@@ -155,6 +156,20 @@ def test_index_task_activation_and_status_phase_are_closed() -> None:
     assert_invalid(schema, invalid)
     invalid = task("running")
     invalid["phase"] = "made_up"
+    assert_invalid(schema, invalid)
+    for status in ("running", "validating", "activating", "completed"):
+        invalid = task(status)
+        invalid["candidate_generation"] = None
+        assert_invalid(schema, invalid)
+        invalid = task(status)
+        invalid["owner_epoch"] = None
+        assert_invalid(schema, invalid)
+    for status in ("queued", "running", "validating", "activating", "cancel_requested", "completed", "cancelled"):
+        invalid = task(status)
+        invalid["error_code"] = "BROKEN"
+        assert_invalid(schema, invalid)
+    invalid = task("completed")
+    invalid["current_generation"] = "g-other"
     assert_invalid(schema, invalid)
 
 

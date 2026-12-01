@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Self
+from typing import TYPE_CHECKING, Self
+
+if TYPE_CHECKING:
+    from unreal_rag.tasks.service import OwnerTaskControl
 
 from unreal_rag.owner.state import OwnerEpochState
 from unreal_rag.owner.windows_lock import WindowsOwnerLock, validate_active_owner_lock
@@ -38,6 +41,7 @@ class OwnerLease:
     owner_epoch: int
     _lock: WindowsOwnerLock
     _released: bool = False
+    _task_control_claimed: bool = False
 
     def __enter__(self) -> Self:
         return self
@@ -85,6 +89,11 @@ class OwnerService:
         except Exception:
             lock.release()
             raise
+
+    def acquire_task_control(self) -> OwnerTaskControl:
+        from unreal_rag.tasks.service import OwnerTaskControl
+
+        return OwnerTaskControl._from_owner_lease(self.acquire())
 
     def _is_fresh_empty_runtime(self) -> bool:
         if not self.runtime_root.exists():

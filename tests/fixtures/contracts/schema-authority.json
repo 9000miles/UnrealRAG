@@ -2653,10 +2653,11 @@
           "total": 1
         },
         "created_at": "x",
-        "started_at": "x",
-        "finished_at": "x",
-        "cancel_requested": true,
-        "error_code": "x",
+        "owner_epoch": null,
+        "started_at": null,
+        "finished_at": null,
+        "cancel_requested": false,
+        "error_code": null,
         "current_generation": "x",
         "candidate_generation": "x",
         "scope": "all",
@@ -5201,6 +5202,34 @@
         }
       },
       "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/15",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "status": "queued",
+        "finished_at": null
+      },
+      "cross_branch_instance": {
+        "status": "completed",
+        "finished_at": null
+      },
+      "expected_keyword": "oneOf"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/16",
+      "keyword": "oneOf",
+      "valid_instance": {
+        "status": "cancel_requested",
+        "cancel_requested": true
+      },
+      "cross_branch_instance": {
+        "status": "queued",
+        "cancel_requested": true
+      },
+      "expected_keyword": "oneOf"
     }
   ],
   "conditionals": [
@@ -6422,9 +6451,344 @@
         "required_fields": [],
         "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
       }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/7",
+      "then": {
+        "valid_instance": {
+          "status": "queued",
+          "phase": "queued",
+          "started_at": null,
+          "finished_at": null
+        },
+        "invalid_instance": {
+          "status": "queued",
+          "phase": "indexing_text",
+          "started_at": null,
+          "finished_at": null
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "running"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/8",
+      "then": {
+        "valid_instance": {
+          "status": "running",
+          "phase": "indexing_text",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "invalid_instance": {
+          "status": "running",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "expected_keyword": "enum",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/9",
+      "then": {
+        "valid_instance": {
+          "status": "validating",
+          "phase": "validating",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "invalid_instance": {
+          "status": "validating",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/10",
+      "then": {
+        "valid_instance": {
+          "status": "activating",
+          "phase": "activating",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "invalid_instance": {
+          "status": "activating",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/11",
+      "then": {
+        "valid_instance": {
+          "status": "cancel_requested",
+          "phase": "cancelling",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "invalid_instance": {
+          "status": "cancel_requested",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": null
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12",
+      "then": {
+        "valid_instance": {
+          "status": "completed",
+          "phase": "completed",
+          "started_at": "x",
+          "finished_at": "y",
+          "cancel_requested": false,
+          "current_generation": "g",
+          "error_code": null
+        },
+        "invalid_instance": {
+          "status": "completed",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": "y",
+          "cancel_requested": false,
+          "current_generation": "g",
+          "error_code": null
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/13",
+      "then": {
+        "valid_instance": {
+          "status": "cancelled",
+          "phase": "cancelled",
+          "started_at": "x",
+          "finished_at": "y",
+          "cancel_requested": false,
+          "error_code": null
+        },
+        "invalid_instance": {
+          "status": "cancelled",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": "y",
+          "cancel_requested": false,
+          "error_code": null
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14",
+      "then": {
+        "valid_instance": {
+          "status": "failed",
+          "phase": "failed",
+          "started_at": "x",
+          "finished_at": "y",
+          "cancel_requested": false,
+          "error_code": "TASK_FAILED"
+        },
+        "invalid_instance": {
+          "status": "failed",
+          "phase": "queued",
+          "started_at": "x",
+          "finished_at": "y",
+          "cancel_requested": false,
+          "error_code": "TASK_FAILED"
+        },
+        "expected_keyword": "const",
+        "required_fields": []
+      },
+      "else": {
+        "present": false,
+        "valid_instance": {
+          "status": "queued"
+        },
+        "invalid_instance": null,
+        "expected_keyword": null,
+        "required_fields": [],
+        "unconstrained_reason": "Condition does not match; this branch is intentionally unconstrained."
+      }
     }
   ],
   "constraints": [
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/properties/owner_epoch",
+      "keyword": "minimum",
+      "expected": 0,
+      "valid_instance": 0,
+      "invalid_instance": -1,
+      "expected_keyword": "minimum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/8/then/properties/owner_epoch",
+      "keyword": "minimum",
+      "expected": 0,
+      "valid_instance": 0,
+      "invalid_instance": -1,
+      "expected_keyword": "minimum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/8/then/properties/candidate_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/9/then/properties/owner_epoch",
+      "keyword": "minimum",
+      "expected": 0,
+      "valid_instance": 0,
+      "invalid_instance": -1,
+      "expected_keyword": "minimum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/9/then/properties/candidate_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/10/then/properties/owner_epoch",
+      "keyword": "minimum",
+      "expected": 0,
+      "valid_instance": 0,
+      "invalid_instance": -1,
+      "expected_keyword": "minimum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/10/then/properties/candidate_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/owner_epoch",
+      "keyword": "minimum",
+      "expected": 0,
+      "valid_instance": 0,
+      "invalid_instance": -1,
+      "expected_keyword": "minimum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/candidate_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": "x",
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
     {
       "schema": "asset-export.schema.json",
       "schema_pointer": "/properties/schema_version",
@@ -13351,6 +13715,371 @@
       "expected": "rebuild",
       "valid_instance": "rebuild",
       "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/7/if/properties/status",
+      "keyword": "const",
+      "expected": "queued",
+      "valid_instance": "queued",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/7/then/properties/phase",
+      "keyword": "const",
+      "expected": "queued",
+      "valid_instance": "queued",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/8/if/properties/status",
+      "keyword": "const",
+      "expected": "running",
+      "valid_instance": "running",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/8/then/properties/phase",
+      "keyword": "enum",
+      "expected": [
+        "inventory",
+        "indexing_text",
+        "exporting_assets",
+        "indexing_assets"
+      ],
+      "valid_instance": "inventory",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/8/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/9/if/properties/status",
+      "keyword": "const",
+      "expected": "validating",
+      "valid_instance": "validating",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/9/then/properties/phase",
+      "keyword": "const",
+      "expected": "validating",
+      "valid_instance": "validating",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/9/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/10/if/properties/status",
+      "keyword": "const",
+      "expected": "activating",
+      "valid_instance": "activating",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/10/then/properties/phase",
+      "keyword": "const",
+      "expected": "activating",
+      "valid_instance": "activating",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/10/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/11/if/properties/status",
+      "keyword": "const",
+      "expected": "cancel_requested",
+      "valid_instance": "cancel_requested",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/11/then/properties/phase",
+      "keyword": "const",
+      "expected": "cancelling",
+      "valid_instance": "cancelling",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/11/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/if/properties/status",
+      "keyword": "const",
+      "expected": "completed",
+      "valid_instance": "completed",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/phase",
+      "keyword": "const",
+      "expected": "completed",
+      "valid_instance": "completed",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/finished_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/cancel_requested",
+      "keyword": "const",
+      "expected": false,
+      "valid_instance": false,
+      "invalid_instance": true,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/12/then/properties/current_generation",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/13/if/properties/status",
+      "keyword": "const",
+      "expected": "cancelled",
+      "valid_instance": "cancelled",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/13/then/properties/phase",
+      "keyword": "const",
+      "expected": "cancelled",
+      "valid_instance": "cancelled",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/13/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/13/then/properties/finished_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/13/then/properties/cancel_requested",
+      "keyword": "const",
+      "expected": false,
+      "valid_instance": false,
+      "invalid_instance": true,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14/if/properties/status",
+      "keyword": "const",
+      "expected": "failed",
+      "valid_instance": "failed",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14/then/properties/phase",
+      "keyword": "const",
+      "expected": "failed",
+      "valid_instance": "failed",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14/then/properties/started_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14/then/properties/finished_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14/then/properties/cancel_requested",
+      "keyword": "const",
+      "expected": false,
+      "valid_instance": false,
+      "invalid_instance": true,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/14/then/properties/error_code",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/15/oneOf/0/properties/status",
+      "keyword": "enum",
+      "expected": [
+        "queued",
+        "running",
+        "validating",
+        "activating",
+        "cancel_requested"
+      ],
+      "valid_instance": "queued",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/15/oneOf/1/properties/status",
+      "keyword": "enum",
+      "expected": [
+        "completed",
+        "cancelled",
+        "failed"
+      ],
+      "valid_instance": "completed",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/15/oneOf/1/properties/finished_at",
+      "keyword": "minLength",
+      "expected": 1,
+      "valid_instance": 1,
+      "invalid_instance": "",
+      "expected_keyword": "minLength"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/16/oneOf/0/properties/status",
+      "keyword": "const",
+      "expected": "cancel_requested",
+      "valid_instance": "cancel_requested",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/16/oneOf/0/properties/cancel_requested",
+      "keyword": "const",
+      "expected": true,
+      "valid_instance": true,
+      "invalid_instance": false,
+      "expected_keyword": "const"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/16/oneOf/1/properties/status",
+      "keyword": "enum",
+      "expected": [
+        "queued",
+        "running",
+        "validating",
+        "activating",
+        "completed",
+        "cancelled",
+        "failed"
+      ],
+      "valid_instance": "queued",
+      "invalid_instance": "__outside_authority__",
+      "expected_keyword": "enum"
+    },
+    {
+      "schema": "index-task.schema.json",
+      "schema_pointer": "/allOf/16/oneOf/1/properties/cancel_requested",
+      "keyword": "const",
+      "expected": false,
+      "valid_instance": false,
+      "invalid_instance": true,
       "expected_keyword": "const"
     }
   ]

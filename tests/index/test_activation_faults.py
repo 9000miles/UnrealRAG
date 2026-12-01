@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 import shutil
@@ -24,10 +24,29 @@ from unreal_rag.index.manifest import (
 )
 from unreal_rag.owner.service import OwnerLease
 from unreal_rag.owner.windows_lock import WindowsOwnerLock
+from unreal_rag.tasks.service import OwnerTaskControl
 
 from index.test_journal_transitions import record
 
 D = "d" * 64
+
+
+def _coordinator_for_test(
+    *,
+    journals: JournalStore,
+    pointers: CurrentPointerStore,
+    lease: OwnerLease,
+    candidate_validator: Callable[[JournalRecord, CurrentPointer, CurrentPointer | None], int],
+) -> tuple[ActivationCoordinator, OwnerTaskControl]:
+    control = OwnerTaskControl._from_owner_lease(lease)
+    return (
+        control.activation_coordinator(
+            journals=journals,
+            pointers=pointers,
+            candidate_validator=candidate_validator,
+        ),
+        control,
+    )
 
 
 def _sealed_activation_fixture(
@@ -175,10 +194,10 @@ def test_activation_requires_live_owner_and_persists_fixed_completion_order(tmp_
     candidate = CurrentPointer(1, "gen-2", "b" * 64, 7, "journal-1", "best_effort")
     lock = WindowsOwnerLock(tmp_path / "locks" / "owner.lock")
     lease = OwnerLease(7, lock)
-    coordinator = ActivationCoordinator(
+    coordinator, control = _coordinator_for_test(
         journals=journals,
         pointers=current,
-        owner_lease=lease,
+        lease=lease,
         candidate_validator=lambda _journal, _candidate, _previous: 7,
     )
     with pytest.raises(ValueError, match="PROJECT_OWNER_BUSY"):
@@ -198,7 +217,7 @@ def test_activation_requires_live_owner_and_persists_fixed_completion_order(tmp_
             timestamp_provider=lambda: "2026-01-01T00:00:05Z",
         )
     finally:
-        lease.release()
+        control.release()
     assert completed.state == "journal_completed"
     assert completed.state_sequence == 9
     assert current.read() == candidate
@@ -257,10 +276,10 @@ def test_activation_runs_candidate_validation_before_pointer_prepare(tmp_path: P
     lock.acquire(project_root=tmp_path)
     try:
         lease = OwnerLease(7, lock)
-        coordinator = ActivationCoordinator(
+        coordinator, control = _coordinator_for_test(
             journals=journals,
             pointers=pointers,
-            owner_lease=lease,
+            lease=lease,
             candidate_validator=lambda _journal, _candidate, _previous: (_ for _ in ()).throw(
                 ValueError("candidate canary failed")
             ),
@@ -273,7 +292,7 @@ def test_activation_runs_candidate_validation_before_pointer_prepare(tmp_path: P
                 timestamp_provider=lambda: "2026-01-01T00:00:05Z",
             )
     finally:
-        lease.release()
+        control.release()
     assert pointers.read() == previous
     assert not pointers.temp_path.exists()
     assert journals.read("journal-1").state == "storage_closed"
@@ -296,10 +315,10 @@ def test_activation_rejects_stale_owner_epoch_before_pointer_prepare(tmp_path: P
     lock.acquire(project_root=tmp_path)
     lease = OwnerLease(99, lock)
     try:
-        coordinator = ActivationCoordinator(
+        coordinator, control = _coordinator_for_test(
             journals=journals,
             pointers=pointers,
-            owner_lease=lease,
+            lease=lease,
             candidate_validator=lambda _journal, _candidate, _previous: 7,
         )
         with pytest.raises(ValueError, match="epoch|fencing"):
@@ -310,7 +329,7 @@ def test_activation_rejects_stale_owner_epoch_before_pointer_prepare(tmp_path: P
                 timestamp_provider=lambda: "2026-01-01T00:00:05Z",
             )
     finally:
-        lease.release()
+        control.release()
     assert pointers.read() == previous
     assert not pointers.temp_path.exists()
     assert journals.read("journal-1").state == "storage_closed"
@@ -342,10 +361,10 @@ def test_activation_revalidates_owner_after_candidate_validation_and_before_repl
         lease.release()
         return 7
 
-    coordinator = ActivationCoordinator(
+    coordinator, _control = _coordinator_for_test(
         journals=journals,
         pointers=pointers,
-        owner_lease=lease,
+        lease=lease,
         candidate_validator=release_during_validation,
     )
     with pytest.raises(ValueError, match="PROJECT_OWNER_BUSY"):

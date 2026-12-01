@@ -257,13 +257,27 @@ def test_completed_task_before_completed_journal_requires_repair() -> None:
     assert result.repair_required is True
 
 
+def test_recovery_accepts_journal_ahead_task_after_durable_transition() -> None:
+    item = evidence("pointer_prepared", current="baseline")
+    lagging = replace(recovery_task(item), activation_state="storage_closed")
+    assert plan_recovery(replace(item, task=lagging)).action == "rewrite_pointer_temp_and_replace"
+
+
+def test_recovery_rejects_task_activation_state_ahead_of_journal() -> None:
+    item = evidence("storage_closed")
+    ahead = replace(recovery_task(item), activation_state="pointer_prepared")
+    plan = plan_recovery(replace(item, task=ahead))
+    assert plan.repair_required is True
+    assert "ahead" in plan.reason
+
+
 def test_journal_completed_is_idempotent_only_for_matching_task() -> None:
     item = evidence("journal_completed", current="candidate")
     completed = replace(
         recovery_task(item),
         status="completed",
         current_generation="gen-2",
-        activation_state="journal_completed",
+        activation_state=None,
     )
     assert plan_recovery(replace(item, task=completed)).action == "no_op"
     mismatched = replace(completed, current_generation="gen-3")

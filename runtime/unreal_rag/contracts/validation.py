@@ -92,6 +92,25 @@ def validate_json_schema(
         else:
             message = error.message
         raise ContractValidationError("INVALID_REQUEST", pointer, message) from error
+    _validate_semantic_invariants(schema, value, path=path)
+
+
+def _validate_semantic_invariants(schema: Schema | bool, value: object, *, path: str) -> None:
+    if not isinstance(schema, dict) or not isinstance(value, dict):
+        return
+    invariants = schema.get("x-semantic-invariants", [])
+    if not isinstance(invariants, list):
+        raise TypeError("x-semantic-invariants must be an array")
+    for invariant in invariants:
+        if invariant == "completed_current_generation_equals_candidate_generation":
+            if value.get("status") == "completed" and value.get("current_generation") != value.get("candidate_generation"):
+                raise ContractValidationError(
+                    "INVALID_REQUEST",
+                    path + "/current_generation",
+                    "completed current_generation must equal candidate_generation",
+                )
+        else:
+            raise TypeError(f"unknown semantic invariant: {invariant}")
 
 
 def _validate_property(key: str, value: object, schema: Schema) -> None:

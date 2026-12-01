@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -54,6 +55,152 @@ def test_same_key_with_different_request_fails_closed() -> None:
             created_at="2026-01-01T00:00:01Z",
         )
     assert caught.value.error_code == "IDEMPOTENCY_KEY_CONFLICT"
+
+
+def test_idempotency_binding_survives_store_reopen(tmp_path: Path) -> None:
+    root = tmp_path / "tasks"
+    first = TaskStore(root)._create_validated(
+        request(), idempotency_key="key-reopen", created_at="2026-01-01T00:00:00Z"
+    )
+    reopened = TaskStore(root)
+    assert reopened._create_validated(
+        request(), idempotency_key="key-reopen", created_at="ignored"
+    ) == first
+    changed = replace(request(), preview_receipt_id="receipt-other")
+    with pytest.raises(IdempotencyConflictError):
+        reopened._create_validated(changed, idempotency_key="key-reopen", created_at="ignored")
+
+
+def test_receipt_binding_survives_store_reopen(tmp_path: Path) -> None:
+    root = tmp_path / "tasks"
+    TaskStore(root)._create_validated(
+        request(), idempotency_key="key-1", created_at="2026-01-01T00:00:00Z"
+    )
+    with pytest.raises(IdempotencyConflictError):
+        TaskStore(root)._create_validated(
+            request(), idempotency_key="key-2", created_at="ignored"
+        )
+
+
+def test_same_project_rejects_a_second_active_write_task_across_reopen(tmp_path: Path) -> None:
+    root = tmp_path / "tasks"
+    first = TaskStore(root)._create_validated(
+        request(), idempotency_key="key-first", created_at="2026-01-01T00:00:00Z"
+    )
+    second_request = replace(request(), preview_receipt_id="receipt-2")
+    with pytest.raises(ValueError, match=f"PROJECT_TASK_CONFLICT.*{first.task_id}"):
+        TaskStore(root)._create_validated(
+            second_request,
+            idempotency_key="key-second",
+            created_at="2026-01-01T00:00:01Z",
+        )
+
+
+def test_two_stale_store_instances_cannot_create_duplicate_bindings(tmp_path: Path) -> None:
+    root = tmp_path / "tasks"
+    first_store = TaskStore(root)
+    stale_store = TaskStore(root)
+    first = first_store._create_validated(
+        request(), idempotency_key="key-shared", created_at="2026-01-01T00:00:00Z"
+    )
+    assert stale_store._create_validated(
+        request(), idempotency_key="key-shared", created_at="ignored"
+    ) == first
+    assert len(TaskStore(root).tasks()) == 1
+
+
+def test_direct_create_enforces_project_key_and_receipt_uniqueness(tmp_path: Path) -> None:
+    root = tmp_path / "tasks"
+    store = TaskStore(root)
+    first_request = request()
+    first = IndexTask(
+        task_id="task-direct-1",
+        request_sha256=first_request.request_sha256,
+        task_type=first_request.task_type,
+        project_identity=first_request.project_identity,
+        preview_receipt_id=first_request.preview_receipt_id,
+        scope=first_request.scope,
+        baseline_generation=first_request.baseline_generation,
+        text_participation=first_request.text_participation,
+        text_source_generation=first_request.text_source_generation,
+        asset_participation=first_request.asset_participation,
+        asset_source_generation=first_request.asset_source_generation,
+        created_at="2026-01-01T00:00:00Z",
+        idempotency_key="key-direct-1",
+    )
+    assert store.create(first) == first
+
+    def direct_task(*, task_id: str, project: str, receipt: str, key: str) -> IndexTask:
+        changed = replace(first_request, project_identity=project, preview_receipt_id=receipt)
+        return replace(
+            first,
+            task_id=task_id,
+            request_sha256=changed.request_sha256,
+            project_identity=project,
+            preview_receipt_id=receipt,
+            idempotency_key=key,
+        )
+
+    with pytest.raises(ValueError, match="PROJECT_TASK_CONFLICT"):
+        TaskStore(root).create(
+            direct_task(task_id="task-direct-2", project="project-1", receipt="receipt-2", key="key-2")
+        )
+    with pytest.raises(IdempotencyConflictError):
+        TaskStore(root).create(
+            direct_task(task_id="task-direct-3", project="project-2", receipt="receipt-3", key="key-direct-1")
+        )
+    with pytest.raises(IdempotencyConflictError):
+        TaskStore(root).create(
+            direct_task(task_id="task-direct-4", project="project-3", receipt="receipt-1", key="key-4")
+        )
+
+
+def test_task_store_reports_its_real_durability_level() -> None:
+    assert TaskStore().durability_level == "best_effort"
+
+
+def test_same_instance_idempotency_retry_returns_latest_task_state(tmp_path: Path) -> None:
+    store = TaskStore(tmp_path / "tasks")
+    queued = store._create_validated(
+        request(), idempotency_key="key-live", created_at="2026-01-01T00:00:00Z"
+    )
+    running = replace(
+        queued,
+        status="running",
+        phase="indexing_text",
+        owner_epoch=1,
+        candidate_generation="candidate-1",
+        started_at="2026-01-01T00:00:30Z",
+    )
+    persisted = store.replace(queued, running)
+    assert store._create_validated(request(), idempotency_key="key-live", created_at="ignored") == persisted
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("task_type", "index_reconcile"),
+        ("project_identity", "project-drift"),
+        ("preview_receipt_id", "receipt-drift"),
+        ("scope", "assets"),
+        ("baseline_generation", "generation-drift"),
+        ("text_participation", "canonical_empty"),
+        ("text_source_generation", "generation-drift"),
+        ("asset_participation", "canonical_empty"),
+        ("asset_source_generation", "generation-drift"),
+    ],
+)
+def test_replace_rejects_every_request_authority_drift(
+    tmp_path: Path,
+    field: str,
+    value: object,
+) -> None:
+    store = TaskStore(tmp_path / "tasks")
+    queued = store._create_validated(
+        request(), idempotency_key="key-live", created_at="2026-01-01T00:00:00Z"
+    )
+    with pytest.raises(ValueError):
+        store.replace(queued, replace(queued, **{field: value}))
 
 
 def test_receipt_can_only_be_consumed_by_one_idempotency_key() -> None:

@@ -209,10 +209,15 @@ def _authority_error(evidence: RecoveryEvidence) -> str | None:
         pass
     elif task.status != expected_status:
         return "task state is ahead of or behind journal authority"
-    if task.status == "activating" and task.activation_state != journal.state:
-        return "task activation state does not match journal"
+    if task.status == "activating":
+        if task.activation_state is None:
+            return "activating task lacks activation state"
+        task_state_index = _STATES.index(task.activation_state)
+        journal_state_index = _STATES.index(journal.state)
+        if task_state_index > journal_state_index:
+            return "task activation state is ahead of journal authority"
     if task.status == "completed":
-        if journal.state != "journal_completed" or task.activation_state != "journal_completed":
+        if journal.state != "journal_completed" or task.activation_state is not None:
             return "completed task is not backed by a completed journal"
     elif task.current_generation != journal.previous_generation:
         return "task current generation changed before completion"
@@ -467,7 +472,7 @@ def execute_recovery(
             final_evidence.journal.state != "journal_completed"
             or final_task is None
             or final_task.status != "completed"
-            or final_task.activation_state != "journal_completed"
+            or final_task.activation_state is not None
             or final_task.current_generation != fresh.generation_id
             or final_plan.action != "no_op"
         ):

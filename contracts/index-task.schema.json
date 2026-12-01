@@ -2,6 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://unreal-rag.local/contracts/index-task.schema.json",
   "title": "IndexTask",
+  "x-semantic-invariants": [
+    "completed_current_generation_equals_candidate_generation"
+  ],
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -99,6 +102,13 @@
         "null"
       ]
     },
+    "owner_epoch": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
     "scope": {
       "enum": [
         "all",
@@ -184,6 +194,7 @@
     "error_code",
     "current_generation",
     "candidate_generation",
+    "owner_epoch",
     "scope",
     "baseline_generation",
     "text",
@@ -418,6 +429,173 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "queued" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "queued" },
+          "started_at": { "type": "null" },
+          "finished_at": { "type": "null" },
+          "error_code": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "running" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "enum": ["inventory", "indexing_text", "exporting_assets", "indexing_assets"] },
+          "owner_epoch": { "type": "integer", "minimum": 0 },
+          "candidate_generation": { "type": "string", "minLength": 1 },
+          "started_at": { "type": "string", "minLength": 1 },
+          "finished_at": { "type": "null" },
+          "error_code": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "validating" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "validating" },
+          "owner_epoch": { "type": "integer", "minimum": 0 },
+          "candidate_generation": { "type": "string", "minLength": 1 },
+          "started_at": { "type": "string", "minLength": 1 },
+          "finished_at": { "type": "null" },
+          "error_code": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "activating" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "activating" },
+          "owner_epoch": { "type": "integer", "minimum": 0 },
+          "candidate_generation": { "type": "string", "minLength": 1 },
+          "started_at": { "type": "string", "minLength": 1 },
+          "finished_at": { "type": "null" },
+          "error_code": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "cancel_requested" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "cancelling" },
+          "started_at": { "type": ["string", "null"], "minLength": 1 },
+          "finished_at": { "type": "null" },
+          "error_code": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "completed" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "completed" },
+          "owner_epoch": { "type": "integer", "minimum": 0 },
+          "candidate_generation": { "type": "string", "minLength": 1 },
+          "started_at": { "type": "string", "minLength": 1 },
+          "finished_at": { "type": "string", "minLength": 1 },
+          "cancel_requested": { "const": false },
+          "current_generation": { "type": "string", "minLength": 1 },
+          "error_code": { "type": "null" },
+          "activation_state": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "cancelled" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "cancelled" },
+          "started_at": { "type": ["string", "null"], "minLength": 1 },
+          "finished_at": { "type": "string", "minLength": 1 },
+          "cancel_requested": { "const": false },
+          "error_code": { "type": "null" },
+          "activation_state": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "failed" }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": { "const": "failed" },
+          "started_at": { "type": "string", "minLength": 1 },
+          "finished_at": { "type": "string", "minLength": 1 },
+          "cancel_requested": { "const": false },
+          "error_code": { "type": "string", "minLength": 1 },
+          "activation_state": false
+        }
+      }
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "status": { "enum": ["queued", "running", "validating", "activating", "cancel_requested"] },
+            "finished_at": { "type": "null" }
+          }
+        },
+        {
+          "properties": {
+            "status": { "enum": ["completed", "cancelled", "failed"] },
+            "finished_at": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "status": { "const": "cancel_requested" },
+            "cancel_requested": { "const": true }
+          }
+        },
+        {
+          "properties": {
+            "status": { "enum": ["queued", "running", "validating", "activating", "completed", "cancelled", "failed"] },
+            "cancel_requested": { "const": false }
+          }
+        }
+      ]
     }
   ]
 }

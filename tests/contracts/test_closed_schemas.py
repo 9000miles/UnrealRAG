@@ -72,6 +72,31 @@ def test_result_union_rejects_wrong_enum_and_cross_branch_fields() -> None:
         validate_json_schema(result_schema, {**base, "object_path": "/Game/A"}, root=load("retrieval-result"))
 
 
+def test_semantic_invariant_preserves_path_prefix_and_rejects_mismatch() -> None:
+    schema = {
+        "type": "object",
+        "x-semantic-invariants": ["completed_current_generation_equals_candidate_generation"],
+    }
+    value = {
+        "status": "completed",
+        "current_generation": "g0",
+        "candidate_generation": "g1",
+    }
+
+    with pytest.raises(ContractValidationError) as caught:
+        validate_json_schema(schema, value, path="/task")
+
+    assert caught.value.code == "INVALID_REQUEST"
+    assert caught.value.path == "/task/current_generation"
+
+
+def test_unknown_semantic_invariant_fails_closed() -> None:
+    schema = {"x-semantic-invariants": ["unknown_invariant"]}
+
+    with pytest.raises(TypeError, match="unknown semantic invariant: unknown_invariant"):
+        validate_json_schema(schema, {})
+
+
 def test_generates_python_and_typescript_contract_types(tmp_path: Path) -> None:
     spec = importlib.util.spec_from_file_location("generate_types", ROOT / "tools/contracts/generate_types.py")
     assert spec is not None and spec.loader is not None
