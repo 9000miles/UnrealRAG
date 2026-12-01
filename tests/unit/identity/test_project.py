@@ -55,10 +55,8 @@ def _set_engine(uproject: Path, raw: str) -> None:
 def test_identity_states(tmp_path: Path) -> None:
     project = _make_project(tmp_path)
 
-    # uninitialized：不写盘
-    state = detect_identity_state(str(tmp_path))
-    assert state.status == "uninitialized"
-    assert state.recorded is None
+    # 记录缺席不是状态（F-F：02 §2.3 只有四态）→ 返回 None，不写盘
+    assert detect_identity_state(str(tmp_path)) is None
     assert not Path(identity_path(str(tmp_path))).exists()
 
     # matched
@@ -95,6 +93,21 @@ def test_identity_states(tmp_path: Path) -> None:
     state = detect_identity_state(str(tmp_path))
     assert state.status == "missing"
     assert state.recorded is not None
+
+
+def test_detect_state_record_absent_is_not_a_status(tmp_path: Path) -> None:
+    """F-F（02 §2.3 四态封闭）：无 identity.json → `detect_identity_state` 返回
+    `None`，调用方不可能把「还没建记录」误读成任何一个漂移状态名。"""
+    _make_project(tmp_path)
+    state = detect_identity_state(str(tmp_path))
+    assert state is None  # 缺席是显式信号，不是第 5 个 status
+    # 有记录后状态恒在四态闭合集内
+    write_identity(Project(root=str(tmp_path), uproject_path=str(tmp_path / "Demo.uproject"),
+                           relative_uproject_path="Demo.uproject"))
+    got = detect_identity_state(str(tmp_path))
+    assert got is not None
+    assert got.status in {"matched", "engine_changed", "path_changed", "missing"}
+    assert got.status == "matched"
 
 
 def test_store_paths(tmp_path: Path) -> None:

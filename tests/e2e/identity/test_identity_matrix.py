@@ -161,13 +161,11 @@ def test_b2_engine_and_path_change_prefers_engine_changed(tmp_path: Path, p1) ->
     assert read_identity(str(root)).raw_engine_identity == "5.8"  # type: ignore[union-attr]
 
 
-def test_b2_uninitialized_does_not_probe_or_write(tmp_path: Path, p1) -> None:
-    """# B-2 边界：无 identity.json → `uninitialized`，不写盘、不探测。"""
+def test_b2_record_absent_does_not_probe_or_write(tmp_path: Path, p1) -> None:
+    """# B-2 边界：无 identity.json → 记录缺席（返回 `None`，不是状态，F-F），
+    不写盘、不探测。"""
     root = p1.make_project(tmp_path / "fresh", assoc="5.8")
-    state = detect_identity_state(str(root))
-    assert state.status == "uninitialized"
-    assert state.recorded is None
-    assert state.current_raw_engine_identity is None
+    assert detect_identity_state(str(root)) is None
     assert not os.path.isfile(identity_path(str(root)))
 
 

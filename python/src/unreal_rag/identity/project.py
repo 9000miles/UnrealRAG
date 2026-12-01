@@ -47,7 +47,7 @@ class IdentityRecord:
 
 @dataclass(frozen=True)
 class IdentityState:
-    status: str  # uninitialized|matched|engine_changed|path_changed|missing
+    status: str  # matched|engine_changed|path_changed|missing（02 §2.3 四态封闭）
     current_raw_engine_identity: str | None
     recorded: IdentityRecord | None
 
@@ -143,10 +143,12 @@ def _find_recorded(names: list[str], recorded_rel: str) -> str | None:
     return None
 
 
-def detect_identity_state(project_root: str) -> IdentityState:
+def detect_identity_state(project_root: str) -> IdentityState | None:
     """每次项目活动/构建/`index_status` 重新计算身份漂移状态。
 
-    `identity.json` 不存在 → status=uninitialized，且不写盘（写盘只经 `write_identity`）。
+    `identity.json` 记录不存在 → 返回 `None`（缺席不是状态，02 §2.3 四态封闭；
+    调用方无法把「还没建记录」误当成一种漂移状态），且不写盘、不探测
+    （写盘只经 `write_identity`）。
     `engine_changed` 优先于 `path_changed`（二者同时变化报 `engine_changed`）。
     """
     root = normalize_path(project_root)
@@ -154,7 +156,7 @@ def detect_identity_state(project_root: str) -> IdentityState:
     names = _direct_uprojects(root)
 
     if record is None:
-        return IdentityState("uninitialized", None, None)
+        return None
 
     if not names:
         return IdentityState("missing", None, record)
