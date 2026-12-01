@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.identity.discovery import Project, normalize_path
 from unreal_rag.identity.engine import read_engine_identity
+from unreal_rag.store import layout as store_layout
 
 __all__ = [
     "IDENTITY_SCHEMA",
@@ -52,7 +53,8 @@ class IdentityState:
 
 
 def store_dir(project_root: str) -> str:
-    return os.path.join(normalize_path(project_root), ".rag", "unreal-rag")
+    """委托 `store.layout`（P2-T1）：存储路径拼接的唯一出处，不留第二套。"""
+    return store_layout.store_dir(project_root)
 
 
 def identity_path(project_root: str) -> str:
