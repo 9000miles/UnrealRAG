@@ -1,4 +1,8 @@
-"""T1-27：嵌入模型 canary（08 附录 A.5，embedding@1.0.0）。"""
+"""T1-27：嵌入模型 canary（08 附录 A.5，embedding@1.0.0）。
+
+golden 对照的纪律（复审 M-1）：`tests/golden/embedding_reference.json` 缺失即失败，
+不再「首跑生成 + skip」；重生成只在显式设置 `UNREAL_RAG_REGENERATE_GOLDEN=1` 时发生。
+"""
 
 from __future__ import annotations
 
@@ -14,6 +18,7 @@ from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.contracts.frozen import FROZEN
 
 GOLDEN_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "golden", "embedding_reference.json")
+GOLDEN_REGEN_ENV = "UNREAL_RAG_REGENERATE_GOLDEN"
 
 FIXED_INPUTS = [
     "Unreal Engine 中 AActor::Tick 的作用是什么？",
@@ -58,12 +63,20 @@ def test_embedding_canary(embedding_model):
     cos = _cosine(qvec.astype(np.float64), vecs[0].astype(np.float64))
     assert cos > 0.9999
 
-    # golden 对照（float64 计算余弦）
-    golden = _load_golden()
-    if golden is None:
+    # golden 对照（float64 计算余弦）：缺失即失败，不自举
+    if os.environ.get(GOLDEN_REGEN_ENV) == "1":
         _write_golden(vecs)
-        pytest.skip("golden 首次生成：第二次运行起必须对照")
+        pytest.skip(f"已按显式授权（{GOLDEN_REGEN_ENV}=1）重生成 golden：本次不对照")
+    _assert_matches_golden(vecs)
 
+
+def _cosine(a: "np.ndarray", b: "np.ndarray") -> float:
+    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+
+def _assert_matches_golden(vecs) -> None:
+    """canary 的 golden 分支：读盘 + 逐条余弦对照（缺文件即失败，绝不首跑自举）。"""
+    golden = _load_golden()
     assert golden["model"] == FROZEN["embedding_model"]["repo_id"]
     assert golden["revision"] == FROZEN["embedding_model"]["revision"]
     ref = np.asarray(golden["vectors"], dtype=np.float64)
@@ -74,18 +87,27 @@ def test_embedding_canary(embedding_model):
         assert cos > 0.999
 
 
-def _cosine(a: "np.ndarray", b: "np.ndarray") -> float:
-    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
-
-
 def _load_golden():
+    """golden 缺失 → 用例失败（复审 M-1）。
+
+    旧实现在文件缺失时「生成 + skip」一轮：删掉库内 golden 工件就能让 canary
+    静默转绿一次，P8 全量回归时这层保护等于没有。重写只允许显式环境变量触发。
+    """
     if not os.path.isfile(GOLDEN_PATH):
-        return None
+        pytest.fail(
+            "golden 工件缺失，需显式重生成（仅当 "
+            f"{GOLDEN_REGEN_ENV}=1 时才会写盘；默认永不自举）"
+        )
     with open(GOLDEN_PATH, "r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def _write_golden(vecs):
+    """显式重生成入口：必须 `UNREAL_RAG_REGENERATE_GOLDEN=1` 才生效。"""
+    if os.environ.get(GOLDEN_REGEN_ENV) != "1":
+        raise AssertionError(
+            f"golden 写出未授权：重生成必须显式设置 {GOLDEN_REGEN_ENV}=1"
+        )
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = {
         "schema": "unreal-rag.embedding-golden/1",
@@ -122,3 +144,43 @@ def test_encode_batching_and_truncation(embedding_model):
     assert raw_len > contract["max_tokens"]
     v = embedding_model.encode([long_text])
     assert v.shape == (1, contract["dim"])
+
+
+def test_missing_golden_fails_and_never_self_bootstraps(monkeypatch, tmp_path):
+    """复审 M-1：golden 缺失时 canary 必须红，且默认永不自举写盘。
+
+    用 monkeypatch 把 `GOLDEN_PATH` 指到不存在的文件，不动库内工件。
+    """
+    mod = sys.modules[__name__]
+    missing = tmp_path / "golden" / "embedding_reference.json"
+    monkeypatch.setattr(mod, "GOLDEN_PATH", str(missing))
+    monkeypatch.delenv(mod.GOLDEN_REGEN_ENV, raising=False)
+    vectors = np.zeros((len(FIXED_INPUTS), 8), dtype=np.float16)
+
+    with pytest.raises(pytest.fail.Exception):
+        mod._assert_matches_golden(vectors)
+    assert not missing.exists(), "缺失 golden 时默认路径绝不写盘（不得自举）"
+    with pytest.raises(AssertionError):
+        mod._write_golden(vectors)
+    assert not missing.exists(), "未显式授权时 _write_golden 必须拒绝写盘"
+
+
+def test_golden_regen_entry_requires_explicit_env(monkeypatch, tmp_path):
+    """重生成入口只在显式环境变量下生效，写出内容与库内 golden 同构。"""
+    mod = sys.modules[__name__]
+    target = tmp_path / "golden" / "embedding_reference.json"
+    monkeypatch.setattr(mod, "GOLDEN_PATH", str(target))
+    vectors = np.zeros((len(FIXED_INPUTS), 8), dtype=np.float16)
+
+    monkeypatch.setenv(mod.GOLDEN_REGEN_ENV, "1")
+    mod._write_golden(vectors)
+    assert target.is_file()
+    payload = mod._load_golden()
+    assert payload["schema"] == "unreal-rag.embedding-golden/1"
+    assert payload["model"] == FROZEN["embedding_model"]["repo_id"]
+    assert payload["revision"] == FROZEN["embedding_model"]["revision"]
+    assert np.asarray(payload["vectors"]).shape == vectors.shape
+
+    monkeypatch.setenv(mod.GOLDEN_REGEN_ENV, "0")
+    with pytest.raises(AssertionError):
+        mod._write_golden(vectors)
