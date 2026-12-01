@@ -162,9 +162,10 @@ def validate_relationship_partition(
     return ordered_forwards, ordered_reverses
 
 
-def _rewrite_relationship_generation(
+def rewrite_relationship_generation(
     path: Path, *, source_generation: str, candidate_generation: str
 ) -> None:
+    """Rewrite forward authority and derive reverse edges for a new generation binding."""
     forwards, _ = validate_relationship_partition(path, expected_generation_id=source_generation)
     migrated: list[RelationshipEdge] = []
     for forward in forwards:
@@ -265,7 +266,7 @@ def materialize_carry_forward(
         source_generation=source_generation,
         candidate_generation=candidate.generation_id,
     )
-    _rewrite_relationship_generation(
+    rewrite_relationship_generation(
         candidate_paths[f"{layer}.relationships"],
         source_generation=source_generation,
         candidate_generation=candidate.generation_id,
