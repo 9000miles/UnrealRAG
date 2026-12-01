@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from types import SimpleNamespace
-from typing import Callable
 
 import pytest
 
@@ -120,7 +120,7 @@ def walk_rel(root, stats: WalkStats) -> list[str]:
     :func:`walk_literal_rel`。
     """
     out: list[str] = []
-    for dirpath, files in walk_nofollow(str(root), stats):
+    for _dirpath, files in walk_nofollow(str(root), stats):
         for name in files:
             rel = to_rel_posix(os.path.relpath(name, str(root)))
             out.append(case_key(rel).replace("\\", "/"))
@@ -137,7 +137,7 @@ def walk_literal_rel(root, stats: WalkStats) -> list[str]:
     root_s = str(root)
     n = len(root_s)
     out: list[str] = []
-    for dirpath, files in walk_nofollow(root_s, stats):
+    for _dirpath, files in walk_nofollow(root_s, stats):
         for path in files:
             rel = path[n:]
             if rel[:1] in ("\\", "/"):
@@ -184,13 +184,18 @@ def isolated_root(monkeypatch, tmp_path):
 
 
 def assert_body_no_abs(body: dict, abs_prefix: str) -> None:
-    """错误体纪律（05 §7 / 01 不出本机）：序列化后不得含盘符级绝对路径。"""
-    drive = os.path.splitdrive(str(abs_prefix))[0]
+    """错误体纪律（05 §7 / 01 不出本机）：序列化后不得含任何盘符的绝对路径或 UNC 路径。
+
+    检查与 `abs_prefix` 所在盘符无关（参数仅为兼容既有调用方保留）：
+    - 盘符：JSON 转义不影响 `X:` 部分，`[A-Za-z]:[\\\\/]` 同时覆盖
+      `"C:\\\\x"`（转义反斜杠）与 `"C:/x"` 两种书写；
+    - UNC：源码里的 `\\\\server\\share` 经 json.dumps 后反斜杠逐倍转义，
+      blob 中「连续 4 个反斜杠」即源文本含相邻双反斜杠（UNC 前缀特征）；
+      单个路径分隔符只生成 2 连，不会误报普通相对路径。
+    """
     blob = json.dumps(body, ensure_ascii=False)
-    if drive:
-        assert drive + "\\" not in blob and drive + "/" not in blob, (
-            "错误体泄漏绝对路径"
-        )
+    assert re.search(r"[A-Za-z]:[\\/]", blob) is None, "错误体泄漏含盘符绝对路径"
+    assert re.search(r"\\{4}", blob) is None, "错误体泄漏 UNC 路径"
 
 
 @pytest.fixture

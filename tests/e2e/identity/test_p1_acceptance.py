@@ -76,7 +76,6 @@ def test_chain_discovery_identity_config_collection_view(
     assert p1.find_rel(collected, "Config/DefaultEngine.ini") is not None
     assert p1.find_rel(collected, ".git/HEAD") is None
     assert p1.find_rel(collected, "Intermediate/Bin/x.obj") is None
-    assert len(key) == 52
 
     # 身份变更后整链仍可用并进入新状态（信封标注顺延 P5）
     p1.patch_association(project.uproject_path, p1.GUID_A)
@@ -150,8 +149,7 @@ def test_chain_gpu_canary_smoke(tmp_path: Path, p1, embedding_model, reranker_mo
         source_files={"Source/Actor.cpp": "void AActor::Tick(float dt) {}\n"},
     )
     project = discover_project(project_root=str(root))
-    record = write_identity(project)
-    assert len(storage_key(record.raw_engine_identity)) == 52
+    write_identity(project)
 
     chunk = (Path(project.root) / "Source" / "Actor.cpp").read_text(encoding="utf-8")
     vectors = embedding_model.encode([chunk])

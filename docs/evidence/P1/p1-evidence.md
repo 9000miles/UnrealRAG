@@ -156,6 +156,7 @@ dc30c76 feat(contracts): P1 基础契约——包骨架、规范 JSON、摘要�
 - B-2/B-3 检索结果信封标注（`ENGINE_IDENTITY_CHANGED` / `PROJECT_IDENTITY_CHANGED`）→ P5；
 - B-4 危险条目跳过计数的诊断上报 → P4（P1 断言到「有计数」层）；
 - B-6 `uninstall --purge` 后 `.rag/` 仍在 → P7；
+- B-6 「不读」侧证据 → P4（P1 断言只覆盖「不改、不删」；采集器落地后以文件打开计数复证）。
 - B-7 真实采集计数 → P4（P1 用「遍历结果 ∖ effective_exclude」视图等价替身）。
 
 ### 7.3 Task 2–5 评审挂起 minors（不在本任务修复范围）

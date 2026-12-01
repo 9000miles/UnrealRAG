@@ -23,7 +23,6 @@ import pytest
 
 from unreal_rag.config import project_config as pc
 from unreal_rag.contracts import frozen
-from unreal_rag.contracts.digest import canonical_sha256
 from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.fsx.paths import (
     assert_safe_rel_path,
@@ -133,6 +132,33 @@ def test_b2_engine_identity_changed_detected(tmp_path: Path, p1) -> None:
     assert read_identity(str(root)).raw_engine_identity == "5.8"  # type: ignore[union-attr]
     # 引擎/文档域按当前原始身份分区，不存在回退旧键的路径（02 §1.3）
     assert storage_key("5.9") != storage_key("5.8")
+
+
+def test_b2_engine_and_path_change_prefers_engine_changed(tmp_path: Path, p1) -> None:
+    """# B-2 补充：`.uproject` 改名 + 引擎身份同变 → `engine_changed` 优先于
+    `path_changed`（02 §2.3，产品分支 `identity/project.py` 的双变化路径）。
+
+    可证伪性：若优先级规则被改成 `path_changed`，本用例即红。
+    """
+    root = p1.make_project(tmp_path, assoc="5.8", uproject_name="Old.uproject")
+    write_identity(discover_project(project_root=str(root)))
+    original = Path(identity_path(str(root))).read_bytes()
+    stamp = os.stat(identity_path(str(root))).st_mtime_ns
+
+    # 同时制造两种变化：引擎改版本 + `.uproject` 改名（记录的相对路径不再存在）
+    p1.patch_association(root / "Old.uproject", "5.9")
+    (root / "Old.uproject").rename(root / "New.uproject")
+
+    state = detect_identity_state(str(root))
+    assert state.status == "engine_changed"
+    assert state.current_raw_engine_identity == "5.9"
+    assert state.recorded is not None
+    assert state.recorded.raw_engine_identity == "5.8"
+    assert state.recorded.relative_uproject_path == "Old.uproject"
+    # 检测无副作用：identity.json 字节与 mtime_ns 不变，记录引擎仍是 5.8
+    assert Path(identity_path(str(root))).read_bytes() == original
+    assert os.stat(identity_path(str(root))).st_mtime_ns == stamp
+    assert read_identity(str(root)).raw_engine_identity == "5.8"  # type: ignore[union-attr]
 
 
 def test_b2_uninitialized_does_not_probe_or_write(tmp_path: Path, p1) -> None:
@@ -392,7 +418,8 @@ def test_b5_multi_project_ambiguity_when_project_root_omitted(
 
 
 def test_b6_foreign_entries_under_rag_untouched(tmp_path: Path, p1) -> None:
-    """# B-6 `.rag/` 下无关文件与子目录：不读、不改、不删；`.rag/` 本身不被删除。
+    """# B-6 `.rag/` 下无关文件与子目录：不改、不删（「不读」需文件打开计数，
+    随 P4 采集器落地复证）；`.rag/` 本身不被删除。
 
     顺延：`uninstall --purge` 语义属 P7。
     """
@@ -414,7 +441,7 @@ def test_b6_foreign_entries_under_rag_untouched(tmp_path: Path, p1) -> None:
     entries_before = sorted(os.listdir(rag))
     project = discover_project(project_root=str(root))
 
-    # 跑发现 + 配置加载 + 身份写入（各两次：读路径同样不得触碰无关条目）
+    # 跑发现 + 配置加载 + 身份写入（各两次：读路径同样不得改写/删除无关条目）
     cfg = pc.load_project_config(str(root))
     record = write_identity(project)
     pc.load_project_config(str(root))
@@ -495,10 +522,7 @@ def test_b7_safety_exclude_wins_over_explicit_reinclude(tmp_path: Path, p1) -> N
     for rel in forbidden:
         assert p1.find_rel(collected, rel) is None, f"重新包含后仍被采集：{rel}"
 
-    # 默认配置（无文件）同样带全套安全排除，digest 可重算
+    # 默认配置（无文件）同样带全套安全排除（digest 重算已由 tests/unit/config 覆盖）
     plain = p1.make_project(tmp_path / "plain", assoc="5.8")
     default_cfg = pc.load_project_config(str(plain))
     assert set(pc.effective_exclude(default_cfg)) >= set(pc.SAFETY_EXCLUDE_PATTERNS)
-    assert default_cfg.config_digest == canonical_sha256(
-        pc.config_to_dict(default_cfg)
-    )
