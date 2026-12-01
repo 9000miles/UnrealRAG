@@ -2,7 +2,8 @@
 
 - `ErrorCode`：闭合枚举，分类与码名逐项来自 05 §7 码表；值携带 `(category, 默认中文描述)`。
 - `retryable_for(code)` / `details_keys_for(code)`：逐项来自 05 §7 的 `retryable` / `details` 键表；
-  只有 `EDITOR_DIRTY` 可重试；表中未列出的码 `retryable=false`、`details` 无允许键。
+  可重试 = 05 §7 表中显式标 `retryable=true` 的码（`EDITOR_DIRTY`、`EDITOR_CLOSED`、
+  `CENTER_BUSY`、`CENTER_UNAVAILABLE`）；表中未列出的码 `retryable=false`、`details` 无允许键。
 - `RagError(code, message=None, details=None)`：
   - `code` 为 `ErrorCode` 成员或其名称（精确匹配）；未知码 → `ValueError`。
   - `message` 省略时取该码的默认中文描述。
@@ -96,8 +97,17 @@ _DETAILS_KEYS: dict[ErrorCode, frozenset[str]] = {
     ErrorCode.ASSET_SCOPE_UNSUPPORTED: frozenset({"mount"}),
 }
 
-# 05 §7：只有 EDITOR_DIRTY 可重试（脏集非空，等待编辑器稳定后可重试构建）。
-_RETRYABLE: frozenset[ErrorCode] = frozenset({ErrorCode.EDITOR_DIRTY})
+# 05 §7 表中显式标 `retryable=true` 的码（其余落「其余 → false」行）：
+# EDITOR_DIRTY = 脏集非空，等待编辑器稳定后可重试构建；EDITOR_CLOSED = 条件重试（04 §2.8、08 §4）；
+# CENTER_BUSY / CENTER_UNAVAILABLE = 瞬态（05 §8.3 映射 429 与连接失败/超时）。
+_RETRYABLE: frozenset[ErrorCode] = frozenset(
+    {
+        ErrorCode.EDITOR_DIRTY,
+        ErrorCode.EDITOR_CLOSED,
+        ErrorCode.CENTER_BUSY,
+        ErrorCode.CENTER_UNAVAILABLE,
+    }
+)
 
 
 def _coerce(code: ErrorCode | str) -> ErrorCode:

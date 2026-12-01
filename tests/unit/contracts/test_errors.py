@@ -125,6 +125,34 @@ def test_error_codes_closed_with_retryable():
         RagError(None)
 
 
+def test_retryable_rows_are_parsed_from_doc():
+    """I-1/F-A：三码的可重试性来自 05 §7 表的显式行，不是硬编码常量。
+
+    这里既断言实现（`retryable_for`），也断言文档表本身含该行（`code in explicit`）：
+    把 05 §7 的对应行删掉，本测试即红——证明读的是文档而不是常量副本。
+    与 04:208、08:116 的「`EDITOR_CLOSED` 信封 `retryable=true`」口径一致。
+    """
+    explicit, default_row = _parse_retryable_table()
+
+    for name in ("EDITOR_CLOSED", "CENTER_BUSY", "CENTER_UNAVAILABLE"):
+        assert name in explicit, f"{name} 必须在 05 §7 表中显式列出，否则不算解析所得"
+        assert explicit[name] == (True, set()), name
+        assert retryable_for(name) is True, name
+        assert RagError(name).to_body()["retryable"] is True, name
+
+    # 05:226 明文 BUILD_IN_PROGRESS 不可重试；请求/配置类同样不可重试
+    for name in ("BUILD_IN_PROGRESS", "INVALID_REQUEST", "INVALID_CONFIG"):
+        assert name in explicit, name
+        assert explicit[name][0] is False, name
+        assert retryable_for(name) is False, name
+        assert RagError(name).to_body()["retryable"] is False, name
+
+    # 三码 details 无允许键（表中写作 `{}`）
+    for name in ("EDITOR_CLOSED", "CENTER_BUSY", "CENTER_UNAVAILABLE"):
+        assert details_keys_for(name) == frozenset(), name
+    assert default_row == (False, set())
+
+
 def test_error_body_has_no_path_or_query():
     # 构造：str 或枚举成员等价；默认 message 为常量表描述；details 默认为空对象
     by_name = RagError("INVALID_REQUEST", details={"field": "limit"})
@@ -138,7 +166,7 @@ def test_error_body_has_no_path_or_query():
     assert RagError(ErrorCode.CENTER_UNAVAILABLE).to_body() == {
         "code": "CENTER_UNAVAILABLE",
         "message": ErrorCode.CENTER_UNAVAILABLE.default_message,
-        "retryable": False,
+        "retryable": True,
         "details": {},
     }
     assert RagError("EDITOR_DIRTY").retryable is True
