@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unreal-rag"
+version = "0.0.0"
+description = "Unreal 项目的本地优先 MCP 检索层（项目文本/资产检索 + 中心公共引擎库）"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "pyyaml"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
