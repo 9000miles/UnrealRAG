@@ -1,0 +1,176 @@
+"""身份记录与检测状态（02 §2.2 ~ §2.3）。
+
+`identity.json` 位于 `<项目>/.rag/unreal-rag/`，原子写（临时文件 + `os.replace`）。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+
+from unreal_rag.contracts.errors import ErrorCode, RagError
+from unreal_rag.identity.discovery import Project, normalize_path
+from unreal_rag.identity.engine import read_engine_identity
+
+__all__ = [
+    "IDENTITY_SCHEMA",
+    "IdentityRecord",
+    "IdentityState",
+    "store_dir",
+    "identity_path",
+    "read_identity",
+    "write_identity",
+    "detect_identity_state",
+]
+
+IDENTITY_SCHEMA = "unreal-rag.identity/1"
+
+_REQUIRED_FIELDS = (
+    "schema",
+    "raw_engine_identity",
+    "relative_uproject_path",
+    "created_at",
+)
+
+
+@dataclass(frozen=True)
+class IdentityRecord:
+    schema: str
+    raw_engine_identity: str
+    relative_uproject_path: str
+    created_at: str
+
+
+@dataclass(frozen=True)
+class IdentityState:
+    status: str  # uninitialized|matched|engine_changed|path_changed|missing
+    current_raw_engine_identity: str | None
+    recorded: IdentityRecord | None
+
+
+def store_dir(project_root: str) -> str:
+    return os.path.join(normalize_path(project_root), ".rag", "unreal-rag")
+
+
+def identity_path(project_root: str) -> str:
+    return os.path.join(store_dir(project_root), "identity.json")
+
+
+def read_identity(project_root: str) -> IdentityRecord | None:
+    """读取 `identity.json`；不存在 → None。schema 不符/字段缺失/类型错 → INVALID_CONFIG。"""
+    path = identity_path(project_root)
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8-sig") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        raise RagError(
+            ErrorCode.INVALID_CONFIG, details={"reason": "identity.json 不是合法 JSON"}
+        ) from None
+    if not isinstance(data, dict):
+        raise RagError(
+            ErrorCode.INVALID_CONFIG, details={"reason": "identity.json 顶层不是对象"}
+        )
+    for field in _REQUIRED_FIELDS:
+        if field not in data:
+            raise RagError(
+                ErrorCode.INVALID_CONFIG,
+                details={"field": field, "reason": "字段缺失"},
+            )
+    if data["schema"] != IDENTITY_SCHEMA:
+        raise RagError(
+            ErrorCode.INVALID_CONFIG,
+            details={"field": "schema", "reason": "schema 不符"},
+        )
+    for field in ("raw_engine_identity", "relative_uproject_path", "created_at"):
+        if not isinstance(data[field], str):
+            raise RagError(
+                ErrorCode.INVALID_CONFIG,
+                details={"field": field, "reason": "字段非字符串"},
+            )
+    return IdentityRecord(
+        schema=data["schema"],
+        raw_engine_identity=data["raw_engine_identity"],
+        relative_uproject_path=data["relative_uproject_path"],
+        created_at=data["created_at"],
+    )
+
+
+def _format_utc(dt: datetime) -> str:
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def write_identity(project: Project, *, now: datetime | None = None) -> IdentityRecord:
+    """从当前 `.uproject` 读引擎身份并原子写 `identity.json`（覆盖旧记录）。"""
+    raw = read_engine_identity(project.uproject_path)
+    created_at = _format_utc(now if now is not None else datetime.now(timezone.utc))
+    record = IdentityRecord(
+        schema=IDENTITY_SCHEMA,
+        raw_engine_identity=raw,
+        relative_uproject_path=project.relative_uproject_path,
+        created_at=created_at,
+    )
+    target = identity_path(project.root)
+    os.makedirs(store_dir(project.root), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=store_dir(project.root), prefix=".identity-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(asdict(record), fh, ensure_ascii=False, indent=2)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, target)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+    return record
+
+
+def _find_recorded(names: list[str], recorded_rel: str) -> str | None:
+    """大小写不敏感匹配记录中的相对路径（Windows 语义，02 §4.5）。"""
+    key = recorded_rel.replace("\\", "/").casefold()
+    for name in names:
+        if name.replace("\\", "/").casefold() == key:
+            return name
+    return None
+
+
+def detect_identity_state(project_root: str) -> IdentityState:
+    """每次项目活动/构建/`index_status` 重新计算身份漂移状态。
+
+    `identity.json` 不存在 → status=uninitialized，且不写盘（写盘只经 `write_identity`）。
+    `engine_changed` 优先于 `path_changed`（二者同时变化报 `engine_changed`）。
+    """
+    root = normalize_path(project_root)
+    record = read_identity(root)
+    names = _direct_uprojects(root)
+
+    if record is None:
+        return IdentityState("uninitialized", None, None)
+
+    if not names:
+        return IdentityState("missing", None, record)
+
+    present = _find_recorded(names, record.relative_uproject_path)
+    if present is not None:
+        current = read_engine_identity(os.path.join(root, present))
+        status = "matched" if current == record.raw_engine_identity else "engine_changed"
+        return IdentityState(status, current, record)
+
+    # 记录中的 .uproject 不在（改名/移动）：engine_changed 优先于 path_changed
+    current = read_engine_identity(os.path.join(root, names[0]))
+    if current != record.raw_engine_identity:
+        return IdentityState("engine_changed", current, record)
+    return IdentityState("path_changed", current, record)
+
+
+def _direct_uprojects(project_root: str) -> list[str]:
+    from unreal_rag.identity.discovery import _uprojects_in
+
+    return _uprojects_in(project_root)
