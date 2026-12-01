@@ -199,6 +199,28 @@ def test_b3_uproject_rename_yields_path_changed_storage_readable(tmp_path: Path,
     assert os.stat(identity_path(str(root))).st_mtime_ns == stamp
 
 
+def test_b3_rename_multi_candidate_ambiguous_no_guess(tmp_path: Path, p1) -> None:
+    """# B-3 F-G（02 §2.1）：记录 `.uproject` 真实改名后目录内有两个
+    `.uproject` → `PROJECT_AMBIGUOUS`，不取排序首项猜测；identity.json 不动。"""
+    root = p1.make_project(tmp_path, assoc="5.8", uproject_name="Old.uproject")
+    write_identity(discover_project(project_root=str(root)))
+    original = Path(identity_path(str(root))).read_bytes()
+
+    (root / "Old.uproject").rename(root / "New.uproject")
+    (root / "Extra.uproject").write_text(p1.uproject_body("5.8"), encoding="utf-8")
+
+    with pytest.raises(RagError) as excinfo:
+        detect_identity_state(str(root))
+    assert excinfo.value.code is ErrorCode.PROJECT_AMBIGUOUS
+    assert sorted(excinfo.value.details["candidates"]) == [
+        "Extra.uproject",
+        "New.uproject",
+    ]
+    p1.assert_body_no_abs(excinfo.value.to_body(), tmp_path)
+    # 歧义判定无副作用：identity.json 字节不变
+    assert Path(identity_path(str(root))).read_bytes() == original
+
+
 def test_b3_project_directory_move_keeps_storage(tmp_path: Path, p1) -> None:
     """# B-3 项目目录整体移动：相对路径不变 → 存储随项目可用（`matched`）。"""
     src = p1.make_project(tmp_path / "before" / "Proj", assoc="5.8")

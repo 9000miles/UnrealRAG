@@ -15,7 +15,6 @@ from unreal_rag.contracts.errors import ErrorCode, RagError
 from unreal_rag.identity.discovery import Project, normalize_path
 from unreal_rag.identity.engine import read_engine_identity
 from unreal_rag.store import layout as store_layout
-
 __all__ = [
     "IDENTITY_SCHEMA",
     "IdentityRecord",
@@ -167,7 +166,13 @@ def detect_identity_state(project_root: str) -> IdentityState | None:
         status = "matched" if current == record.raw_engine_identity else "engine_changed"
         return IdentityState(status, current, record)
 
-    # 记录中的 .uproject 不在（改名/移动）：engine_changed 优先于 path_changed
+    # 记录中的 .uproject 不在（改名/移动）：engine_changed 优先于 path_changed。
+    # F-G（02 §2.1）：回退分支面对多个候选不猜测——多候选抛 PROJECT_AMBIGUOUS
+    # （details 只列文件名，构造复用 discovery._ambiguous，与发现规则同一出处）。
+    if len(names) > 1:
+        from unreal_rag.identity.discovery import _ambiguous
+
+        raise _ambiguous(root, names)
     current = read_engine_identity(os.path.join(root, names[0]))
     if current != record.raw_engine_identity:
         return IdentityState("engine_changed", current, record)

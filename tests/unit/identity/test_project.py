@@ -110,6 +110,30 @@ def test_detect_state_record_absent_is_not_a_status(tmp_path: Path) -> None:
     assert got.status == "matched"
 
 
+def test_detect_state_path_changed_multi_candidate_is_ambiguous(
+    tmp_path: Path,
+) -> None:
+    """F-G（02 §2.1 不猜测）：记录的 `.uproject` 已改名且目录内剩多个
+    `.uproject` → `detect_identity_state` 抛 `PROJECT_AMBIGUOUS`，
+    `details.candidates` 只列文件名（05 §7 闭合键，不含路径）。"""
+    project = _make_project(tmp_path)
+    write_identity(project)
+    (tmp_path / "Demo.uproject").rename(tmp_path / "Renamed.uproject")
+    (tmp_path / "Second.uproject").write_text(
+        json.dumps({"EngineAssociation": RAW, "Modules": []}), encoding="utf-8"
+    )
+
+    with pytest.raises(RagError) as excinfo:
+        detect_identity_state(str(tmp_path))
+    err = excinfo.value
+    assert err.code is ErrorCode.PROJECT_AMBIGUOUS
+    assert sorted(err.details["candidates"]) == ["Renamed.uproject", "Second.uproject"]
+    # candidates 为文件名（05 §7 闭合 details 键，绝不含绝对路径）
+    assert all(
+        sep not in c for c in err.details["candidates"] for sep in ("/", "\\")
+    )
+
+
 def test_store_paths(tmp_path: Path) -> None:
     project = _make_project(tmp_path)
     write_identity(project)
