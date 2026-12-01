@@ -28,6 +28,7 @@ __all__ = [
     "tmp_dir",
     "ensure_store_dirs",
     "build_id_dirname",
+    "is_valid_segment",
 ]
 
 #: 通道闭合集合（02 §3.1：text 与 assets 两条独立通道）
@@ -76,6 +77,15 @@ def _require_segment(value: object, field: str) -> None:
         raise _invalid_name(field)
     if invalid_name_reason(value) is not None:
         raise _invalid_name(field)
+
+
+def is_valid_segment(value: object) -> bool:
+    """单段目录名是否可安全进入存储路径（供 `state.json` 校验等复用，不抛错）。"""
+    try:
+        _require_segment(value, "segment")
+    except RagError:
+        return False
+    return True
 
 
 def build_dir(project_root: str, channel: str, build_id: str) -> str:
