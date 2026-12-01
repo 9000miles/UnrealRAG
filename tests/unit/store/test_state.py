@@ -305,6 +305,26 @@ def test_freshness_mapping(tmp_path: Path) -> None:
     assert excinfo.value.code is ErrorCode.STORAGE_CORRUPT
 
 
+def test_state_json_has_no_absolute_paths(tmp_path: Path) -> None:
+    """F-I #1（02 §3.1 存储内容路径纪律）：`state.json` 整份序列化结果不含
+    盘符绝对路径、不含用户目录前缀、不含中心地址字段。"""
+    import os
+    import re
+
+    st = _realistic_state()
+    state.save_state(str(tmp_path), st)
+    raw = Path(layout.state_path(str(tmp_path))).read_text(encoding="utf-8")
+    assert re.search(r"[A-Za-z]:[\\/]", raw) is None  # 时间戳的 `T10:15` 不是路径冒号
+    local = os.environ.get("LOCALAPPDATA", "")
+    assert local == "" or local.casefold() not in raw.casefold()
+    assert "LOCALAPPDATA" not in raw
+    assert "http" not in raw.lower()
+    assert str(tmp_path).casefold() not in raw.casefold()
+    payload = json.loads(raw)
+    assert set(payload) == {"schema", "raw_engine_identity", "channels"}
+    assert payload == st  # 落盘即内存态，无附加路径字段
+
+
 # ---------------------------------------------------------------- save/load
 
 

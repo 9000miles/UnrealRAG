@@ -313,3 +313,28 @@ def test_config_unknown_key_reason_truncated(tmp_path):
     reason = exc.value.details["reason"]
     assert "q" * 64 in reason
     assert "q" * 65 not in reason
+
+
+def test_config_digest_stable_across_different_absolute_roots(tmp_path):
+    """F-I #3（P2 `CONFIG_CHANGED` 增量降级的前提）：同一份配置分别落在两个
+    不同绝对根（不同目录名/层级）下，`config_digest` 必须相等——证明摘要
+    不含绝对路径成分，漏了会导致无谓全量重建。"""
+    data = {
+        "schema_version": 1,
+        "text": {"include": ["Source/**"], "exclude": ["**/Saved/**"], "max_file_bytes": 456},
+        "assets": {"enabled": True, "mounts": ["/Game", "/Custom"], "exclude": ["X/Y"]},
+    }
+    root_a = tmp_path / "alpha" / "ProjOne"
+    root_b = tmp_path / "deep" / "nested" / "路径不同" / "ProjTwo"
+    for root in (root_a, root_b):
+        (root / ".rag").mkdir(parents=True)
+        (root / "Proj.uproject").write_text("{}", encoding="utf-8")
+        _write_config(root, data)
+    digest_a = pc.load_project_config(str(root_a)).config_digest
+    digest_b = pc.load_project_config(str(root_b)).config_digest
+    assert digest_a == digest_b
+
+    # 无文件默认态同样跨根稳定（默认摘要与本机 tmp 前缀无关）
+    default_a = pc.load_project_config(str(tmp_path / "bare" / "A"))
+    default_b = pc.load_project_config(str(tmp_path / "其它层" / "B"))
+    assert default_a.config_digest == default_b.config_digest

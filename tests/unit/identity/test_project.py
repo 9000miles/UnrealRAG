@@ -175,6 +175,33 @@ def test_write_identity_replace_failure_keeps_old_bytes(tmp_path: Path) -> None:
     assert read_identity(str(tmp_path)).raw_engine_identity == RAW  # type: ignore[union-attr]
 
 
+def test_identity_json_has_no_absolute_paths(tmp_path: Path) -> None:
+    """F-I #1（02 §3.1 存储内容路径纪律）：`identity.json` 整份序列化结果
+    不含盘符绝对路径、不含用户目录前缀（`%LOCALAPPDATA%`）、不含中心地址字段。
+
+    此前只有错误体被断言过，存储内容本身没有等价断言。
+    """
+    project = _make_project(tmp_path)
+    write_identity(project)
+    raw = Path(identity_path(str(tmp_path))).read_text(encoding="utf-8")
+    # 盘符绝对路径（含 JSON 转义与非转义两种书写）
+    assert re.search(r"[A-Za-z]:[\\/]", raw) is None
+    # 用户目录前缀：LOCALAPPDATA 的实际值与变量名书写都不许出现
+    local = os.environ.get("LOCALAPPDATA", "")
+    assert local == "" or local.casefold() not in raw.casefold()
+    assert "LOCALAPPDATA" not in raw
+    # 中心地址/网络字段：存储只含身份四键
+    assert "http" not in raw.lower()
+    payload = json.loads(raw)
+    assert set(payload) == {
+        "schema",
+        "raw_engine_identity",
+        "relative_uproject_path",
+        "created_at",
+    }
+    assert str(tmp_path).casefold() not in raw.casefold()
+
+
 def test_store_paths(tmp_path: Path) -> None:
     project = _make_project(tmp_path)
     write_identity(project)

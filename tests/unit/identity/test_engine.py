@@ -111,3 +111,70 @@ def test_engine_identity_preserved_verbatim(tmp_path: Path) -> None:
     raw = "{0A1B2C3D-0000-0000-0000-000000000000}"
     upath = _write_uproject(tmp_path / "Guid.uproject", {"EngineAssociation": raw})
     assert read_engine_identity(upath) == raw
+
+
+# ------------------------------------------------- F-I #2：engine.py 不可读 / 非 UTF-8 分支
+
+
+def _exclusive_read_handle(path: Path):
+    """以 share=0 独占打开 `path`（Windows）：持有期间其它进程读必然失败。"""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.windll.kernel32
+    kernel32.CreateFileW.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        ctypes.c_void_p,
+    ]
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    handle = kernel32.CreateFileW(
+        str(path), 0x80000000, 0, None, 3, 0x80, None  # GENERIC_READ, share=0, OPEN_EXISTING
+    )
+    if handle is None or handle == -1:
+        pytest.fail("独占句柄创建失败：前置条件（文件可正常打开）不成立")
+    return handle
+
+
+def test_engine_identity_unreadable_is_project_not_found(tmp_path: Path) -> None:
+    """F-I #2：文件存在但不可读（独占句柄）→ `PROJECT_NOT_FOUND`，错误体不含路径。"""
+    import ctypes
+    import re
+
+    upath = _write_uproject(tmp_path / "Busy.uproject", {"EngineAssociation": "5.8"})
+    handle = _exclusive_read_handle(upath)
+    try:
+        # 先证明读确实失败（否则本用例是空断言）
+        try:
+            upath.read_bytes()
+        except OSError:
+            pass
+        else:
+            pytest.fail("独占句柄未阻断读取：失败注入在本机无效")
+        with pytest.raises(RagError) as excinfo:
+            read_engine_identity(upath)
+    finally:
+        ctypes.windll.kernel32.CloseHandle(handle)
+
+    assert excinfo.value.code is ErrorCode.PROJECT_NOT_FOUND
+    body = json.dumps(excinfo.value.to_body(), ensure_ascii=False)
+    assert str(tmp_path) not in body
+    assert re.search(r"[A-Za-z]:[\\/]", body) is None
+
+
+def test_engine_identity_non_utf8_is_invalid_config(tmp_path: Path) -> None:
+    """F-I #2：非 UTF-8 字节 → `INVALID_CONFIG`，错误体不含路径。"""
+    import re
+
+    upath = tmp_path / "Junk.uproject"
+    upath.write_bytes(b'{"EngineAssociation": "\xc3(\xc3"}')  # 非法 UTF-8 序列
+    with pytest.raises(RagError) as excinfo:
+        read_engine_identity(upath)
+    assert excinfo.value.code is ErrorCode.INVALID_CONFIG
+    body = json.dumps(excinfo.value.to_body(), ensure_ascii=False)
+    assert str(tmp_path) not in body
+    assert re.search(r"[A-Za-z]:[\\/]", body) is None
