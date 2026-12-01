@@ -50,6 +50,13 @@ _ASSETS_KEYS = frozenset({"enabled", "mounts", "exclude"})
 # 挂载点禁用前缀（02 §5）
 _FORBIDDEN_MOUNTS = ("/Engine", "/Script", "/Temp")
 
+#: details.reason 回显未知键名时的截断长度（防病态文件把长串塞进 details）
+_MAX_KEY_CHARS = 64
+
+
+def _short_key(key: str) -> str:
+    return key[:_MAX_KEY_CHARS]
+
 
 @dataclass(frozen=True)
 class TextConfig:
@@ -104,6 +111,7 @@ def _build(schema_version: int, text: TextConfig, assets: AssetsConfig) -> Proje
 
 
 def _as_str_tuple(value: Any, field: str) -> tuple[str, ...]:
+    """转字符串元组。模式串不做空白裁剪：按字面处理，含空白的模式由 fsx 名字规则裁决。"""
     if not isinstance(value, (list, tuple)):
         raise _invalid(field, "必须是字符串列表")
     out: list[str] = []
@@ -126,7 +134,7 @@ def _load_text(raw: Any, project_root_abs: str) -> TextConfig:
         raise _invalid("text", "必须是映射")
     unknown = set(raw) - _TEXT_KEYS
     if unknown:
-        raise _invalid("text", f"未知字段：{sorted(unknown)}")
+        raise _invalid("text", f"未知字段：{sorted(_short_key(str(k)) for k in unknown)}")
 
     include = _as_str_tuple(raw.get("include", _default_text().include), "text.include")
     exclude = _as_str_tuple(raw.get("exclude", _default_text().exclude), "text.exclude")
@@ -139,8 +147,9 @@ def _load_text(raw: Any, project_root_abs: str) -> TextConfig:
             raise _invalid("text.max_file_bytes", "必须为整数")
         if mfb < 0:
             raise _invalid("text.max_file_bytes", "不能为负")
-        # 0 = 使用冻结默认（附录 A.3）；此处保留书写值 0（规范化见 Ruling）
-        max_file_bytes = int(mfb)
+        # 控制者裁决：0 与省略等价——在构造 config_to_dict 之前规范化为冻结默认，
+        # 使「无文件 / 省略键 / 显式 0」得到同一个 config_digest（02 §5）。
+        max_file_bytes = int(frozen.FROZEN["max_file_bytes"]) if mfb == 0 else int(mfb)
     else:
         max_file_bytes = int(frozen.FROZEN["max_file_bytes"])
 
@@ -159,7 +168,7 @@ def _load_assets(raw: Any) -> AssetsConfig:
         raise _invalid("assets", "必须是映射")
     unknown = set(raw) - _ASSETS_KEYS
     if unknown:
-        raise _invalid("assets", f"未知字段：{sorted(unknown)}")
+        raise _invalid("assets", f"未知字段：{sorted(_short_key(str(k)) for k in unknown)}")
 
     enabled = raw.get("enabled", True)
     if not isinstance(enabled, bool):
@@ -181,6 +190,9 @@ def load_project_config(project_root: str) -> ProjectConfig:
     path = config_path(project_root)
     root_abs = normalize_abs(project_root)
     if not os.path.isfile(path):
+        if os.path.exists(path):
+            # 路径存在但不是文件（如目录）：配置错误而非缺省
+            raise _invalid("config", "not_a_file")
         return _build(1, _default_text(), _default_assets())
 
     try:
@@ -188,6 +200,9 @@ def load_project_config(project_root: str) -> ProjectConfig:
             raw = yaml.safe_load(fh)
     except yaml.YAMLError:
         raise _invalid("config", "YAML 解析失败") from None
+    except UnicodeDecodeError:
+        # 非 UTF-8（如 GBK 存盘）：固定 reason，不回显文件内容或路径
+        raise _invalid("config", "encoding") from None
     except OSError:
         raise _invalid("config", "配置文件不可读") from None
 
@@ -200,7 +215,7 @@ def load_project_config(project_root: str) -> ProjectConfig:
         raise _invalid("center", "center 只能在用户设置中配置")
     unknown = set(raw) - _TOP_KEYS
     if unknown:
-        raise _invalid("config", f"未知字段：{sorted(unknown)}")
+        raise _invalid("config", f"未知字段：{sorted(_short_key(str(k)) for k in unknown)}")
 
     version = raw.get("schema_version", 1)
     if isinstance(version, bool) or not isinstance(version, int) or version != 1:

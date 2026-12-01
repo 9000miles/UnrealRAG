@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 import yaml
 
+from unreal_rag.contracts import frozen
 from unreal_rag.contracts.errors import ErrorCode, RagError
 
 __all__ = [
@@ -22,10 +23,10 @@ __all__ = [
     "load_settings",
 ]
 
-# 内置宿主适配器名（08 附录 A.7）
-_ALLOWED_HOSTS = frozenset({"claude-code", "cursor", "dsh"})
+# 宿主适配器名与 compute 值取自 frozen（08 附录 A.7），不硬编码字面量
+_ALLOWED_HOSTS = frozenset(frozen.FROZEN["host_config_paths"])
 _PYTHON_MODES = frozenset({"managed", "system"})
-_COMPUTE_MODES = frozenset({"cuda"})
+_COMPUTE_MODES = frozenset({frozen.FROZEN["compute"]})
 _TEXT_POLICIES = frozenset({"vector_only", "allow_text"})
 
 _TOP_KEYS = frozenset({"schema_version", "runtime", "center", "text_sync", "hosts"})
@@ -35,6 +36,13 @@ _TEXT_SYNC_KEYS = frozenset({"watch"})
 
 # http://host:port 形式（host 允许字母数字与 . - _，port 数字）
 _ORIGIN_RE = re.compile(r"^http://[A-Za-z0-9._-]+:\d{1,5}$")
+
+#: details.reason 回显未知键名时的截断长度（防病态文件塞长串）
+_MAX_KEY_CHARS = 64
+
+
+def _short_key(key: str) -> str:
+    return key[:_MAX_KEY_CHARS]
 
 
 @dataclass(frozen=True)
@@ -70,16 +78,19 @@ def settings_path(root: str | None = None) -> str:
 def _check_unknown(raw: dict, allowed: frozenset[str], where: str) -> None:
     unknown = set(raw) - allowed
     if unknown:
-        raise _invalid(where, f"未知字段：{sorted(unknown)}")
+        raise _invalid(where, f"未知字段：{sorted(_short_key(str(k)) for k in unknown)}")
 
 
 def load_settings(path: str | None = None) -> Settings:
     resolved = path if path is not None else settings_path()
     if not os.path.isfile(resolved):
+        if os.path.exists(resolved):
+            # 路径存在但不是文件（如目录）：配置错误而非缺省
+            raise _invalid("settings", "not_a_file")
         return Settings(
             schema_version=1,
             runtime_python="managed",
-            runtime_compute="cuda",
+            runtime_compute=frozen.FROZEN["compute"],
             center=CenterSettings(origin=None, query_text_policy="vector_only"),
             text_sync_watch=True,
             hosts={},
@@ -90,6 +101,9 @@ def load_settings(path: str | None = None) -> Settings:
             raw = yaml.safe_load(fh)
     except yaml.YAMLError:
         raise _invalid("settings", "YAML 解析失败") from None
+    except UnicodeDecodeError:
+        # 非 UTF-8（如 GBK 存盘）：固定 reason，不回显文件内容或路径
+        raise _invalid("settings", "encoding") from None
     except OSError:
         raise _invalid("settings", "设置文件不可读") from None
 
@@ -110,7 +124,7 @@ def load_settings(path: str | None = None) -> Settings:
     py = runtime.get("python", "managed")
     if not isinstance(py, str) or py not in _PYTHON_MODES:
         raise _invalid("runtime.python", "必须为 managed|system")
-    compute = runtime.get("compute", "cuda")
+    compute = runtime.get("compute", frozen.FROZEN["compute"])
     if not isinstance(compute, str) or compute not in _COMPUTE_MODES:
         raise _invalid("runtime.compute", "首版仅支持 cuda")
 
@@ -142,7 +156,7 @@ def load_settings(path: str | None = None) -> Settings:
     hosts: dict[str, str] = {}
     for key, value in hosts_raw.items():
         if key not in _ALLOWED_HOSTS:
-            raise _invalid("hosts", f"未知适配器：{key}")
+            raise _invalid("hosts", f"未知适配器：{_short_key(str(key))}")
         if not isinstance(value, str):
             raise _invalid(f"hosts.{key}", "值必须为字符串路径")
         hosts[key] = value

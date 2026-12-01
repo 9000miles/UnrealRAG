@@ -116,12 +116,10 @@ def test_config_cannot_reinclude_safety_exclusions(tmp_path):
     )
     cfg = pc.load_project_config(root)
     eff = set(pc.effective_exclude(cfg))
+    # SAFETY_EXCLUDE_PATTERNS 本身由 frozen 派生，逐项断言即可，不重写字面量
     for pat in pc.SAFETY_EXCLUDE_PATTERNS:
         assert pat in eff
-    # 三个安全目录始终被排除
-    assert "**/.git/**" in eff
-    assert "**/Intermediate/**" in eff
-    assert "**/node_modules/**" in eff
+    assert pc.SAFETY_EXCLUDE_PATTERNS == tuple(frozen.FROZEN["text_exclude_default"])
 
 
 # ---------------------------------------------------------------------------
@@ -245,3 +243,73 @@ def test_config_template_closed_fields(tmp_path):
         with pytest.raises(RagError) as exc:
             pc.load_project_config(root)
         assert exc.value.code is ErrorCode.INVALID_CONFIG
+
+
+# ---------------------------------------------------------------------------
+# 修复轮 1
+# ---------------------------------------------------------------------------
+
+def test_config_max_file_bytes_zero_normalizes_before_digest(tmp_path):
+    """修复项 3（控制者裁决）：无文件 / 省略键 / 显式 0 → 同一 config_digest。
+
+    除 max_file_bytes 外的字段一律取默认（省略或等于冻结值），隔离摘要差异来源。
+    """
+    default_text = {
+        "include": list(frozen.FROZEN["text_include_default"]),
+        "exclude": list(frozen.FROZEN["text_exclude_default"]),
+    }
+    root = _make_root(tmp_path)
+    digest_none = pc.load_project_config(root).config_digest
+
+    _write_config(tmp_path / "Proj", {"schema_version": 1, "text": dict(default_text)})
+    digest_key_omitted = pc.load_project_config(root).config_digest
+
+    _write_config(
+        tmp_path / "Proj",
+        {"schema_version": 1, "text": {**default_text, "max_file_bytes": 0}},
+    )
+    cfg_zero = pc.load_project_config(root)
+    assert cfg_zero.text.max_file_bytes == frozen.FROZEN["max_file_bytes"]
+
+    assert digest_none == digest_key_omitted == cfg_zero.config_digest
+
+    # config_template() 的 YAML 落盘后摘要 == 无文件默认摘要
+    _write_config(tmp_path / "Proj", yaml.safe_load(pc.config_template()["yaml"]))
+    assert pc.load_project_config(root).config_digest == digest_none
+
+
+def test_config_non_utf8_raises_invalid_config(tmp_path):
+    """修复项 2：GBK 存的 unreal-rag.yaml → RagError(INVALID_CONFIG)，reason 固定、无泄漏。"""
+    root = tmp_path / "Proj"
+    rag = root / ".rag"
+    rag.mkdir(parents=True)
+    (rag / pc.PROJECT_CONFIG_BASENAME).write_bytes(
+        "# 中文注释：项目配置\ntext:\n  include:\n    - \"Source/**\"\n".encode("gbk")
+    )
+    with pytest.raises(RagError) as exc:
+        pc.load_project_config(str(root))
+    assert exc.value.code is ErrorCode.INVALID_CONFIG
+    assert exc.value.details["reason"] == "encoding"
+    assert str(root) not in str(exc.value.to_body())
+
+
+def test_config_path_is_directory(tmp_path):
+    """顺手修：.rag/unreal-rag.yaml 是目录 → INVALID_CONFIG（not_a_file）。"""
+    root = _make_root(tmp_path)
+    (tmp_path / "Proj" / ".rag" / pc.PROJECT_CONFIG_BASENAME).mkdir(parents=True)
+    with pytest.raises(RagError) as exc:
+        pc.load_project_config(root)
+    assert exc.value.code is ErrorCode.INVALID_CONFIG
+    assert exc.value.details["reason"] == "not_a_file"
+
+
+def test_config_unknown_key_reason_truncated(tmp_path):
+    """顺手修：reason 回显未知键名截断到 64 字符。"""
+    root = _make_root(tmp_path)
+    _write_config(tmp_path / "Proj", {"schema_version": 1, "q" * 100: {}})
+    with pytest.raises(RagError) as exc:
+        pc.load_project_config(root)
+    assert exc.value.code is ErrorCode.INVALID_CONFIG
+    reason = exc.value.details["reason"]
+    assert "q" * 64 in reason
+    assert "q" * 65 not in reason
